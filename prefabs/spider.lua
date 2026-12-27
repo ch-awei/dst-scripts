@@ -64,6 +64,7 @@ local water_assets =
     Asset("ANIM", "anim/spider_water.zip"),
     Asset("ANIM", "anim/spider_water_water.zip"),
     Asset("SOUND", "sound/spider.fsb"),
+	Asset("ANIM", "anim/boat_water_fx2.zip"),
 }
 
 local prefabs =
@@ -83,6 +84,7 @@ local prefabs =
     "spidercorpse",
 }
 
+require("util/pool")
 local brain = require "brains/spiderbrain"
 
 local function ShouldAcceptItem(inst, item, giver)
@@ -195,38 +197,15 @@ local function OnRefuseItem(inst, item)
     end
 end
 
-local function HasFriendlyLeader(inst, target)
-    local leader = inst.components.follower and inst.components.follower:GetLeader()
-	local target_leader = target.components.follower and target.components.follower.leader -- Getting leader directly special case.
-
-    if leader ~= nil and target_leader ~= nil then
-
-        if target_leader.components.inventoryitem then
-            target_leader = target_leader.components.inventoryitem:GetGrandOwner()
-            -- Don't attack followers if their follow object has no owner
-            if target_leader == nil then
-                return true
-            end
-        end
-
-        local PVP_enabled = TheNet:GetPVPEnabled()
-        return leader == target or (target_leader ~= nil
-                and (target_leader == leader or (target_leader:HasTag("player")
-                and not PVP_enabled))) or
-                (target.components.domesticatable and target.components.domesticatable:IsDomesticated()
-                and not PVP_enabled) or
-                (target.components.saltlicker and target.components.saltlicker.salted
-                and not PVP_enabled)
-
-    elseif target_leader ~= nil and target_leader.components.inventoryitem then
-        -- Don't attack webber's chester
-        target_leader = target_leader.components.inventoryitem:GetGrandOwner()
-        return target_leader ~= nil and target_leader:HasTag("spiderwhisperer")
-    end
-
-    return false
+local function IsSpiderAlly(inst, target)
+	if inst.components.combat:IsAlly(target) then
+		return true
+	elseif target:HasTag("companion") then
+		local target_leader = target.components.follower and target.components.follower:GetLeader()
+		return target_leader ~= nil and target_leader:HasTag("spiderwhisperer")
+	end
+	return false
 end
-
 
 local TARGET_MUST_TAGS = { "_combat", "character" }
 local TARGET_CANT_TAGS = { "spiderwhisperer", "spiderdisguise", "INLIMBO" }
@@ -236,13 +215,9 @@ local function FindTarget(inst, radius)
             inst,
             SpringCombatMod(radius),
             function(guy)
-                local leader = inst.components.follower and inst.components.follower:GetLeader()
-                return (not inst.bedazzled and (not guy:HasTag("monster") or guy:HasTag("player")))
+				return (not inst.bedazzled and (guy.isplayer or not guy:HasTag("monster")))
                     and inst.components.combat:CanTarget(guy)
-                    and not (leader and leader == guy)
-                    and not HasFriendlyLeader(inst, guy)
-                    and not (leader and leader:HasTag("player")
-                        and guy:HasTag("player") and not TheNet:GetPVPEnabled())
+					and not IsSpiderAlly(inst, guy)
             end,
             TARGET_MUST_TAGS,
             TARGET_CANT_TAGS
@@ -594,7 +569,7 @@ local function SaveCorpseData(inst, corpse)
     end
 end
 
-local DIET = { FOODTYPE.MEAT }
+local DIET = { FOODTYPE.MEAT, FOODTYPE.HORRIBLE }
 local BASE_PATHCAPS = { ignorecreep = true }
 local function create_common(bank, build, tag, common_init, extra_data)
     local inst = CreateEntity()
@@ -619,6 +594,12 @@ local function create_common(bank, build, tag, common_init, extra_data)
     inst:AddTag("spider")
     inst:AddTag("drop_inventory_onpickup")
     inst:AddTag("drop_inventory_onmurder")
+    inst:AddTag("canwearhat")
+
+    --eatsrawmeat (from eater:SetCanEatRawMeat component) added to pristine state for optimization
+    inst:AddTag("eatsrawmeat")
+    --strongstomach (from eater:SetStrongStomach component) added to pristine state for optimization
+    inst:AddTag("strongstomach")
 
     inst.scrapbook_deps = {"silk","spidergland","monstermeat"}
 
@@ -701,7 +682,6 @@ local function create_common(bank, build, tag, common_init, extra_data)
 
     inst:AddComponent("eater")
     inst.components.eater:SetDiet(DIET, DIET)
-    inst.components.eater:SetCanEatHorrible()
     inst.components.eater:SetStrongStomach(true) -- can eat monster meat!
     inst.components.eater:SetCanEatRawMeat(true)
 
@@ -1017,6 +997,92 @@ local function create_healer()
 end
 
 ------ Water Strider --------------------------------------------------------------------------------
+local _waterfxpool
+local _spider_water_instances = {}
+local _waterfx_clearpooltask
+
+local function _waterfxpool_createfn()
+	local fx = CreateEntity()
+
+	fx:AddTag("FX")
+	fx:AddTag("NOBLOCK")
+	fx:AddTag("ignorewalkableplatforms")
+	--[[Non-networked entity]]
+	--fx.entity:SetCanSleep(false) --uses ClientSleepableEntityPool
+	fx.persists = false
+
+	fx.entity:AddTransform()
+	fx.entity:AddAnimState()
+
+	fx.AnimState:SetBank("boat_water_fx")
+	fx.AnimState:SetBuild("boat_water_fx2")
+	fx.AnimState:SetSortOrder(ANIM_SORT_ORDER_BELOW_GROUND.BOAT_TRAIL)
+	fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+	fx.AnimState:SetLayer(LAYER_BELOW_GROUND)
+	fx.AnimState:SetOceanBlendParams(TUNING.OCEAN_SHADER.EFFECT_TINT_AMOUNT)
+	fx.AnimState:SetScale(0.7, 0.7)
+
+	fx:ListenForEvent("animover", _waterfxpool.RecycleByObjContext)
+
+	return fx
+end
+
+local function _waterfxpool_restartfn(fx)
+	fx.AnimState:PlayAnimation("idle_loop_"..tostring(math.random(3)))
+end
+
+local function _waterfxpool_clear()
+	_waterfx_clearpooltask = nil
+	_waterfxpool:Clear()
+end
+
+local function spider_water_UnregisterInstance(inst)
+	_spider_water_instances[inst] = nil
+	if next(_spider_water_instances) == nil and _waterfx_clearpooltask == nil then
+		_waterfx_clearpooltask = TheWorld:DoTaskInTime(60, _waterfxpool_clear)
+	end
+end
+
+local function spider_water_RegisterInstance(inst)
+	if _spider_water_instances == nil then
+		_spider_water_instances = { [inst] = true }
+	elseif not _spider_water_instances[inst] then
+		_spider_water_instances[inst] = true
+	else
+		return
+	end
+	inst:ListenForEvent("onremove", spider_water_UnregisterInstance)
+end
+
+local function spider_water_DoWaterFx(inst)
+	spider_water_RegisterInstance(inst)
+
+	if _waterfx_clearpooltask then
+		_waterfx_clearpooltask:Cancel()
+		_waterfx_clearpooltask = nil
+	elseif _waterfxpool == nil then
+		_waterfxpool = ClientSleepableEntityPool(
+			_waterfxpool_createfn,
+			_waterfxpool_restartfn
+		)
+	end
+
+	-- Spawn a wake opposite of our movement direction
+	local fx = _waterfxpool:Get()
+	local reverse_rot = inst.Transform:GetRotation() + 180
+	local theta = reverse_rot * DEGREES
+	local x, _, z = inst.Transform:GetWorldPosition()
+	fx.Transform:SetPosition(x + 0.5 * math.cos(theta), 0, z - 0.5 * math.sin(theta))
+	fx.Transform:SetRotation(reverse_rot - 90)
+end
+
+local function spdier_water_PushWaterFx(inst)
+	inst.waterfx:push()
+	if not TheNet:IsDedicated() then
+		spider_water_DoWaterFx(inst)
+	end
+end
+
 local function WaterSpider_SetHappyFace(inst, is_happy)
     if is_happy then
         inst.AnimState:OverrideSymbol("waterforest_eyes", inst.build, "happy_face")
@@ -1060,12 +1126,22 @@ local function WaterRetarget(inst)
     return FindTarget(inst, dist)
 end
 
+local function spider_water_common_init(inst)
+	inst.waterfx = net_event(inst.GUID, "spider_water.waterfx")
+
+	if not TheWorld.ismastersim then
+		inst:DoTaskInTime(0, inst.ListenForEvent, "spider_water.waterfx", spider_water_DoWaterFx)
+	end
+end
+
 local function create_water()
-    local inst = create_common("spider_water", "spider_water", "spider_water", nil, SPIDER_WATER_EXTRADATA)
+    local inst = create_common("spider_water", "spider_water", "spider_water", spider_water_common_init, SPIDER_WATER_EXTRADATA)
 
     if not TheWorld.ismastersim then
         return inst
     end
+
+	inst.PushWaterFx = spdier_water_PushWaterFx
 
     inst.lunar_mutation_chance = TUNING.SPIDER_WARRIOR_PRERIFT_MUTATION_SPAWN_CHANCE
 

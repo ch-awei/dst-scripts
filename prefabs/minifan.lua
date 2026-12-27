@@ -99,8 +99,6 @@ local function fn()
 
     MakeInventoryFloatable(inst, "med", 0.05, 0.75)
 
-    inst.scrapbook_subcat = "tool"
-
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
@@ -147,7 +145,7 @@ local function fn()
     MakeHauntableLaunch(inst)
 
     inst._onlocomote = function(owner)
-        if owner.components.locomotor.wantstomoveforward then
+        if owner.components.locomotor:WantsToMoveForward() then
             if not inst.components.fueled.consuming then
                 inst.components.fueled:StartConsuming()
                 inst.components.insulator:SetInsulation(TUNING.INSULATION_SMALL)

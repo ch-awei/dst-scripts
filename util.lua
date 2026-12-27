@@ -321,14 +321,16 @@ end
 
 -- Appends array-style tables to the first one passed in
 function ConcatArrays(ret, ...)
-	for i,array in ipairs({...}) do
-		for j,val in ipairs(array) do
-			table.insert(ret, val)
+	for i = 1, select('#', ...) do
+		local array = select(i, ...)
+		if array then
+			for _, val in ipairs(array) do
+				table.insert(ret, val)
+			end
 		end
 	end
 	return ret
 end
-
 
 -- concatenate two or more array-style tables
 function JoinArrays(...)
@@ -1962,6 +1964,7 @@ end
 
 ------------------------------
 -- PRNG implementation based off of Sergei Mikhailovich Prigarin's demonstration program documentation for the "2^40-5^17" multiplicative generator from June, 1999.
+-- #PSEUDO RANDOM PRND PRAND (for searching XD)
 PRNG_Uniform = Class(function(self, seed)
     self.A1 = 727595 -- 5^17 = D20 * A1 + A2
     self.A2 = 798405
@@ -1994,38 +1997,6 @@ function PRNG_Uniform:RandInt(min, max)
 	end
     local rand = self:Rand()
 	return math.min(max, min + math.floor(rand * (max - min + 1)))
-end
-------------------------------
--- Checks for if teleportations should be blocked for any inst going from points A to B.
-
-function IsTeleportingPermittedFromPointToPoint(fx, fy, fz, tx, ty, tz)
-    local map = TheWorld.Map
-
-    if map:IsWagPunkArenaBarrierUp() then
-        if map:IsPointInWagPunkArena(fx, fy, fz) ~= map:IsPointInWagPunkArena(tx, ty, tz) then
-            return false
-        end
-    end
-
-    if map:IsPointInAnyVault(tx, ty, tz) then
-        return false
-    end
-
-    return true
-end
-
-function IsTeleportLinkingPermittedFromPoint(fx, fy, fz)
-    local map = TheWorld.Map
-
-    if map:IsPointInWagPunkArenaAndBarrierIsUp(fx, fy, fz) then
-        return false
-    end
-
-    if map:IsPointInAnyVault(fx, fy, fz) then
-        return false
-    end
-
-    return true
 end
 
 ------------------------------

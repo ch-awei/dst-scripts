@@ -186,14 +186,6 @@ local function battlecry(combatcmp, target)
     end
 end
 
-local function onmonkeychange(inst, data)
-    if data and data.player then
-        if inst.components.combat and inst.components.combat.target == data.player then
-            inst.components.combat:DropTarget()
-        end
-    end
-end
-
 local function modifiedsleeptest(inst)
     return (inst.components.crewmember == nil and DefaultSleepTest(inst))
         or nil
@@ -250,13 +242,14 @@ local function fn()
     inst:AddTag("hostile")
 	inst:AddTag("scarytoprey")
     inst:AddTag("pirate")
+    inst:AddTag("canwearhat")
 
     local talker = inst:AddComponent("talker")
     talker.fontsize = 35
     talker.font = TALKINGFONT
     talker.offset = Vector3(0, -400, 0)
     talker:MakeChatter()
-    talker.ontalk = ontalk
+
 
     inst.speech_override_fn = speech_override_fn
 
@@ -264,6 +257,8 @@ local function fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
+    talker.ontalk = ontalk
 
     --inst.scrapbook_hide = {"ARM_carry"}
     inst.scrapbook_bb_y_extra = 25
@@ -341,7 +336,13 @@ local function fn()
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("death", OnDeath)
     inst:ListenForEvent("itemget", OnGotItem)
-    inst:ListenForEvent("ms_seamlesscharacterspawned", onmonkeychange, TheWorld)
+    inst:ListenForEvent("ms_seamlesscharacterspawned", function(_world, player)
+        if player then
+            if inst.components.combat and inst.components.combat.target == player then
+                inst.components.combat:DropTarget()
+            end
+        end
+    end, TheWorld)
 
     MakeHauntablePanic(inst)
 

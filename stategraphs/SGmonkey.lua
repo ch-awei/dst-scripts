@@ -16,9 +16,12 @@ local events=
     CommonHandlers.OnLocomote(false, true),
     CommonHandlers.OnFreeze(),
 	CommonHandlers.OnElectrocute(),
+	CommonHandlers.OnKnockback(),
     CommonHandlers.OnAttacked(),
     CommonHandlers.OnDeath(),
     CommonHandlers.OnSleep(),
+	CommonHandlers.OnSink(),
+	CommonHandlers.OnFallInVoid(),
     EventHandler("doattack", function(inst, data)
         if inst.components.health and not (inst.components.health:IsDead() or inst.sg:HasStateTag("busy")) then
             --If you're not in melee range throw instead.
@@ -80,16 +83,21 @@ local states =
         name = "action",
         onenter = function(inst, playanim)
             inst.Physics:Stop()
-            inst.AnimState:PlayAnimation("interact", true)
+            inst.AnimState:PlayAnimation("interact")
             inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make")
         end,
         onexit = function(inst)
             inst.SoundEmitter:KillSound("make")
         end,
+        timeline =
+        {
+            FrameEvent(25, function(inst)
+                inst:PerformBufferedAction()
+            end)
+        },
         events =
         {
             EventHandler("animover", function (inst)
-                inst:PerformBufferedAction()
                 inst.sg:GoToState("idle")
             end),
         }
@@ -238,6 +246,9 @@ nil,
 
 CommonStates.AddFrozenStates(states)
 CommonStates.AddElectrocuteStates(states)
+CommonStates.AddKnockbackStates(states)
+CommonStates.AddSinkAndWashAshoreStates(states)
+CommonStates.AddVoidFallStates(states)
 
 CommonStates.AddInitState(states, "idle")
 CommonStates.AddCorpseStates(states)

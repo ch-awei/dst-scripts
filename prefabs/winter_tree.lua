@@ -170,7 +170,12 @@ local function UpdateLights(inst, light)
     if light ~= nil then
         local slot = inst.components.container:GetItemSlot(light)
         if slot ~= nil then
-            inst.AnimState:OverrideSymbol("plain"..slot, light.winter_ornament_build or "winter_ornaments", light.winter_ornamentid..(light.ornamentlighton and "_on" or "_off"))
+            local skin_build = light:GetSkinBuild()
+            if skin_build then
+                inst.AnimState:OverrideSkinSymbol("plain"..slot, skin_build, light.winter_ornamentid..(light.ornamentlighton and "_on" or "_off"))
+            else
+                inst.AnimState:OverrideSymbol("plain"..slot, light.winter_ornament_build or "winter_ornaments", light.winter_ornamentid..(light.ornamentlighton and "_on" or "_off"))
+            end
         end
     end
 
@@ -268,8 +273,13 @@ local function AddDecor(inst, data)
 				if data.item.ornamentlighton ~= nil then
 					UpdateLights(inst, data.item)
 				else
-					inst.AnimState:OverrideSymbol("plain"..data.slot, data.item.winter_ornament_build or "winter_ornaments", data.item.winter_ornamentid)
-				end
+                    local skin_build = data.item:GetSkinBuild()
+                    if skin_build then
+                        inst.AnimState:OverrideSkinSymbol("plain"..data.slot, skin_build, data.item.winter_ornamentid)
+                    else
+                        inst.AnimState:OverrideSymbol("plain"..data.slot, data.item.winter_ornament_build or "winter_ornaments", data.item.winter_ornamentid)
+                    end
+                end
 				inst.SoundEmitter:PlaySound("hookline_2/characters/hermit/house/decor/stocking_place")
 			end
 		end
@@ -278,10 +288,27 @@ end
 
 local function RefreshDecor(inst, item)
 	local slot = inst.components.container:GetItemSlot(item)
-	if slot and inst.ornamentfx[slot] then
-		inst.ornamentfx[slot]:Remove()
-		inst.ornamentfx[slot] = AttachFxToSlot(inst, slot, item:CloneAsFx())
-	end
+    if not slot then
+        return
+    end
+
+    if item:HasTag("hermithouse_ornament") then
+        if inst.ornamentfx[slot] then
+	    	inst.ornamentfx[slot]:Remove()
+	    	inst.ornamentfx[slot] = AttachFxToSlot(inst, slot, item:CloneAsFx())
+	    end
+    elseif item.winter_ornamentid then
+		if item.ornamentlighton ~= nil then
+			UpdateLights(inst, item)
+		else
+            local skin_build = item:GetSkinBuild()
+            if skin_build then
+                inst.AnimState:OverrideSkinSymbol("plain"..slot, skin_build, item.winter_ornamentid)
+            else
+                inst.AnimState:OverrideSymbol("plain"..slot, item.winter_ornament_build or "winter_ornaments", item.winter_ornamentid)
+            end
+		end
+    end
 end
 
 -------------------------------------------------------------------------------
@@ -293,6 +320,7 @@ local random_gift1 =
     gears = 1,
     compass = .3,
     sewing_kit = .2,
+    beeswax = 1,
 
     --gems
     redgem = .2,
@@ -313,6 +341,7 @@ local random_gift2 =
 {
     gears = .2,
     moonrocknugget = .2,
+    beeswax = .2,
 
     --gems
     redgem = .1,
@@ -397,8 +426,18 @@ local function dogifting(inst)
                 if player.components.wintertreegiftable ~= nil and player.components.wintertreegiftable:GetDaysSinceLastGift() >= 4 then
 					player.components.wintertreegiftable:OnGiftGiven()
                     loot = GetNiceWinterTreeGiftLoot(fully_decorated)
+                    inst.components.container:ForEachItem(function(item)
+                        if item:HasTag("winter_stocking") and item.MakeNiceLoot then
+                            item:MakeNiceLoot(fully_decorated)
+                        end
+                    end)
                 else
                     loot = GetNaughtyWinterTreeGiftLoot()
+                    inst.components.container:ForEachItem(function(item)
+                        if item:HasTag("winter_stocking") and item.MakeNaughtyLoot then
+                            item:MakeNaughtyLoot()
+                        end
+                    end)
                 end
 
                 local items = {}
@@ -541,7 +580,9 @@ local function TransformIntoLeif(inst)
 				local cosangle = math.cos(angle)
 				local sinangle = math.sin(angle)
 				local r = inst:GetPhysicsRadius()
-				loot.Physics:Teleport(x + cosangle * r, SLOT_HEIGHTS[i] or 2 + math.random() * 3, z - sinangle * r)
+				if not TryTeleportToLaunchPos(loot, x + cosangle * r, SLOT_HEIGHTS[i] or 2 + math.random() * 3, z - sinangle * r) then
+					loot.Physics:Teleport(x, SLOT_HEIGHTS[i] or 2 + math.random() * 3, z)
+				end
 
 				local speed = 1 + math.random()
 				local y_speed = 8 + math.random() * 4

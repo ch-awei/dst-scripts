@@ -19,6 +19,7 @@ require "splitscreenutils_pc"
 local MotdManager = require "motdmanager"
 
 local REPEAT_TIME = .15
+local REPEAT_TIME_INITIAL = .35
 local SCROLL_REPEAT_TIME = .05
 local MOUSE_SCROLL_REPEAT_TIME = 0
 local SPINNER_REPEAT_TIME = .25
@@ -61,6 +62,12 @@ FrontEnd = Class(function(self, name)
 	self.consoletext:SetPosition(0,0,0)
 	self.consoletext:Hide()
     -----------------
+
+	self.globalwidgetroot = Widget("globalwidgetroot")
+	self.globalwidgetroot.global_widget = true
+	self.globalwidgetroot:SetVAnchor(ANCHOR_MIDDLE)
+	self.globalwidgetroot:SetHAnchor(ANCHOR_MIDDLE)
+	self.globalwidgetroot:SetScaleMode(SCALEMODE_PROPORTIONAL)
 
 	------ SERVERPAUSE -----------
 	self.serverpausewidget = ServerPauseWidget()
@@ -160,6 +167,7 @@ FrontEnd = Class(function(self, name)
 	self.helptexttext:SetVAlign(ANCHOR_TOP)
 	self.helptextstring = ""
 
+    self.overlayroot:AddChild(self.globalwidgetroot)
 	self.overlayroot:AddChild(self.topblackoverlay)
 	self.overlayroot:AddChild(self.topwhiteoverlay)
 	self.overlayroot:AddChild(self.topvigoverlay)
@@ -408,8 +416,13 @@ function FrontEnd:OnFocusMove(dir, down)
 	end
 end
 
-ValidateLineNumber(411)
+ValidateLineNumber(419)
 function FrontEnd:OnControl(control, down)
+    if control == CONTROL_SEND_FEEDBACK and TheSim:FeedbackEnabled() then
+		local feedback = require "feedback"
+		feedback.StartFeedback()
+	end
+
     -- if there is a textedit that is currently editing, stop editing if the player clicks somewhere else
     if self.textProcessorWidget ~= nil and not self.textProcessorWidget.focus and not down and control == CONTROL_PRIMARY then
         self:SetForceProcessTextInput(false, self.textProcessorWidget)
@@ -487,7 +500,7 @@ function FrontEnd:OnControl(control, down)
     end
     self.isprimary = false
 end
-ValidateLineNumber(490)
+ValidateLineNumber(503)
 
 function FrontEnd:ShowTitle(text,subtext)
 	self.title:SetString(text)
@@ -846,7 +859,7 @@ function FrontEnd:Update(dt)
 					self.repeat_reps = 0
 				end
 			else
-				self.repeat_time = REPEAT_TIME
+				self.repeat_time = self.repeat_reps <= 1 and REPEAT_TIME_INITIAL or REPEAT_TIME
 
 				if TheInput:IsControlPressed(CONTROL_MOVE_LEFT) or TheInput:IsControlPressed(CONTROL_FOCUS_LEFT) then
 					self:OnFocusMove(MOVE_LEFT, true)
@@ -1644,5 +1657,14 @@ function FrontEnd:CheckCachedError()
 		-- Pushing screens is not allowed after creating the error widget, so
 		-- assign it last.
 		global_error_widget = widget
+	end
+end
+
+-- Pass a Screen subclass or instance.
+function FrontEnd:FindScreen(screen_class)
+	for i, screen in ipairs(self.screenstack) do
+		if screen == screen_class or screen:is_a(screen_class) then
+			return screen, i
+		end
 	end
 end

@@ -279,10 +279,10 @@ function EntityScript:GetSaveRecord()
 
             record.puid = platform.components.walkableplatform:GetUID()
 
-            record.rx = rx and math.floor(rx*1000)/1000 or 0
-            record.rz = rz and math.floor(rz*1000)/1000 or 0
+			record.rx = rx and math.floor(rx * 1000 + 0.5) * 0.001 or 0
+			record.rz = rz and math.floor(rz * 1000 + 0.5) * 0.001 or 0
 			if ry and ry ~= 0 then
-				ry = math.floor(ry*1000)/1000
+				ry = math.floor(ry * 1000 + 0.5) * 0.001
 				record.ry = ry ~= 0 and ry or nil
             end
         end
@@ -297,11 +297,11 @@ function EntityScript:GetSaveRecord()
 		x, y, z = 0, 0, 0
 	end
 
-    record.x = x and math.floor(x*1000)/1000 or 0
-    record.z = z and math.floor(z*1000)/1000 or 0
+	record.x = x and math.floor(x * 1000 + 0.5) * 0.001 or 0
+	record.z = z and math.floor(z * 1000 + 0.5) * 0.001 or 0
     --y is often 0 in our game, so be selective.
 	if y and y ~= 0 then
-		y = math.floor(y*1000)/1000
+		y = math.floor(y * 1000 + 0.5) * 0.001
 		record.y = y ~= 0 and y or nil
     end
 
@@ -324,6 +324,7 @@ function EntityScript:Show()
     self.entity:Show(false)
 end
 
+-- NOTES(Omar): Deprecated, we do not use this function (still use the hack though!)
 function EntityScript:StackableSkinHack(target)
     -- NOTES(JBK): This is a replacement function for old comments that were the following line.
     -- (this does not work on clients, so we're going to use the AnimState hack instead)
@@ -580,7 +581,6 @@ function EntityScript:HasTags(...)
         return self.entity:HasAllTags(...)
     end
 end
-EntityScript.HasAllTags = EntityScript.HasTags
 
 function EntityScript:HasOneOfTags(...)
     local tags = select(1, ...)
@@ -590,6 +590,29 @@ function EntityScript:HasOneOfTags(...)
         return self.entity:HasAnyTag(...)
     end
 end
+
+if BRANCH == "dev" then
+	local _hastag = EntityScript.HasTag
+	local _hastags = EntityScript.HasTags
+	local _hasoneoftags = EntityScript.HasOneOfTags
+
+	function EntityScript:HasTag(...)
+		assert(select('#', ...) == 1 and type(select(1, ...)) ~= "table", "Did you mean to use HasAllTags or HasAnyTag?")
+		return _hastag(self, ...)
+	end
+
+	function EntityScript:HasTags(...)
+		assert(select('#', ...) > 1 or type(select(1, ...)) == "table", "Did you mean to use HasTag?")
+		return _hastags(self, ...)
+	end
+
+	function EntityScript:HasOneOfTags(...)
+		assert(select('#', ...) > 1 or type(select(1, ...)) == "table", "Did you mean to use HasTag?")
+		return _hasoneoftags(self, ...)
+	end
+end
+
+EntityScript.HasAllTags = EntityScript.HasTags
 EntityScript.HasAnyTag = EntityScript.HasOneOfTags
 
 require("entityreplica")
@@ -745,7 +768,9 @@ end
 
 --Can NOT be used on clients
 function EntityScript:GetWetMultiplier()
-	if self:HasTag("wet") then
+    if not self:IsValid() then
+        return 0
+	elseif self:HasTag("wet") then
 		return 1
 	elseif self:HasTag("moistureimmunity") then
         return 0
@@ -759,7 +784,7 @@ function EntityScript:GetWetMultiplier()
     else
         return
         (
-			(TheWorld.state.iswet and not self:HasTag("rainimmunity")) or
+			(TheWorld.state.iswet and not self:HasTag("rainimmunity") and TheWorld.Map:CanPointHaveRain(self.Transform:GetWorldPosition())) or
 			(self:HasTag("swimming") and not self:HasTag("likewateroffducksback"))
         ) and 1 or 0
     end
@@ -767,7 +792,9 @@ end
 
 --Can be used on clients
 function EntityScript:GetIsWet()
-	if self:HasTag("wet") then
+    if not self:IsValid() then
+        return false
+	elseif self:HasTag("wet") then
 		return true
 	elseif self:HasTag("moistureimmunity") then
         return false
@@ -777,7 +804,7 @@ function EntityScript:GetIsWet()
     if replica then
         return replica:IsWet()
     else
-		return (TheWorld.state.iswet and not self:HasTag("rainimmunity"))
+		return (TheWorld.state.iswet and not self:HasTag("rainimmunity") and TheWorld.Map:CanPointHaveRain(self.Transform:GetWorldPosition()))
             or (self:HasTag("swimming") and not self:HasTag("likewateroffducksback"))
     end
 end
@@ -1371,6 +1398,14 @@ function EntityScript:GetAngleToPoint(x, y, z)
 		or math.atan2(z1 - z, x - x1) * RADIANS
 end
 
+function EntityScript:GetAngleToInst(inst)
+    local x1, y1, z1 = self.Transform:GetWorldPosition()
+    local x, y, z = inst.Transform:GetWorldPosition()
+	return x1 == x and z1 == z
+		and self.Transform:GetRotation()
+		or math.atan2(z1 - z, x - x1) * RADIANS
+end
+
 function EntityScript:GetPositionAdjacentTo(target, distance)
     if target == nil then
         return nil
@@ -1396,10 +1431,9 @@ end
 
 -- consider using IsNear if you're checking if something is inside/outside a certain horizontal distance
 function EntityScript:GetDistanceSqToInst(inst)
-    assert(self:IsValid() and inst:IsValid())
-    local p1x, p1y, p1z = self.Transform:GetWorldPosition()
-    local p2x, p2y, p2z = inst.Transform:GetWorldPosition()
-    return distsq(p1x, p1z, p2x, p2z)
+	local p1x, _, p1z = self.Transform:GetWorldPosition()
+	local p2x, _, p2z = inst.Transform:GetWorldPosition()
+	return math2d.DistSq(p1x, p1z, p2x, p2z)
 end
 
 function EntityScript:IsNear(otherinst, dist)
@@ -1411,8 +1445,8 @@ function EntityScript:GetDistanceSqToPoint(x, y, z)
     if x and not y and not z then
         x, y, z = x:Get()
     end
-    local x1, y1, z1 = self.Transform:GetWorldPosition()
-    return distsq(x, z, x1, z1)
+	local x1, _, z1 = self.Transform:GetWorldPosition()
+	return math2d.DistSq(x, z, x1, z1)
 end
 
 function EntityScript:IsNearPlayer(range, isalive)
@@ -1427,8 +1461,8 @@ end
 
 function EntityScript:GetDistanceSqToClosestPlayer(isalive)
     local x, y, z = self.Transform:GetWorldPosition()
-    local player, distsq = FindClosestPlayer(x, y, z, isalive)
-    return distsq or math.huge
+	local player, dsq = FindClosestPlayer(x, y, z, isalive)
+	return dsq or math.huge
 end
 
 function EntityScript:FaceAwayFromPoint(dest, force)

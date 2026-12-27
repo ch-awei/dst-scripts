@@ -242,7 +242,7 @@ local function PickBird(spawnpoint)
 		end
 	end
 
-    if math.random() < GetMutatedBirdSpawnChance(spawnpoint) and bird ~= "puffin" then --FIXME (Omar): NO PUFFIN SUPPORT!!! For now?
+    if TUNING.SPAWN_MUTATED_BIRDS_GESTALT and math.random() < GetMutatedBirdSpawnChance(spawnpoint) and bird ~= "puffin" then --FIXME (Omar): NO PUFFIN SUPPORT!!! For now?
         bird = "mutatedbird"
     end
 
@@ -431,11 +431,11 @@ end
 --------------------------------------------------------------------------
 
 function self:SetSpawnTimes()
-    --depreciated
+    --deprecated
 end
 
 function self:SetMaxBirds()
-    --depreciated
+    --deprecated
 end
 
 function self:ToggleUpdate()
@@ -443,19 +443,19 @@ function self:ToggleUpdate()
 end
 
 function self:SpawnModeNever()
-    --depreciated
+    --deprecated
 end
 
 function self:SpawnModeLight()
-    --depreciated
+    --deprecated
 end
 
 function self:SpawnModeMed()
-    --depreciated
+    --deprecated
 end
 
 function self:SpawnModeHeavy()
-    --depreciated
+    --deprecated
 end
 
 local BIRDBLOCKER_TAGS = {"birdblocker"}
@@ -505,6 +505,7 @@ function self:SpawnBirdCorpse(spawnpoint)
     corpse:SetAltBuild(PREFAB_TO_BUILD[prefab] or PREFAB_TO_BUILD.default)
     if prefab == "puffin" then
         corpse:SetAltBank("puffin")
+        corpse.sg.mem.nolunarmutate = true
     end
 
     spawnpoint.y = 15

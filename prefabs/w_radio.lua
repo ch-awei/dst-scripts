@@ -2,7 +2,7 @@ local assets =
 {
 	Asset("ANIM", "anim/w_radio.zip"),
 	Asset("DYNAMIC_ATLAS", "images/w_radio_parts.xml"),
-	Asset("ASSET_PKGREF", "images/w_radio_parts.tex"),
+	Asset("PKGREF", "images/w_radio_parts.tex"),
 }
 
 local prefabs =
@@ -11,7 +11,7 @@ local prefabs =
 }
 
 local function _dbg_print(...)
-	print("[w_radio.lua]:", ...)
+	--print("[w_radio.lua]:", ...)
 end
 
 local function _DecodePart(hex, partnum)
@@ -203,9 +203,21 @@ local function OnLoad(inst, data, ents)
 	end
 end
 
+local FARM_PLANT_TAGS = { "tendable_farmplant" }
+local function song_update(inst)
+	local x, y, z = inst.Transform:GetWorldPosition()
+	local nearby_tendable_plants = TheSim:FindEntities(x, y, z, TUNING.PHONOGRAPH_TEND_RANGE, FARM_PLANT_TAGS)
+	for _, tendable_plant in pairs(nearby_tendable_plants) do
+		tendable_plant.components.farmplanttendable:TendTo()
+	end
+end
+
 local function TurnOn(inst)
 	if not inst.SoundEmitter:PlayingSound("loop") then
 		inst.SoundEmitter:PlaySound("dontstarve/music/w_radio", "loop")
+	end
+	if inst._tend_update_task == nil then
+		inst._tend_update_task = inst:DoPeriodicTask(1, song_update, POPULATING and math.random() or nil)
 	end
 end
 
@@ -213,6 +225,10 @@ local function TurnOff(inst)
 	if inst.SoundEmitter:PlayingSound("loop") then
 		inst.SoundEmitter:KillSound("loop")
 		inst.SoundEmitter:PlaySound("dontstarve/music/gramaphone_end")
+	end
+	if inst._tend_update_task then
+		inst._tend_update_task:Cancel()
+		inst._tend_update_task = nil
 	end
 end
 
@@ -244,6 +260,9 @@ local function fn()
 	--furnituredecor (from furnituredecor component) added to pristine state for optimization
 	inst:AddTag("furnituredecor")
 
+	--groundonlymachine (from machine component) added to pristine state for optimization
+	inst:AddTag("groundonlymachine")
+
 	MakeInventoryFloatable(inst, "med", 0.45, { 1.25, 1.5, 1.25 })
 
 	inst.parts = net_ushortint(inst.GUID, "w_radio", "partsdirty")
@@ -270,6 +289,7 @@ local function fn()
 	inst.components.furnituredecor.ontakeofffurniture = OnTakeOffFurniture
 
 	inst:AddComponent("machine")
+	inst.components.machine:SetGroundOnlyMachine(true)
 	inst.components.machine.turnonfn = TurnOn
 	inst.components.machine.turnofffn = TurnOff
 	inst.components.machine.cooldowntime = 0

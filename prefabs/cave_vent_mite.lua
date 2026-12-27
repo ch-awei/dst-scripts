@@ -5,8 +5,10 @@ local assets =
     Asset("SOUND", "sound/rifts6.fsb"),
 }
 
-local prefabs = {
+local prefabs =
+{
     "monstermeat",
+    "mitegland",
 }
 
 local brain = require "brains/caveventmitebrain"
@@ -108,7 +110,7 @@ local function GetStatus(inst)
         or nil
 end
 
-local DIET = { FOODTYPE.MEAT }
+local DIET = { FOODTYPE.MEAT, FOODTYPE.HORRIBLE }
 local function fn()
     local inst = CreateEntity()
 
@@ -181,6 +183,7 @@ local function fn()
 
     inst:AddComponent("lootdropper")
     inst.components.lootdropper:AddRandomLoot("monstermeat", 1)
+    inst.components.lootdropper:AddRandomLoot("mitegland", 1)
     inst.components.lootdropper.numrandomloot = 1
 
     inst:AddComponent("sanityaura")
@@ -191,7 +194,6 @@ local function fn()
     ------------------
     inst:AddComponent("eater")
     inst.components.eater:SetDiet(DIET, DIET)
-    inst.components.eater:SetCanEatHorrible()
     inst.components.eater:SetStrongStomach(true) -- can eat monster meat!
     inst.components.eater:SetCanEatRawMeat(true)
 

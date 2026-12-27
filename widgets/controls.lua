@@ -93,6 +93,7 @@ local Controls = Class(Widget, function(self, owner)
 
 	self.containerroot_under = self:AddChild(Widget(""))
     self.containerroot = self:AddChild(Widget(""))
+	self.containerroot_over = self:AddChild(Widget(""))
     self.containerroot_side_behind = self:AddChild(Widget(""))
     self:MakeScalingNodes()
 
@@ -269,6 +270,12 @@ local Controls = Class(Widget, function(self, owner)
 	self.containerroot_under:SetMaxPropUpscale(MAX_HUD_SCALE)
 	self.containerroot_under = self.containerroot_under:AddChild(Widget("containerroot_under"))
 
+	self.containerroot_over:SetHAnchor(ANCHOR_MIDDLE)
+	self.containerroot_over:SetVAnchor(ANCHOR_MIDDLE)
+	self.containerroot_over:SetScaleMode(SCALEMODE_PROPORTIONAL)
+	self.containerroot_over:SetMaxPropUpscale(MAX_HUD_SCALE)
+	self.containerroot_over = self.containerroot_over:AddChild(Widget("containerroot_over"))
+
     self.containerroot_side_behind:SetHAnchor(ANCHOR_RIGHT)
     self.containerroot_side_behind:SetVAnchor(ANCHOR_MIDDLE)
     self.containerroot_side_behind:SetScaleMode(SCALEMODE_PROPORTIONAL)
@@ -284,22 +291,13 @@ local Controls = Class(Widget, function(self, owner)
     self.containerroot_side:Hide()
 
 
-
-    if not is_splitscreen then
-        -- This assumes that splitscreen means console; consoles are forced to use
-        -- the integrated backpack, so the side widget shouldn't cause issues there.
-        if owner:HasTag("upgrademoduleowner") then
-            --self.containerroot_side:SetPosition(-120, 0, 0)
-        end
-    end
-
     self.mousefollow = self:AddChild(Widget("follower"))
     self.mousefollow:FollowMouse(true)
     self.mousefollow:SetScaleMode(SCALEMODE_PROPORTIONAL)
 
     self.hover = self:AddChild(HoverText(self.owner))
     self.hover:SetScaleMode(SCALEMODE_PROPORTIONAL)
-	
+
 	if is_player1 then
 	    self.craftingmenu = self.left_root:AddChild(CraftingMenu(self.owner, true))
 	else
@@ -412,7 +410,9 @@ local Controls = Class(Widget, function(self, owner)
 
     self.dismounthintdelay = 0
     self.craftingandinventoryshown = false
-	self.craftingshown = true
+	self.craftingshown = true --legacy, accessed externally, possibly by mods; expected to mean whether it's actually visible or not
+	self.craftingshown_toggle = true --internally replaced "self.craftingshown" with this
+	self.craftingactionsblocked = false --used by playeractionpicker's BlockAllActionsFilter
 
     self:SetHUDSize()
 
@@ -443,29 +443,37 @@ function Controls:ShowStatusNumbers()
 end
 
 function Controls:ManageToast(toast, remove)
-    local collapse = false
-    for i,spot in ipairs(self.toastlocations) do
-        if remove then
-            if spot.toast == toast then
-                spot.toast = nil
-            end
-            collapse = true
-        else
-            if not spot.toast then                
-               spot.toast = toast 
-               spot.toast:SetPosition(spot.pos.x,spot.pos.y,spot.pos.z)
-               break
-            end
-        end
-
-        if collapse then
-            if self.toastlocations[i+1] and self.toastlocations[i+1].toast then
-                spot.toast = self.toastlocations[i+1].toast
-                self.toastlocations[i+1].toast = nil
-                spot.toast:SetPosition(spot.pos.x,spot.pos.y,spot.pos.z)
-            end
-        end
-    end
+	if remove then
+		for i, spot in ipairs(self.toastlocations) do
+			if spot.toast == toast then
+				--collapse remaining
+				for i1 = i + 1, #self.toastlocations do
+					local spot1 = self.toastlocations[i1]
+					spot.toast = spot1.toast
+					if spot.toast then
+						local from = spot.toast:GetPosition()
+						local to = spot.pos
+						if from ~= to then
+							spot.toast:MoveTo(from, to, 0.3)
+						end
+					end
+					spot = spot1
+				end
+				spot.toast = nil
+				break
+			end
+		end
+	else
+		for i, spot in ipairs(self.toastlocations) do
+			if spot.toast == toast then
+				break
+			elseif spot.toast == nil then
+				spot.toast = toast 
+				toast:SetPosition(spot.pos:Get())
+				break
+			end
+		end
+	end
 end
 
 function Controls:HideStatusNumbers()
@@ -565,6 +573,7 @@ function Controls:SetHUDSize()
     self.bottomright_root:SetScale(scale)
     self.containerroot:SetScale(scale)
 	self.containerroot_under:SetScale(scale)
+	self.containerroot_over:SetScale(scale)
     self.containerroot_side:SetScale(scale)
     self.containerroot_side_behind:SetScale(scale)
 
@@ -615,6 +624,9 @@ function Controls:OnUpdate(dt)
 
     if controller_mode then
         self.mapcontrols:Hide()
+		if self.mapcontrols.focus then
+			self.mapcontrols:ClearFocus()
+		end
     else
         self.mapcontrols:Show()
     end
@@ -719,7 +731,8 @@ function Controls:OnUpdate(dt)
         if controller_target ~= nil then
             local cmds, cmdsoffset
             local textblock = self.playeractionhint.text
-            if self.groundactionhint.shown and distsq(self.owner:GetPosition(), controller_target:GetPosition()) < 1.33 then
+            local keepgroundactionhint = ground_l and ground_l.action.keepgroundactionhint or ground_r and ground_r.action.keepgroundactionhint
+            if self.groundactionhint.shown and not keepgroundactionhint and distsq(self.owner:GetPosition(), controller_target:GetPosition()) < 1.33 then
                 --You're close to your target so we should combine the two text blocks.
                 cmds = ground_cmds
                 cmdsoffset = #cmds
@@ -785,7 +798,8 @@ function Controls:OnUpdate(dt)
                 -- target is highlighted but with no actions
                 -- -> suppress any ground action hints
                 -- -> use target's custom display name to show special action hint
-                if cmds ~= ground_cmds then
+                -- But keep it around if the action really wants it anyway.
+                if cmds ~= ground_cmds and not keepgroundactionhint then
                     self.groundactionhint:Hide()
                     self.groundactionhint:SetTarget(nil)
                 end
@@ -851,6 +865,19 @@ function Controls:OnUpdate(dt)
     --default offsets
     self.playeractionhint:SetScreenOffset(0,0)
     self.attackhint:SetScreenOffset(0,0)
+
+    -- Move tool tip to be behind player so it doesnt obstruct the reticule.
+    if self.owner.replica.inventory then
+        local handitem = self.owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        local golfclub_reticule = handitem and handitem.components.golfclub_reticule
+        if self.playeractionhint.shown and golfclub_reticule and golfclub_reticule:GetTarget() then
+            local psx, psy = TheSim:GetScreenPos(self.owner.Transform:GetWorldPosition())
+            local sx, sy = TheSim:GetScreenPos(golfclub_reticule:GetTarget().Transform:GetWorldPosition())
+            local theta = math.atan2(sy - psy, psx - sx)
+            local w, h = self.playeractionhint.text:GetRegionSize()
+            self.playeractionhint:SetScreenOffset(math.cos(theta) * w, 100 - math.sin(theta) * h)
+        end
+    end
 
     --if we are showing both hints, make sure they don't overlap
     if self.attackhint.shown and self.playeractionhint.shown then
@@ -1002,31 +1029,56 @@ end
 
 function Controls:DoShowCrafting_Internal()
 	if not GetGameModeProperty("no_crafting") then
+		self.craftingshown = true
 		self.craftingmenu:Show()
 	end
 end
 
 function Controls:DoHideCrafting_Internal()
 	self.owner.HUD:CloseCrafting(true)
+	self.craftingshown = false
 	self.craftingmenu:Hide()
 end
 
 function Controls:ShowCrafting()
-	if not self.craftingshown then
-		self.craftingshown = true
-		if self.craftingandinventoryshown then
+	if not self.craftingshown_toggle then
+		self.craftingshown_toggle = true
+		if self.craftingandinventoryshown and not self.craftingactionsblocked then
 			self:DoShowCrafting_Internal()
 		end
 	end
 end
 
 function Controls:HideCrafting()
-	if self.craftingshown then
-		self.craftingshown = false
-		if self.craftingandinventoryshown then
+	if self.craftingshown_toggle then
+		self.craftingshown_toggle = false
+		if self.craftingandinventoryshown and not self.craftingactionsblocked then
 			self:DoHideCrafting_Internal()
 		end
 		self.inv:OnCraftingHidden()
+	end
+end
+
+function Controls:BlockCraftingActions(block)
+	if block then
+		if not self.craftingactionsblocked then
+			self.craftingactionsblocked = true
+			if self.craftingandinventoryshown then
+				if self.craftingshown_toggle then
+					self:DoHideCrafting_Internal()
+				end
+				self:TriggerToggleCrafting(true)
+			end
+			self.inv:OnCraftingHidden()
+		end
+	elseif self.craftingactionsblocked then
+		self.craftingactionsblocked = false
+		if self.craftingandinventoryshown then
+			if self.craftingshown_toggle then
+				self:DoShowCrafting_Internal()
+			end
+			self:TriggerToggleCrafting(false)
+		end
 	end
 end
 
@@ -1034,7 +1086,7 @@ end
 function Controls:ShowCraftingAndInventory()
     if not self.craftingandinventoryshown then
         self.craftingandinventoryshown = true
-		if self.craftingshown then
+		if self.craftingshown_toggle and not self.craftingactionsblocked then
 			self:DoShowCrafting_Internal()
 		end
         self.inv:Show()
@@ -1043,12 +1095,9 @@ function Controls:ShowCraftingAndInventory()
         if self.secondary_status and self.secondary_status.side_inv then
             self.secondary_status.side_inv:Show()
         end
-		for i, v in ipairs(self.toastitems) do
-			v:ToggleCrafting(false)
+		if not self.craftingactionsblocked then
+			self:TriggerToggleCrafting(false)
 		end
-        if self.status.ToggleCrafting ~= nil then
-            self.status:ToggleCrafting(false)
-        end
     end
 end
 
@@ -1056,7 +1105,7 @@ function Controls:HideCraftingAndInventory()
     if self.craftingandinventoryshown then
         self.inv:CloseControllerInventory()
         self.craftingandinventoryshown = false
-		if self.craftingshown then
+		if self.craftingshown_toggle and not self.craftingactionsblocked then
 			self:DoHideCrafting_Internal()
 		end
         self.inv:Hide()
@@ -1065,14 +1114,20 @@ function Controls:HideCraftingAndInventory()
         if self.secondary_status and self.secondary_status.side_inv then
             self.secondary_status.side_inv:Hide()
         end
-		for i, v in ipairs(self.toastitems) do
-			v:ToggleCrafting(true)
+		if not self.craftingactionsblocked then
+			self:TriggerToggleCrafting(true)
 		end
-        if self.status.ToggleCrafting ~= nil then
-            self.status:ToggleCrafting(true)
-        end
 		self.spellwheel:Close()
     end
+end
+
+function Controls:TriggerToggleCrafting(hide)
+	for _, v in ipairs(self.toastitems) do
+		v:ToggleCrafting(hide)
+	end
+	if self.status.ToggleCrafting then
+		self.status:ToggleCrafting(hide)
+	end
 end
 
 function Controls:BuildEmoteWheel(character_name, emote_groups)
@@ -1138,6 +1193,18 @@ function Controls:BuildCommandWheel(is_splitscreen)
 	else
         self.commandwheel:SetScale(TheFrontEnd:GetHUDScale() * consoleScale)
 	end
+end
+
+function Controls:GetTooltipPos(hoverer)
+    return FunctionOrValue(self.override_tooltip_pos, self, hoverer)
+end
+
+function Controls:OverrideTooltipPos(pos_or_pos_x, pos_y, pos_z)
+    if type(pos_or_pos_x) == "number" then
+        self.override_tooltip_pos = Vector3(pos_or_pos_x, pos_y, pos_z)
+    else
+        self.override_tooltip_pos = pos_or_pos_x
+    end
 end
 
 return Controls

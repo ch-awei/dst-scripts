@@ -41,13 +41,14 @@ local events =
     end),
     CommonHandlers.OnFreeze(),
 	CommonHandlers.OnElectrocute(),
+	CommonHandlers.OnKnockback(),
     CommonHandlers.OnDeath(),
 	EventHandler("attacked", function(inst, data)
         --V2C: health check since corpse shares this SG
         if inst.components.health and not inst.components.health:IsDead() then
 			if not IsStuck(inst) and CommonHandlers.TryElectrocuteOnAttacked(inst, data) then
 				return
-			elseif not inst.sg:HasStateTag("electrocute") then
+			elseif not inst.sg:HasAnyStateTag("electrocute", "knockback") then
 				inst.sg:GoToState("hit")
 			end
         end
@@ -58,7 +59,9 @@ local events =
         end
     end),
     EventHandler("onignite", function(inst)
-		if inst.components.health and not (inst.components.health:IsDead() or inst.sg:HasStateTag("electrocute")) then
+		if inst.components.health and not inst.components.health:IsDead() and
+			(not inst.sg:HasAnyStateTag("electrocute", "knockback") or inst.sg:HasStateTag("caninterrupt"))
+		then
             inst.sg:GoToState("distress_pre")
         end
     end),
@@ -70,30 +73,6 @@ local events =
     end),
     EventHandler("swoop_at_target", function(inst, data)
         inst.sg:GoToState("swoop_attack_in", data.target)
-    end),
-
-    --FIXME probably no more locomotion when new behaviour of bird is in
-    EventHandler("locomote", function(inst)
-        --NOTE: Locomote behaviour for the mutated bird, it's probably fine to have this event listener for all, but just in case.
-        if inst:HasTag("bird_mutant_rift") and not inst.sg:HasAnyStateTag("sleeping", "busy", "flight") then
-            local is_moving = inst.sg:HasStateTag("moving")
-            local wants_to_move = inst.components.locomotor:WantsToMoveForward()
-            if is_moving ~= wants_to_move then
-                inst.sg:GoToState(wants_to_move and "hop" or "idle")
-            end
-
-            --[[
-            local is_idling = inst.sg:HasStateTag("idle")
-
-            local should_move = inst.components.locomotor:WantsToMoveForward()
-
-            if is_moving and not should_move then
-                inst.sg:GoToState("mutated_glide_pst")
-            elseif (is_idling and should_move) or (is_moving and should_move ) then
-                inst.sg:GoToState("mutated_glide_pre")
-            end
-            ]]
-        end
     end),
 
 	-- Corpse handlers
@@ -223,7 +202,7 @@ local states =
 
     State{
         name = "delay_glide",
-		tags = { "busy", "notarget", "noelectrocute" },
+		tags = { "busy", "notarget", "noelectrocute", "noknockback" },
 
         onenter = function(inst, delay)
             inst:AddTag("NOCLICK")
@@ -252,7 +231,7 @@ local states =
 
     State{
         name = "glide",
-		tags = { "idle", "flight", "notarget", "noelectrocute" },
+		tags = { "idle", "flight", "notarget", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
 			inst:AddTag("NOCLICK")
@@ -362,7 +341,7 @@ local states =
 
     State{
         name = "flyaway",
-		tags = { "flight", "busy", "notarget", "noelectrocute" },
+		tags = { "flight", "busy", "notarget", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
 			if IsStuck(inst) then
@@ -489,7 +468,7 @@ local states =
 
     State{
         name = "fall",
-		tags = { "busy", "noelectrocute" },
+		tags = { "busy", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
             inst.Physics:Stop()
@@ -517,7 +496,7 @@ local states =
 
     State{
         name = "trapped",
-		tags = { "busy", "noelectrocute" },
+		tags = { "busy", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
             inst.Physics:Stop()
@@ -559,7 +538,7 @@ local states =
 
     State{
         name = "corpse_fall",
-		tags = { "corpse", "busy", "noelectrocute" },
+		tags = { "corpse", "busy", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
             inst.Physics:Stop()
@@ -867,38 +846,56 @@ ANGLE = 90
 
 CommonStates.AddSleepStates(states)
 CommonStates.AddFrozenStates(states)
+
+local function _flyawayonanimover(inst)
+	if inst.AnimState:AnimDone() then
+		if inst.components.burnable and inst.components.burnable:IsBurning() then
+			inst.sg:GoToState("distress_pre")
+		else
+			inst.sg:GoToState("flyaway")
+		end
+	end
+end
+
 CommonStates.AddElectrocuteStates(states, nil, nil,
 {
-	onanimover = function(inst)
-		if inst.AnimState:AnimDone() then
+	onanimover = _flyawayonanimover,
+})
+
+CommonStates.AddKnockbackStates(states,
+{ --timelines
+	knockback =
+	{
+		FrameEvent(12, function(inst)
+			inst.components.inventoryitem:SetLanded(true, false)
+			if inst.components.floater and inst.components.floater:IsFloating() then
+				if inst.components.burnable and inst.components.burnable:IsBurning() then
+					inst.sg:GoToState("distress_pre")
+				else
+					inst.sg:GoToState("hit")
+				end
+			end
+		end),
+		FrameEvent(32, function(inst)
 			if inst.components.burnable and inst.components.burnable:IsBurning() then
 				inst.sg:GoToState("distress_pre")
 			else
 				inst.sg:GoToState("flyaway")
 			end
-		end
-	end,
+		end),
+	},
+},
+nil, --anims
+{ --fns
+	knockback_onanimover = _flyawayonanimover,
+	knockbacklanded_onanimover =_flyawayonanimover,
 })
+
+_flyawayonanimover = nil
 
 CommonStates.AddCorpseStates(states, nil, nil, "birdcorpse")
 -- Mutant birds use a different sg, so we do not actually use the _pst here!
-CommonStates.AddLunarPreRiftMutationStates(states,
-{
-    mutate_timeline = {
-
-    },
-},
-{
-    mutate = "mutated_bird_reviving",
-},
-{
-    mutate_onenter = function(inst)
-
-    end,
-},
-{
-    mutated_spawn_timing = 88 * FRAMES,
-})
+CommonStates.AddLunarPreRiftMutationStates(states, nil, { mutate = "mutated_bird_reviving" }, nil, { mutated_spawn_timing = 88 * FRAMES })
 
 CommonStates.AddLunarRiftMutationStates(states, nil, nil,
 { -- fns

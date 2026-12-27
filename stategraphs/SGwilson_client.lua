@@ -1,6 +1,8 @@
 require("stategraphs/commonstates")
 local easing = require("easing")
 local PlayerCommonExtensions = require("prefabs/player_common_extensions")
+local SGWX78Common = require("stategraphs/SGwx78_common")
+local WX78Common = require("prefabs/wx78_common")
 
 local TIMEOUT = 2
 
@@ -13,6 +15,18 @@ local function GetIceStaffProjectileSound(inst, equip)
         end
     end
     return "dontstarve/wilson/attack_icestaff"
+end
+
+local function GetKingStaffProjectileSound(inst, equip) -- shadowdominance tag means the staff is corrupted
+    if equip:HasTag("icestaff") then
+        return equip:HasTag("shadowdominance") and "dontstarve/wilson/attack_icestaff_corrupted"
+            or "dontstarve/wilson/attack_icestaff_kingcane"
+    elseif equip:HasTag("firestaff") then
+        return equip:HasTag("shadowdominance") and "dontstarve/wilson/attack_firestaff_corrupted"
+            or "dontstarve/wilson/attack_firestaff_kingcane"
+    end
+
+    return "dontstarve/wilson/attack_weapon"
 end
 
 local function DoEquipmentFoleySounds(inst)
@@ -147,6 +161,7 @@ end
 
 local function ConfigureRunState(inst)
 	local rider = inst.replica.rider
+    local inventory = inst.replica.inventory
 	local mount = rider and rider:GetMount() or nil
 	if mount then
         inst.sg.statemem.riding = true
@@ -164,7 +179,7 @@ local function ConfigureRunState(inst)
 				inst.woby_commands_classified:ShouldSprint() and
 				inst.components.skilltreeupdater:IsActivated("walter_woby_sprint")
 		end
-    elseif inst.replica.inventory:IsHeavyLifting() then
+    elseif inventory:IsHeavyLifting() then
         inst.sg.statemem.heavy = true
 		inst.sg.statemem.heavy_fast = inst:HasTag("mightiness_mighty")
 	elseif IsChannelCasting(inst) then
@@ -195,18 +210,23 @@ local function ConfigureRunState(inst)
 		inst.sg.statemem.teetering = true
     elseif inst:HasTag("groggy") then
         inst.sg.statemem.groggy = true
-    elseif inst:IsCarefulWalking() then
+	elseif inst.sg.mem.predict_iceskating then
+		inst.sg.statemem.iceskating = true
+	elseif inventory:EquipHasTag("flyingbroom") then
+		inst.sg.statemem.flyingbroom = true
+	elseif inst:IsCarefulWalking() then
         inst.sg.statemem.careful = true
+	elseif inventory:EquipHasTag("gallopstick") then
+		inst.sg.statemem.galloping = true
     else
         inst.sg.statemem.normal = true
         inst.sg.statemem.normalwonkey = inst:HasTag("wonkey") or nil
-        inst.sg.statemem.normalgalloping = inst.replica.inventory:EquipHasTag("gallopstick") or nil
+	end
 
-		if not inst.sg.statemem.normalgalloping then
-			inst.sg.mem.gallop_lastrotation = nil
-			inst.sg.mem.gallop_rotation_tracker = nil
-			inst.sg.mem.gallop_tripped = nil
-		end
+	if not inst.sg.statemem.galloping then
+		inst.sg.mem.gallop_lastrotation = nil
+		inst.sg.mem.gallop_rotation_tracker = nil
+		inst.sg.mem.gallop_tripped = nil
     end
 end
 
@@ -242,12 +262,18 @@ local function GetRockingChairStateAnim(inst, chair)
     return "rocking"
 end
 
+local function ConfigureWitchBroomFlying(inst, enable)
+    inst.components.locomotor:EnableGroundSpeedMultiplier(not enable)
+end
+
 local actionhandlers =
 {
     ActionHandler(ACTIONS.CHOP,
         function(inst)
             if inst:HasTag("beaver") then
 				return not (inst.sg:HasStateTag("gnawing") or inst:HasTag("gnawing")) and "gnaw" or nil
+			elseif inst.GetModuleTypeCount and inst:GetModuleTypeCount("spin") > 0 then
+				return not (inst.sg:HasStateTag("prespin") or inst:HasTag("prespin")) and "wx_spin_start" or nil
             end
 			return not (inst.sg:HasStateTag("prechop") or inst:HasTag("prechop")) and "chop_start" or nil
         end),
@@ -255,6 +281,8 @@ local actionhandlers =
         function(inst)
             if inst:HasTag("beaver") then
 				return not (inst.sg:HasStateTag("gnawing") or inst:HasTag("gnawing")) and "gnaw" or nil
+			elseif inst.GetModuleTypeCount and inst:GetModuleTypeCount("spin") > 0 then
+				return not (inst.sg:HasStateTag("prespin") or inst:HasTag("prespin")) and "wx_spin_start" or nil
             end
 			return not (inst.sg:HasStateTag("premine") or inst:HasTag("premine")) and "mine_start" or nil
         end),
@@ -262,6 +290,8 @@ local actionhandlers =
         function(inst)
             if inst:HasTag("beaver") then
                 return not (inst.sg:HasStateTag("gnawing") or inst:HasTag("gnawing")) and "gnaw" or nil
+			elseif inst.GetModuleTypeCount and inst:GetModuleTypeCount("spin") > 0 then
+				return not (inst.sg:HasStateTag("prespin") or inst:HasTag("prespin")) and "wx_spin_start" or nil
             end
             return not (inst.sg:HasStateTag("premine") or inst:HasTag("premine")) and "mine_start" or nil
         end),
@@ -273,6 +303,7 @@ local actionhandlers =
 			return not (inst.sg:HasStateTag("prehammer") or inst:HasTag("prehammer")) and "hammer_start" or nil
         end),
     ActionHandler(ACTIONS.TERRAFORM, "terraform"),
+    ActionHandler(ACTIONS.TERRAFORM_REMOVE, "terraform"),
     ActionHandler(ACTIONS.DIG,
         function(inst)
             if inst:HasTag("beaver") then
@@ -344,7 +375,10 @@ local actionhandlers =
             if action.invobject and action.invobject:HasTag("graveplanter") then
                 return "graveurn_out"
             end
-            return action.invobject and action.invobject:HasTag("projectile") and "throw_deploy" or "doshortaction" 
+            return action.invobject and
+                (action.invobject:HasTag("projectile") and "throw_deploy")
+                or (action.invobject:HasTag("trap_fumarole") and "give")
+                or "doshortaction"
         end),
     ActionHandler(ACTIONS.DEPLOY_TILEARRIVE, "doshortaction"),
 	ActionHandler(ACTIONS.DEPLOY_FLOATING, "float_action"),
@@ -363,30 +397,54 @@ local actionhandlers =
     ActionHandler(ACTIONS.UPGRADE, "dolongaction"),
     ActionHandler(ACTIONS.ACTIVATE,
         function(inst, action)
-			return (	action.target:HasTag("engineering") and (
-							(inst:HasTag("scientist") and "dolongaction") or
-							(not inst:HasTag("handyperson") and "dolongestaction")
-						)
-					)
-				or (action.target:HasTag("standingactivation") and "dostandingaction")
+            if action.target:HasTag("engineering") then
+                if inst:HasTag("scientist") then
+                    return "dolongaction"
+                elseif not inst:HasTag("handyperson") then
+                    return "dolongestaction"
+                end
+            end
+            return (action.target:HasTag("standingactivation") and "dostandingaction")
                 or (action.target:HasTag("quickactivation") and "doshortaction")
                 or "dolongaction"
         end),
     ActionHandler(ACTIONS.OPEN_CRAFTING, "dostandingaction"),
     ActionHandler(ACTIONS.PICK,
         function(inst, action)
-			return (action.target:HasTag("noquickpick") and "dolongaction")
-				or (inst:HasTag("farmplantfastpicker") and action.target:HasTag("farm_plant") and "domediumaction")
-				or (inst.replica.rider ~= nil and inst.replica.rider:IsRiding() and (
-						(inst:HasTag("woodiequickpicker") and "dowoodiefastpick") or
-						"dolongaction"
-					))
-                or (action.target:HasAnyTag("jostlepick", "jostlerummage", "jostlesearch") and "dojostleaction")
-                or (action.target:HasAnyTag("quickpick", "quickrummage", "quicksearch") and "doshortaction")
-                or (inst:HasTag("fastpicker") and "doshortaction")
-				or (inst:HasTag("woodiequickpicker") and "dowoodiefastpick")
-                or (inst:HasTag("quagmire_fasthands") and "domediumaction")
-                or "dolongaction"
+			if action.target:HasTag("noquickpick") then
+				return "dolongaction"
+			elseif inst:HasTag("farmplantfastpicker") and action.target:HasTag("farm_plant") then
+				--wormwood skill
+				return "domediumaction"
+			end
+			local rider = inst.replica.rider
+			if rider and rider:IsRiding() then
+				return inst:HasTag("woodiequickpicker") and "dowoodiefastpick" or "dolongaction"
+			elseif action.target:HasTag("pickable") then
+				if inst.GetModuleTypeCount and
+					inst:GetModuleTypeCount("spin") > 0 and
+					not action.target:HasAnyTag("quickpick", "quickrummage") and
+					action.target:HasAnyTag(HARVESTABLE_PLANT_TARGET_TAGS)
+				then
+					--wx skill
+					local inventory = inst.replica.inventory
+					local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+					if WX78Common.CanSpinUsingItem(item) then
+						return not (inst.sg:HasStateTag("prespin") or inst:HasTag("prespin")) and "wx_spin_start" or nil
+					end
+				end
+				return (action.target:HasAnyTag("jostlepick", "jostlerummage") and "dojostleaction")
+					or (action.target:HasAnyTag("quickpick", "quickrummage") and "doshortaction")
+					or (inst:HasTag("fastpicker") and "doshortaction")
+					or (inst:HasTag("woodiequickpicker") and "dowoodiefastpick")
+					or (inst:HasTag("quagmire_fasthands") and "domediumaction")
+					or "dolongaction"
+			elseif action.target:HasTag("searchable") then
+				return (action.target:HasTag("jostlesearch") and "dojostleaction")
+					or (action.target:HasTag("quicksearch") and "doshortaction")
+					or "dolongaction"
+			end
+			--failed if reached here!
         end),
     ActionHandler(ACTIONS.CARNIVALGAME_FEED,
         function(inst, action)
@@ -514,6 +572,7 @@ local actionhandlers =
 			if action.invobject ~= nil then
 				return (action.invobject:HasTag("flute") and "play_flute")
 					or (action.invobject:HasTag("horn") and "play_horn")
+					or (action.invobject:HasTag("bell2") and "use_beef_bell")
 					or (action.invobject:HasTag("bell") and "play_bell")
 					or (action.invobject:HasTag("whistle") and "play_whistle")
 					or nil
@@ -615,13 +674,22 @@ local actionhandlers =
             if not (inst.sg:HasStateTag("attack") and action.target == inst.sg.statemem.attacktarget or IsEntityDead(inst)) then
 				local combat = inst.replica.combat
 				local weapon = combat and combat:GetWeapon() or nil
-				return weapon and (
-					(weapon:HasTag("slingshot") and "slingshot_shoot") or
-					(weapon:HasOneOfTags({"blowdart", "blowpipe"}) and "blowdart") or
-					(weapon:HasTag("thrown") and "throw") or
-					(weapon:HasTag("pillow") and "attack_pillow_pre") or
-					(weapon:HasTag("propweapon") and "attack_prop_pre")
-				) or "attack"
+				if weapon == nil then
+					return "attack"
+				elseif weapon:HasTag("slingshot") then
+					return "slingshot_shoot"
+				elseif inst.GetModuleTypeCount and
+					inst:GetModuleTypeCount("spin") > 0 and
+					WX78Common.CanSpinUsingItem(weapon) and
+					action.target --air chop on controllers should not start spin
+				then
+					return not (inst.sg:HasStateTag("prespin") or inst:HasTag("prespin")) and "wx_spin_start" or nil
+				end
+				return (weapon:HasOneOfTags({"blowdart", "blowpipe"}) and "blowdart")
+					or (weapon:HasTag("thrown") and "throw")
+					or (weapon:HasTag("pillow") and "attack_pillow_pre")
+					or (weapon:HasTag("propweapon") and "attack_prop_pre")
+					or "attack"
             end
         end),
 	ActionHandler(ACTIONS.TOSS,
@@ -670,7 +738,7 @@ local actionhandlers =
 	ActionHandler(ACTIONS.LOWER_SAIL_BOOST, "furl_boost"),
     ActionHandler(ACTIONS.LOWER_SAIL_FAIL, "furl_fail"),
     ActionHandler(ACTIONS.RAISE_ANCHOR, "dolongaction"),
-    ActionHandler(ACTIONS.LOWER_ANCHOR, "dolongaction"),
+    ActionHandler(ACTIONS.LOWER_ANCHOR, "doshortaction"),
     ActionHandler(ACTIONS.STEER_BOAT, "steer_boat_idle_pre"),
     ActionHandler(ACTIONS.ROTATE_BOAT_CLOCKWISE, "doshortaction"),
     ActionHandler(ACTIONS.ROTATE_BOAT_COUNTERCLOCKWISE, "doshortaction"),
@@ -792,14 +860,34 @@ local actionhandlers =
 		end),
 
     ActionHandler(ACTIONS.USEITEMON, function(inst, action)
-		return (action.invobject == nil and "dolongaction")
-			or (action.invobject:HasTag("bell") and "use_beef_bell")
+		if action.invobject == nil then
+			return "dolongaction"
+		elseif action.invobject.components.socketable and action.invobject.components.socketable:GetSocketName() == SOCKETNAMES.SHADOW then
+			--socketable and socketholder components are available on client
+			local target = action.target or (action.invobject:HasTag("useabletargateditem_canselftarget") and action.doer or nil)
+
+            local socketholder = inst.components.socketholder
+            if socketholder ~= nil and (socketholder:GetHighestQualitySocketed(SOCKETNAMES.SHADOW) > SOCKETQUALITY.NONE)
+                and (target == action.doer) then
+                return "eat"
+            end
+
+            if (target == action.doer) and socketholder then
+				return inst:HasTag("inspectingupgrademodules") and "plug_module" or "start_plugging_module"
+			end
+		end
+		return (action.invobject:HasTag("bell") and "use_beef_bell")
 			or (action.invobject:HasTag("slingshotmodkit") and "openslingshotmods")
 			or (action.invobject.prefab == "gears" and "give") --befriend chess
 			or "dolongaction"
     end),
 
     ActionHandler(ACTIONS.STOPUSINGITEM, "dolongaction"),
+	ActionHandler(ACTIONS.USEEQUIPPEDITEM, function(inst, action)
+		return action.invobject and (
+				(action.invobject:HasTag("wx_remotecontroller") and "wx_start_using_drone")
+			) or "dolongaction"
+	end),
 
     ActionHandler(ACTIONS.YOTB_STARTCONTEST, "doshortaction"),
     ActionHandler(ACTIONS.CARNIVAL_HOST_SUMMON, "give"),
@@ -830,7 +918,6 @@ local actionhandlers =
     ActionHandler(ACTIONS.LIFT_GYM_SUCCEED_PERFECT, "mighty_gym_success_perfect"),
     ActionHandler(ACTIONS.LIFT_GYM_SUCCEED, "mighty_gym_success"),
 
-    ActionHandler(ACTIONS.APPLYMODULE, "applyupgrademodule"),
     ActionHandler(ACTIONS.REMOVEMODULES, "removeupgrademodules"),
     ActionHandler(ACTIONS.CHARGE_FROM, function(inst, action)
         return action.invobject and "catchonfire" or "doshortaction"
@@ -908,6 +995,44 @@ local actionhandlers =
 	-- Winter 2025
 	ActionHandler(ACTIONS.SOAKIN, "soakin_pre"),
 	ActionHandler(ACTIONS.TRANSFER_CRITTER, "dolongaction"),
+
+    -- Meta 6
+
+	ActionHandler(ACTIONS.APPLYMODULE, function(inst)
+		return inst:HasTag("inspectingupgrademodules") and "plug_module" or "start_plugging_module"
+	end),
+	ActionHandler(ACTIONS.STARTREMOVINGMODULE, "start_removing_module"),
+	ActionHandler(ACTIONS.STOPREMOVINGMODULE, "stop_removing_module"),
+	ActionHandler(ACTIONS.STARTMAPDELIVER, "startcontinuousaction"),
+	ActionHandler(ACTIONS.MAPDELIVER_MAP, "finishcontinuousaction"),
+
+    ActionHandler(ACTIONS.TOGGLEWXSCREECH, function(inst)
+        return inst:HasTag("wx_screeching") and "wx_screech_pst" or "wx_screech_pre"
+    end),
+
+    ActionHandler(ACTIONS.TOGGLEWXSHIELDING, function(inst)
+        return inst:HasTag("wx_shielding") and "wx_shield_pst" or "wx_shield_pre"
+    end),
+
+    ActionHandler(ACTIONS.EQUIPONBODY, "give"),
+
+    -- Rifts 7
+    ActionHandler(ACTIONS.CLIMB, "climb_pre"),
+    ActionHandler(ACTIONS.STARTVAULTORBTELEPORT, "crushitemcast_holding"),
+    ActionHandler(ACTIONS.VAULTORBTELEPORT_MAP, "crushitemcast_trigger"),
+
+	-- Crow Carnival 2026
+	ActionHandler(ACTIONS.GOLF_START_AIMING, "club_set"),
+	ActionHandler(ACTIONS.GOLF_START_CHARGING, function(inst)
+		inst.sg.statemem.charging = true
+		return "club_putt_pre"
+	end),
+
+    -- Rifts 8
+    ActionHandler(ACTIONS.CORRUPTNIGHTMARE, "castspell"),
+
+    -- Halloween 2026
+    ActionHandler(ACTIONS.SWEEP, "doswipeaction"),
 }
 
 local events =
@@ -975,6 +1100,11 @@ local states =
 			local inventory = inst.replica.inventory
 			if inventory and inventory:IsFloaterHeld() then
 				inst.sg:GoToState("float")
+				return
+			end
+
+			if inst:HasTag("using_drone_remote") then
+				inst.sg:GoToState("wx_using_drone")
 				return
 			end
 
@@ -1086,7 +1216,10 @@ local states =
 			--goose footsteps should always be light
 			inst.sg.mem.footsteps = (inst.sg.statemem.goose or inst.sg.statemem.goosegroggy) and 4 or 0
 
-            if inst.sg.statemem.normalgalloping then
+			if inst.sg.statemem.flyingbroom then
+                inst.sg:GoToState("run_flyingbroom_start")
+                return
+			elseif inst.sg.statemem.galloping then
                 if inst.components.locomotor:GetTimeMoving() >= TUNING.YOTH_KNIGHTSTICK_TIME_TO_GALLOP then
 					inst.sg:GoToState("run_gallop", { --resuming after brief stop from changing directions, or resuming prediction after running into obstacle
 						lastrotation = inst.sg.mem.gallop_lastrotation,
@@ -1096,6 +1229,12 @@ local states =
 					return
 				end
 				inst.sg.mem.gallop_tripped = nil
+			elseif inst.sg.statemem.iceskating then
+				if inst.sg.lasttags["iceskating_skidding"] then
+					inst.sg:AddStateTag("iceskating_skidding")
+				end
+				inst.sg:GoToState("run_iceskating_start")
+				return
 			elseif inst.sg.statemem.normalwonkey then
 				if inst.components.locomotor:GetTimeMoving() >= TUNING.WONKEY_TIME_TO_RUN then
 					inst.sg:GoToState("run_monkey") --resuming after brief stop from changing directions
@@ -1203,6 +1342,13 @@ local states =
 
         onenter = function(inst)
             ConfigureRunState(inst)
+			if inst.sg.statemem.flyingbroom then
+				inst.sg:GoToState("run_flyingbroom_start")
+				return
+			elseif inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run_iceskating")
+				return
+			end
             inst.components.locomotor:RunForward()
 
             local anim = GetRunStateAnim(inst)
@@ -1221,7 +1367,7 @@ local states =
         end,
 
         onupdate = function(inst)
-            if inst.sg.statemem.normalgalloping then
+			if inst.sg.statemem.galloping then
                 if inst.components.locomotor:GetTimeMoving() >= TUNING.YOTH_KNIGHTSTICK_TIME_TO_GALLOP then
 					inst.sg:GoToState("run_gallop_start")
 					return
@@ -1494,6 +1640,11 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				if inst.sg.statemem.normal then
+					inst.sg:GoToState("run_iceskating")
+				end
+			end),
         },
 
         ontimeout = function(inst)
@@ -1507,6 +1658,13 @@ local states =
 
         onenter = function(inst)
             ConfigureRunState(inst)
+			if inst.sg.statemem.iceskating then
+				if inst.sg.lasttags["iceskating_skidding"] then
+					inst.sg:AddStateTag("iceskating_skidding")
+				end
+				inst.sg:GoToState("run_iceskating_stop")
+				return
+			end
             inst.components.locomotor:Stop()
 			local anim = GetRunStateAnim(inst)
 			if anim == "teeter" then
@@ -1515,20 +1673,30 @@ local states =
 				end
 				inst.sg:GoToState("idle", true)
 				return
-			elseif anim == "run_woby" and inst.sg.lasttags and inst.sg.lasttags["sprint_woby"] then
-				anim = "sprint_woby"
-				inst.SoundEmitter:PlaySound("dontstarve/characters/walter/woby/big/chuff", nil, nil, true)
-            elseif anim == "run" and inst.sg.lasttags and inst.sg.lasttags["monkey"] then
-                anim = "run_monkey"
-                inst.sg.statemem.monkeyrunning = true
-                inst.Transform:SetPredictedSixFaced()
-            elseif anim == "run" and inst.sg.lasttags and inst.sg.lasttags["galloping"] then
-                anim = "run_gallop"
+			elseif anim == "run_woby" then
+				if inst.sg.lasttags["sprint_woby"] then
+					anim = "sprint_woby"
+					inst.SoundEmitter:PlaySound("dontstarve/characters/walter/woby/big/chuff", nil, nil, true)
+				end
+			elseif anim == "run" then
+				if inst.sg.lasttags["monkey"] then
+					anim = "run_monkey"
+					inst.sg.statemem.monkeyrunning = true
+					inst.Transform:SetPredictedSixFaced()
+				elseif inst.sg.lasttags["galloping"] then
+					anim = "run_gallop"
+				elseif inst.sg.lasttags["flyingonbroom"] then
+					anim = "run_witchbroom"
+				end
             end
 			inst.AnimState:PlayAnimation(anim.."_pst")
 
             if inst.sg.statemem.moose or inst.sg.statemem.moosegroggy then
                 PlayMooseFootstep(inst, .6, true)
+                DoFoleySounds(inst)
+			elseif inst.sg.statemem.galloping then
+                inst.SoundEmitter:PlaySound("dontstarve/movement/run_horseshoes", nil, nil, true)
+                PlayFootstep(inst, 0.5, true)
                 DoFoleySounds(inst)
             end
         end,
@@ -1602,9 +1770,14 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
             EventHandler("animover", function(inst)
-                inst.sg.statemem.monkeyrunning = true
-                inst.sg:GoToState("run_monkey")
+				if inst.AnimState:AnimDone() then
+					inst.sg.statemem.monkeyrunning = true
+					inst.sg:GoToState("run_monkey")
+				end
             end),
         },
 
@@ -1674,6 +1847,9 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
         },
 
         ontimeout = function(inst)
@@ -1863,7 +2039,7 @@ local states =
 
         onenter = function(inst)
             ConfigureRunState(inst)
-            if not inst.sg.statemem.normalgalloping then
+			if not inst.sg.statemem.galloping then
                 inst.sg:GoToState("run")
                 return
             end
@@ -1904,6 +2080,9 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
             EventHandler("animover", function(inst)
                 inst.sg:GoToState("run_gallop")
             end),
@@ -1916,7 +2095,7 @@ local states =
 
         onenter = function(inst, data)
             ConfigureRunState(inst)
-            if not inst.sg.statemem.normalgalloping then
+			if not inst.sg.statemem.galloping then
                 inst.sg:GoToState("run")
                 return
             end
@@ -2011,10 +2190,13 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
         },
 
         ontimeout = function(inst)
-            inst.sg.statemem.galloping = true
+			inst.sg.statemem.not_interrupted = true
 			inst.sg:GoToState("run_gallop", {
 				lastrotation = inst.sg.statemem.lastrotation,
 				rotation_tracker = inst.sg.statemem.rotation_tracker,
@@ -2023,7 +2205,7 @@ local states =
         end,
 
         onexit = function(inst)
-            if not inst.sg.statemem.galloping then
+			if not inst.sg.statemem.not_interrupted then
 				inst.components.playerspeedmult:RemoveCappedPredictedSpeedMult("gallop_run")
 				inst.sg.mem.gallop_lastrotation = inst.sg.statemem.lastrotation
 				inst.sg.mem.gallop_rotation_tracker = inst.sg.statemem.rotation_tracker
@@ -3055,8 +3237,12 @@ local states =
 			--     (even for things like makeballoon or shave)
 			--     switch to server sound when action actually executes on server
             inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make_preview")
-            inst.AnimState:PlayAnimation("build_pre")
-            inst.AnimState:PushAnimation("build_loop", true)
+            if inst.bufferedaction ~= nil and inst.bufferedaction.target ~= nil then
+                local rider = inst.replica.rider
+                inst.sg.statemem.dohighaction = (inst.bufferedaction.target:HasTag("high_dolongaction") and (rider == nil or not rider:IsRiding())) or false
+            end
+            inst.AnimState:PlayAnimation(inst.sg.statemem.dohighaction and "construct_pre" or "build_pre")
+            inst.AnimState:PushAnimation(inst.sg.statemem.dohighaction and "construct_loop" or "build_loop", true)
 
             inst:PerformPreviewBufferedAction()
             inst.sg:SetTimeout(TIMEOUT)
@@ -3075,14 +3261,14 @@ local states =
                     inst.sg:GoToState("idle", "noanim")
                 end
             elseif inst.bufferedaction == nil then
-                inst.AnimState:PlayAnimation("build_pst")
+                inst.AnimState:PlayAnimation(inst.sg.statemem.dohighaction and "construct_pst" or "build_pst")
                 inst.sg:GoToState("idle", true)
             end
         end,
 
         ontimeout = function(inst)
             inst:ClearBufferedAction()
-            inst.AnimState:PlayAnimation("build_pst")
+            inst.AnimState:PlayAnimation(inst.sg.statemem.dohighaction and "construct_pst" or "build_pst")
             inst.sg:GoToState("idle", true)
         end,
 
@@ -3357,6 +3543,94 @@ local states =
             inst.sg:GoToState("idle", true)
         end,
     },
+
+	State{
+		name = "startcontinuousaction",
+		tags = { "doing", "busy" },
+		server_states = { "startcontinuousaction" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			--V2C: always use "dontstarve/wilson/make_trap" for preview
+			--     (even for things like makeballoon or shave)
+			--     switch to server sound when action actually executes on server
+			inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make_preview")
+			inst.AnimState:PlayAnimation("build_pre")
+			inst.AnimState:PushAnimation("build_loop")
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		timeline =
+		{
+			FrameEvent(4, function(inst)
+				inst.sg:RemoveStateTag("busy")
+			end),
+		},
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("build_pst")
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("build_pst")
+			inst.sg:GoToState("idle", true)
+		end,
+
+		onexit = function(inst)
+			inst.SoundEmitter:KillSound("make_preview")
+		end,
+	},
+
+	State{
+		name = "finishcontinuousaction",
+		tags = { "doing", "busy" },
+		server_states = { "finishcontinuousaction" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			if not inst.SoundEmitter:PlayingSound("make") then
+				inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make_preview")
+			end
+			if not (inst.AnimState:IsCurrentAnimation("build_loop") or inst.AnimState:IsCurrentAnimation("build_pre")) then
+				inst.AnimState:PlayAnimation("build_pre")
+				inst.AnimState:PushAnimation("build_loop")
+			end
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("build_pst")
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("build_pst")
+			inst.sg:GoToState("idle", true)
+		end,
+
+		onexit = function(inst)
+			inst.SoundEmitter:KillSound("make_preview")
+		end,
+	},
 
     State{
         name = "dodismountaction",
@@ -3782,6 +4056,38 @@ local states =
     },
 
     State{
+        name = "climb_pre",
+        tags = { "doing", "busy", "canrotate" },
+        server_states = { "climb_pre", "climb" },
+
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+
+            inst.AnimState:PlayAnimation("give")
+
+            inst:PerformPreviewBufferedAction()
+            inst.sg:SetTimeout(TIMEOUT)
+        end,
+
+        onupdate = function(inst)
+            if inst.sg:ServerStateMatches() then
+                if inst.entity:FlattenMovementPrediction() then
+                    inst.sg:GoToState("idle", "noanim")
+                end
+            elseif inst.bufferedaction == nil then
+                inst.AnimState:PlayAnimation("give_pst")
+                inst.sg:GoToState("idle", true)
+            end
+        end,
+
+        ontimeout = function(inst)
+            inst:ClearBufferedAction()
+            inst.AnimState:PlayAnimation("give_pst")
+            inst.sg:GoToState("idle", true)
+        end,
+    },
+
+    State{
         name = "castspell",
         tags = { "doing", "busy", "canrotate" },
 		server_states = { "castspell" },
@@ -3940,6 +4246,126 @@ local states =
             inst.sg:GoToState("idle")
         end,
     },
+
+	State{
+		name = "air_deploy",
+		tags = { "doing", "busy" },
+		server_states = { "air_deploy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("cointoss_pre")
+			inst.AnimState:PushAnimation("cointoss_lag", false)
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.sg:GoToState("idle")
+		end,
+	},
+
+    State{
+		name = "crushitemcast_holding",
+		tags = { "doing", "busy" },
+		server_states = { "crushitemcast_holding" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+            inst.Transform:SetPredictedNoFaced()
+            inst.AnimState:PlayAnimation("useitem_pre")
+            inst.AnimState:PushAnimation("remotecast_nodir_pre", false)
+            inst.AnimState:PushAnimation("remotecast_nodir_loop", true)
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		timeline =
+		{
+			FrameEvent(9, function(inst)
+				inst.sg:RemoveStateTag("busy")
+			end),
+		},
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+                inst.AnimState:PushAnimation("useitem_pst", false)
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+            inst.AnimState:PushAnimation("useitem_pst", false)
+			inst.sg:GoToState("idle", true)
+		end,
+
+		onexit = function(inst)
+            inst.Transform:ClearPredictedFacingModel()
+		end,
+	},
+
+	State{
+		name = "crushitemcast_trigger",
+		tags = { "doing", "busy" },
+		server_states = { "crushitemcast_trigger" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+            inst.Transform:SetPredictedNoFaced()
+			if inst.AnimState:IsCurrentAnimation("remotecast_nodir_pre") or inst.AnimState:IsCurrentAnimation("remotecast_nodir_loop") then
+                inst.AnimState:PlayAnimation("remotecast_nodir_trigger")
+            else
+                inst.AnimState:PlayAnimation("remotecast_nodir_pre")
+                inst.AnimState:PushAnimation("remotecast_nodir_trigger", false)
+			end
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(0.5)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+                inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+                inst.AnimState:PushAnimation("useitem_pst", false)
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:PerformBufferedAction()
+            inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+            inst.AnimState:PushAnimation("useitem_pst", false)
+			inst.sg:GoToState("idle", true)
+		end,
+
+		onexit = function(inst)
+            inst.Transform:ClearPredictedFacingModel()
+		end,
+	},
 
     State{
         name = "crushitemcast",
@@ -4664,6 +5090,7 @@ local states =
                         inst.sg.statemem.projectiledelay = 8 * FRAMES - equip.projectiledelay
                         if inst.sg.statemem.projectiledelay > FRAMES then
                             inst.sg.statemem.projectilesound =
+                                (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                                 (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                                 (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
                                 (equip:HasTag("firepen") and "wickerbottom_rework/firepen/launch") or
@@ -4674,6 +5101,7 @@ local states =
                     end
                     if inst.sg.statemem.projectilesound == nil then
                         inst.SoundEmitter:PlaySound(
+                            (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
                             (equip:HasTag("firepen") and "wickerbottom_rework/firepen/launch") or
@@ -4761,6 +5189,7 @@ local states =
                     inst.sg.statemem.projectiledelay = 8 * FRAMES - equip.projectiledelay
                     if inst.sg.statemem.projectiledelay > FRAMES then
                         inst.sg.statemem.projectilesound =
+                            (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
                             (equip:HasTag("firepen") and "wickerbottom_rework/firepen/launch") or
@@ -4771,6 +5200,7 @@ local states =
                 end
                 if inst.sg.statemem.projectilesound == nil then
                     inst.SoundEmitter:PlaySound(
+                        (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                         (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                         (equip:HasTag("shadow") and "dontstarve/wilson/attack_nightsword") or
                         (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
@@ -6307,15 +6737,15 @@ local states =
 
     --------------------------------------------------------------------------
     -- WX78 Rework
-    State {
+    State { -- Deprecated
         name = "applyupgrademodule",
 		tags = { "busy", "doing" },
 		server_states = { "applyupgrademodule" },
 
         onenter = function(inst)
             inst.components.locomotor:Stop()
-			inst.AnimState:PlayAnimation("upgrade_pre")
-			inst.AnimState:PushAnimation("upgrade_lag", false)
+			inst.AnimState:PlayAnimation("wx_upgrade_pre")
+			inst.AnimState:PushAnimation("wx_upgrade_lag", false)
 
             inst:PerformPreviewBufferedAction()
             inst.sg:SetTimeout(TIMEOUT)
@@ -6417,8 +6847,10 @@ local states =
 
 		events =
 		{
-			EventHandler("locomote", function(inst)
-				inst.sg:GoToState("stop_using_tophat", true)
+			EventHandler("locomote", function(inst, data)
+				if data and data.dir then
+					inst.sg:GoToState("stop_using_tophat", true)
+				end
 				return true
 			end),
 		},
@@ -7553,6 +7985,1269 @@ local states =
 		ontimeout = function(inst)
 			inst:ClearBufferedAction()
 			inst.sg:GoToState("idle")
+		end,
+	},
+
+    -- Meta 6
+
+	State{
+		name = "start_plugging_module",
+		tags = { "doing", "busy" },
+		server_states = { "start_plugging_module", "plug_module", "plugging_module", "removing_module" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("wx_upgrade_pre")
+			inst.AnimState:PushAnimation("wx_upgrade_loop")
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					if TheInput:ControllerAttached() then
+						inst.sg:GoToState("plugging_module")
+					else
+						local inventory = inst.replica.inventory
+						local activeitem = inventory and inventory:GetActiveItem()
+						inst.sg:GoToState(activeitem and activeitem:HasActionComponent("upgrademoduleremover") and "removing_module" or "plugging_module")
+					end
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("wx_upgrade_pst")
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("wx_upgrade_pst")
+			inst.sg:GoToState("idle", true)
+		end,
+	},
+
+	State{
+		name = "plugging_module",
+		tags = { "doing", "overridelocomote" },
+
+		onenter = function(inst)
+			inst.entity:SetIsPredictingMovement(false)
+			ClearCachedServerState(inst)
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.bufferedaction == nil and not inst:HasTag("inspectingupgrademodules") then
+				inst.sg:GoToState("idle", "noanim")
+			end
+		end,
+
+		ontimeout = function(inst)
+			if inst.bufferedaction and inst.bufferedaction.ispreviewing then
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		events =
+		{
+			EventHandler("newactiveitem", function(inst, data)
+				if data and data.item and data.item:HasActionComponent("upgrademoduleremover") then
+					inst.sg:GoToState("removing_module")
+				end
+			end),
+			EventHandler("controller_removing_module", function(inst, item)
+				if item and item:HasActionComponent("upgrademoduleremover") then
+					inst.sg:GoToState("removing_module")
+				end
+			end),
+			EventHandler("locomote", function(inst, data)
+				if data and data.dir then
+					inst.sg:GoToState("stop_plugging_module")
+				end
+				return true
+			end),
+		},
+
+		onexit = function(inst)
+			inst.entity:SetIsPredictingMovement(true)
+		end,
+	},
+
+	State{
+		name = "plug_module",
+
+		onenter = function(inst)
+			--assert(inst:HasTag("inspectingupgrademodules"))
+			inst:PerformPreviewBufferedAction()
+			if TheInput:ControllerAttached() then
+				inst.sg:GoToState("plugging_module")
+			else
+				local inventory = inst.replica.inventory
+				local activeitem = inventory and inventory:GetActiveItem()
+				inst.sg:GoToState(activeitem and activeitem:HasActionComponent("upgrademoduleremover") and "removing_module" or "plugging_module")
+			end
+		end,
+	},
+
+	State{
+		name = "stop_plugging_module",
+		tags = { "busy" },
+		server_states = { "stop_plugging_module" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.components.locomotor:Clear()
+			inst:ClearBufferedAction()
+
+			inst.AnimState:PlayAnimation("wx_upgrade_pst")
+			inst.components.playercontroller:RemotePredictOverrideLocomote()
+		end,
+
+		onupdate = function(inst)
+			if not inst.sg.statemem.stopped then
+				if inst.sg:ServerStateMatches() then
+					if inst.entity:FlattenMovementPrediction() then
+						inst.sg.statemem.stopped = true
+					end
+				elseif not inst:HasTag("inspectingupgrademodules") then
+					inst.sg.statemem.stopped = true
+				else
+					inst.components.playercontroller:RemotePredictOverrideLocomote()
+				end
+			end
+			if inst.sg.statemem.stopped and not inst.AnimState:IsCurrentAnimation("wx_upgrade_pst") then
+				inst.sg:GoToState("idle", "noanim")
+			end
+		end,
+
+		timeline =
+		{
+			FrameEvent(2, function(inst)
+				inst.sg:RemoveStateTag("busy")
+				inst.sg:AddStateTag("idle")
+				inst.sg:AddStateTag("canrotate")
+				inst.components.locomotor:Stop()
+				inst.components.locomotor:Clear()
+			end),
+		},
+
+		events =
+		{
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() and inst.sg.statemem.stopped then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+	},
+
+	State{
+		name = "start_removing_module",
+		tags = { "doing", "busy" },
+		server_states = { "start_removing_module", "removing_module", "plugging_module" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("useitem_pre")
+			inst.AnimState:PushAnimation("useitem_lag", false)
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					if TheInput:ControllerAttached() then
+						inst.sg:GoToState("removing_module")
+					else
+						local inventory = inst.replica.inventory
+						local activeitem = inventory and inventory:GetActiveItem()
+						inst.sg:GoToState(activeitem and activeitem:HasActionComponent("upgrademoduleremover") and "removing_module" or "plugging_module")
+					end
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("useitem_pst")
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("useitem_pst")
+			inst.sg:GoToState("idle", true)
+		end,
+	},
+
+	State{
+		name = "removing_module",
+		tags = { "doing", "overridelocomote" },
+
+		onenter = function(inst)
+			inst.entity:SetIsPredictingMovement(false)
+			ClearCachedServerState(inst)
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.bufferedaction == nil and not inst:HasTag("inspectingupgrademodules") then
+				inst.sg:GoToState("idle", "noanim")
+			end
+		end,
+
+		ontimeout = function(inst)
+			if inst.bufferedaction ~= nil and inst.bufferedaction.ispreviewing then
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		events =
+		{
+			EventHandler("newactiveitem", function(inst, data)
+				if not (data and data.item and data.item:HasActionComponent("upgrademoduleremover")) then
+					inst.sg:GoToState("plugging_module")
+				end
+			end),
+			EventHandler("controller_plugging_module", function(inst)
+				inst.sg:GoToState("plugging_module")
+			end),
+			EventHandler("locomote", function(inst, data)
+				if data and data.dir then
+					inst.sg:GoToState("stop_removing_module", true)
+				end
+				return true
+			end),
+		},
+
+		onexit = function(inst)
+			inst.entity:SetIsPredictingMovement(true)
+		end,
+	},
+
+	State{
+		name = "stop_removing_module",
+		tags = { "busy" },
+		server_states = { "stop_removing_module" },
+
+		onenter = function(inst, locomoting)
+			inst.components.locomotor:Stop()
+			inst.components.locomotor:Clear()
+			inst.AnimState:PlayAnimation("wx_downgrade_pst")
+            inst.AnimState:PushAnimation("useitem_pst", false)
+			if locomoting then
+				inst.sg.statemem.overridelocomote = true
+				inst.components.playercontroller:RemotePredictOverrideLocomote()
+				inst:ClearBufferedAction()
+			else
+				inst:PerformPreviewBufferedAction()
+				inst.sg:SetTimeout(TIMEOUT)
+			end
+		end,
+
+		onupdate = function(inst)
+			if not inst.sg.statemem.stopped then
+				if inst.sg:ServerStateMatches() then
+					if inst.entity:FlattenMovementPrediction() then
+						inst.sg.statemem.stopped = true
+					end
+				elseif inst.sg.statemem.overridelocomote then
+					if not inst:HasTag("inspectingupgrademodules") then
+						inst.sg.statemem.stopped = true
+					else
+						inst.components.playercontroller:RemotePredictOverrideLocomote()
+					end
+				elseif inst.bufferedaction == nil then
+					if not inst:HasTag("inspectingupgrademodules") then
+						inst.sg.statemem.stopped = true
+					elseif TheInput:ControllerAttached() then
+						inst.sg:GoToState("removing_module")
+					else
+						local inventory = inst.replica.inventory
+						local activeitem = inventory and inventory:GetActiveItem()
+						inst.sg:GoToState(activeitem and activeitem:HasActionComponent("upgrademoduleremover") and "removing_module" or "plugging_module")
+					end
+				end
+			end
+			if inst.sg.statemem.stopped and
+				not (	inst.AnimState:IsCurrentAnimation("wx_downgrade_pst") or
+						inst.AnimState:IsCurrentAnimation("useitem_pst")
+					)
+			then
+				inst.sg:GoToState("idle", "noanim")
+			end
+		end,
+
+		timeline =
+		{
+			FrameEvent(11, function(inst)
+				inst.sg:RemoveStateTag("busy")
+				inst.sg:AddStateTag("idle")
+				inst.sg:AddStateTag("canrotate")
+				inst.components.locomotor:Stop()
+				inst.components.locomotor:Clear()
+			end),
+		},
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			if not inst:HasTag("inspectingupgrademodules") then
+				inst.sg:GoToState("idle")
+			elseif TheInput:ControllerAttached() then
+				inst.sg:GoToState("removing_module")
+			else
+				local inventory = inst.replica.inventory
+				local activeitem = inventory and inventory:GetActiveItem()
+				inst.sg:GoToState(activeitem and activeitem:HasActionComponent("upgrademoduleremover") and "removing_module" or "plugging_module")
+			end
+		end,
+
+		events =
+		{
+			EventHandler("animqueueover", function(inst)
+				if inst.AnimState:AnimDone() and inst.sg.statemem.stopped then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+	},
+
+	State{
+		name = "wx_start_using_drone",
+		tags = { "doing", "busy" },
+		server_states = { "wx_start_using_drone", "wx_using_drone" },
+
+		onenter = function(inst)
+			local item = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+			if not (item and item:HasTag("wx_remotecontroller")) then
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle")
+				return
+			end
+
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("drone_zap_remote_use_pre")
+			inst.AnimState:PushAnimation("drone_zap_remote_use_loop")
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("wx_using_drone")
+				end
+			elseif inst.bufferedaction == nil then
+				local item = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if item and item:HasTag("wx_remotecontroller") then
+					inst.AnimState:PlayAnimation("drone_zap_remote_use_pst")
+				else
+					inst.AnimState:PlayAnimation("item_in")
+				end
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			local item = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+			if item and item:HasTag("wx_remotecontroller") then
+				inst.AnimState:PlayAnimation("drone_zap_remote_use_pst")
+			else
+				inst.AnimState:PlayAnimation("item_in")
+			end
+			inst.sg:GoToState("idle", true)
+		end,
+	},
+
+	State{
+		name = "wx_using_drone",
+		tags = { "doing", "overridelocomote", "nodragwalk", "overrideattack" },
+		server_states = { "wx_start_using_drone", "wx_using_drone" },
+
+		onenter = function(inst)
+			inst.entity:SetIsPredictingMovement(false)
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if not inst:HasTag("using_drone_remote") then
+				inst.sg.statemem.cancelled = true
+				inst.sg:GoToState("idle", "noanim")
+			end
+		end,
+
+		ontimeout = function(inst)
+			if inst.bufferedaction and inst.bufferedaction.ispreviewing then
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		events =
+		{
+			EventHandler("locomote", function(inst, data)
+				local drone = inst.HUD and inst.HUD:GetCurrentDrone()
+				--direct movement only, no drag or point destination.
+				if drone and inst.bufferedaction == nil and not inst.components.locomotor:HasDestination() then
+					local busy = drone:HasTag("busy")
+					if not busy or (drone.AnimState:IsCurrentAnimation("atk_pst") and drone.AnimState:GetCurrentAnimationFrame() > drone.AnimState:GetCurrentAnimationNumFrames() - 3) then
+						local dir = data and data.dir
+						if busy or dir ~= inst.sg.statemem.lastdir then
+							inst.sg.statemem.lastdir = busy or dir
+							inst.components.playercontroller:RemotePredictOverrideLocomote(dir, false)
+						end
+					end
+				end
+				return true
+			end),
+		},
+
+		onexit = function(inst)
+			inst.entity:SetIsPredictingMovement(true)
+
+			if not inst.sg.statemem.cancelled and inst.sg.statemem.lastdir then
+				inst.components.playercontroller:RemotePredictOverrideLocomote(nil, false)
+			end
+		end,
+	},
+
+	State{
+		name = "wx_screech_pre",
+		tags = { "doing", "busy" },
+		server_states = { "wx_screech_pre", "wx_screech_loop" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("wx_screech_pre")
+			inst.AnimState:PushAnimation("wx_screech_lag", false)
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.sg:GoToState("idle")
+		end,
+	},
+
+	State{
+		name = "wx_screech_pst",
+		tags = { "idle", "canrotate" },
+		server_states = { "wx_screech_loop" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("wx_screech_pst")
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			--V2C: NOTE this is intentionally backwards!
+			--     pst succeeds when server state no longer matches!
+			if not inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("wx_screech_loop", true)
+				inst.sg:GoToState("idle", "noanim")
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("wx_screech_loop", true)
+			inst.sg:GoToState("idle", "noanim")
+		end,
+	},
+
+	State{
+		name = "wx_shield_pre",
+		tags = { "busy" },
+		server_states = { "wx_shield_pre", "wx_shield_on", "wx_shield_idle", "wx_shield_hit" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("wx_defense_on_pre")
+			inst.AnimState:PushAnimation("wx_defense_on_lag", false)
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("wx_defense_off")
+				inst.AnimState:SetFrame(4)
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("wx_defense_off")
+			inst.AnimState:SetFrame(4)
+			inst.sg:GoToState("idle", true)
+		end,
+	},
+
+	State{
+		name = "wx_shield_pst",
+		tags = { "idle", "canrotate" },
+		server_states = { "wx_shield_idle", "wx_shield_hit" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("wx_defense_off")
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			--V2C: NOTE this is intentionally backwards!
+			--     pst succeeds when server state no longer matches!
+			if not inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("wx_defense_idle", true)
+				inst.sg:GoToState("idle", "noanim")
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("wx_defense_idle", true)
+			inst.sg:GoToState("idle", "noanim")
+		end,
+	},
+
+	State{
+		name = "wx_spin_start",
+		tags = { "prespin", "working", "busy" },
+		server_states = { "wx_spin_start", "wx_spin" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			if not inst.sg:ServerStateMatches() then
+				inst.AnimState:PlayAnimation("chop_pre")
+				inst.AnimState:PushAnimation("chop_lag", false)
+			end
+
+			local buffaction = inst:GetBufferedAction()
+			inst.sg.statemem.target = buffaction and buffaction == ACTIONS.ATTACK and buffaction.target or nil
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if not inst.sg.statemem.matched then
+				if inst.sg:ServerStateMatches() then
+					if inst.entity:FlattenMovementPrediction() then
+						inst.sg.statemem.matched = true
+						--client induced "nopredict" behaviour
+						inst.entity:SetIsPredictingMovement(false)
+						inst.entity:ClearMovementPrediction()
+						inst:AddTag("nopredict_client")
+						--
+					end
+				elseif inst.bufferedaction == nil then
+					inst.sg:GoToState("idle")
+					return
+				end
+
+				if not inst.sg.statemem.matched then
+					local target = inst.sg.statemem.target
+					if target then
+						if target:IsValid() then
+							inst:ForceFacePoint(target.Transform:GetWorldPosition())
+						else
+							inst.sg.statemem.target = nil
+						end
+					end
+				end
+			elseif not (inst.sg:ServerStateMatches() or
+						inst.AnimState:IsCurrentAnimation("wx_spin_attack_loop") or
+						inst.AnimState:IsCurrentAnimation("wx_spin_attack_loop_slow"))
+			then
+				inst.sg:GoToState("idle", "noanim")
+				return
+			end
+
+			if inst.sg:HasStateTag("busy") and
+				not inst.components.playercontroller:IsAnyOfControlsPressed(
+						CONTROL_ACTION,
+						CONTROL_CONTROLLER_ACTION,
+						CONTROL_CONTROLLER_ALTACTION,
+						CONTROL_ATTACK,
+						CONTROL_CONTROLLER_ATTACK,
+						CONTROL_PRIMARY,
+						CONTROL_SECONDARY
+					)
+			then
+				inst.sg:RemoveStateTag("busy")
+			end
+
+			if not inst.sg:HasStateTag("busy") then
+				local xdir = TheInput:GetAnalogControlValue(CONTROL_MOVE_RIGHT) - TheInput:GetAnalogControlValue(CONTROL_MOVE_LEFT)
+				local ydir = TheInput:GetAnalogControlValue(CONTROL_MOVE_UP) - TheInput:GetAnalogControlValue(CONTROL_MOVE_DOWN)
+				local deadzone = TUNING.CONTROLLER_DEADZONE_RADIUS
+				if math.abs(xdir) >= deadzone or math.abs(ydir) >= deadzone then
+					inst.sg:GoToState("idle", inst.sg.statemem.matched and "noanim" or nil)
+				end
+			end
+		end,
+
+		ontimeout = function(inst)
+			if not inst.sg.statemem.matched then
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		onexit = function(inst)
+			if inst.sg.statemem.matched then
+				inst.entity:SetIsPredictingMovement(true)
+				inst:RemoveTag("nopredict_client")
+			end
+		end,
+	},
+
+	State{
+		name = "club_set",
+		tags = { "doing", "busy", "nodragwalk" },
+		server_states = { "club_set" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("club_set_pre")
+			inst.AnimState:PushAnimation("club_set_loop")
+
+			if TheInput:ControllerAttached() then
+				inst.sg:AddStateTag("overridelocomote")
+			end
+
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg.statemem.aiming then
+				if not inst:HasTag("golf_aiming") then
+					inst.sg.statemem.synced = false
+					inst.sg:GoToState("idle", "noanim")
+					return
+				end
+			elseif inst.sg.statemem.synced then
+				if not inst.sg:ServerStateMatches() then
+					inst.sg.statemem.synced = false
+					inst.sg:GoToState("idle", "noanim")
+					return
+				elseif inst:HasTag("golf_aiming") then
+					inst.sg.statemem.aiming = true
+					ClearCachedServerState(inst)
+				end
+			elseif inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg.statemem.synced = true
+					inst.entity:SetIsPredictingMovement(false)
+					inst.sg:RemoveStateTag("busy")
+					if inst:HasTag("golf_aiming") then
+						inst.sg.statemem.aiming = true
+						ClearCachedServerState(inst)
+					end
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("club_set_pst")
+				inst.sg:GoToState("idle", true)
+			end
+
+			if TheInput:ControllerAttached() then
+				inst.sg:AddStateTag("overridelocomote")
+			else
+				inst.sg:RemoveStateTag("overridelocomote")
+			end
+		end,
+
+		ontimeout = function(inst)
+			if not inst.sg.statemem.synced then
+				inst:ClearBufferedAction()
+				inst.AnimState:PlayAnimation("club_set_pst")
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		events =
+		{
+			EventHandler("locomote", function(inst)
+				return inst.sg:HasStateTag("overridelocomote")
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.synced then
+				inst.entity:SetIsPredictingMovement(true)
+
+				if not inst.sg.statemem.charging then
+					local inventory = inst.replica.inventory
+					local club = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+					if club and club.components.golfclub_reticule then
+						club.components.golfclub_reticule:CancelTarget_Client()
+					end
+				end
+			end
+		end,
+	},
+
+	State{
+		name = "club_putt_pre",
+		tags = { "busy" },
+		server_states = { "club_putt_pre", "club_putt", "club_swing" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("club_putt_pre")
+			inst.AnimState:PushAnimation("club_putt_lag", false)
+			inst:PerformPreviewBufferedAction()
+			inst.sg:SetTimeout(TIMEOUT)
+		end,
+
+		onupdate = function(inst)
+			if inst.sg:ServerStateMatches() then
+				if inst.entity:FlattenMovementPrediction() then
+					inst.sg:GoToState("idle", "noanim")
+				end
+			elseif inst.bufferedaction == nil then
+				inst.AnimState:PlayAnimation("club_set_pst")
+				inst.sg:GoToState("idle", true)
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("club_set_pst")
+			inst.sg:GoToState("idle", true)
+		end,
+	},
+
+    -- Halloween 2026
+
+    State{
+        name = "run_flyingbroom_start",
+        tags = { "moving", "running", "canrotate", "flyingonbroom" },
+
+        onenter = function(inst)
+            ConfigureRunState(inst)
+			if not inst.sg.statemem.flyingbroom then
+                inst.sg:GoToState("run")
+                return
+            end
+            inst.components.locomotor:RunForward()
+            inst.AnimState:PlayAnimation("run_witchbroom_pre")
+            inst.SoundEmitter:PlaySound("hallowednights2025/broom/broom_takeoff", nil, nil, true)
+        end,
+
+        events =
+        {
+            EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("stormlevel", function(inst, data)
+                if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+            EventHandler("carefulwalking", function(inst, data)
+                if data.careful then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating_start")
+			end),
+            EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("run_flyingbroom")
+				end
+            end),
+        },
+    },
+
+    State{
+        name = "run_flyingbroom",
+		tags = { "moving", "running", "canrotate", "flyingonbroom" },
+
+        onenter = function(inst, data)
+            ConfigureRunState(inst)
+			if not inst.sg.statemem.flyingbroom then
+                inst.sg:GoToState("run")
+                return
+            end
+
+            if not inst.AnimState:IsCurrentAnimation("run_witchbroom_loop") then
+                inst.AnimState:PlayAnimation("run_witchbroom_loop", true)
+            end
+
+            ConfigureWitchBroomFlying(inst, true)
+			inst.components.locomotor:RunForward()
+            inst.sg:SetTimeout(inst.AnimState:GetCurrentAnimationLength())
+        end,
+
+        timeline =
+        {
+            FrameEvent(6, DoFoleySounds),
+            FrameEvent(14, DoFoleySounds),
+        },
+
+        onupdate = function(inst)
+            inst.components.locomotor:RunForward()
+        end,
+
+        events =
+        {
+            EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("stormlevel", function(inst, data)
+                if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+            EventHandler("carefulwalking", function(inst, data)
+                if data.careful then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating_start")
+			end),
+        },
+
+        ontimeout = function(inst)
+			inst.sg.statemem.not_interrupted = true
+			inst.sg:GoToState("run_flyingbroom")
+        end,
+
+        onexit = function(inst)
+			if not inst.sg.statemem.not_interrupted then
+                ConfigureWitchBroomFlying(inst, false)
+            end
+        end,
+    },
+
+	-- Winter's Feast 2026
+
+	State{
+		name = "run_iceskating_start",
+		tags = { "moving", "running", "canrotate", "iceskating" },
+
+		onenter = function(inst)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+
+			if inst.sg.lasttags["iceskating_skidding"] then
+				inst.sg:AddStateTag("iceskating_skidding")
+				if inst.AnimState:IsCurrentAnimation("skate_ice_stop_r") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_stop_l")
+				then
+					inst.sg.statemem.skidding = true
+					return
+				elseif inst.AnimState:IsCurrentAnimation("skate_ice_stop_m") then
+					inst.Transform:SetPredictedEightFaced()
+					inst.sg.statemem.skidding = true
+					return
+				elseif inst.AnimState:IsCurrentAnimation("skate_ice_pst") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_idle")
+				then
+					return
+				end
+			end
+
+			inst.AnimState:PlayAnimation(inst.sg.laststate.name == "run_iceskating_skid" and "skate_ice_stop_to_loop" or "skate_ice_pre")
+		end,
+
+		timeline =
+		{
+			FrameEvent(2, function(inst)
+				if inst.sg:HasStateTag("iceskating_skidding") then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					if inst.sg.statemem.skidding then
+						inst.sg.statemem.skidding = nil
+						inst.Transform:ClearPredictedFacingModel()
+						inst.AnimState:PlayAnimation("skate_ice_stop_to_loop")
+					else
+						inst.AnimState:PlayAnimation("skate_ice_pre")
+					end
+					inst.AnimState:SetTime(inst.sg:GetTimeInState())
+				end
+			end),
+			FrameEvent(3, DoFoleySounds),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not inst.sg.mem.predict_iceskating then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				if data and data.skidside then
+					inst.sg:GoToState("run_iceskating_skid", data.skidside)
+				elseif inst.sg:HasStateTag("iceskating_skidding") then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					if inst.sg.statemem.skidding then
+						inst.sg.statemem.skidding = nil
+						inst.Transform:ClearPredictedFacingModel()
+						inst.AnimState:PlayAnimation("skate_ice_stop_to_loop")
+					else
+						inst.AnimState:PlayAnimation("skate_ice_pre")
+					end
+					inst.AnimState:SetTime(inst.sg:GetTimeInState())
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("run_iceskating")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.skidding then
+				inst.Transform:ClearPredictedFacingModel()
+			end
+		end,
+	},
+
+	State{
+		name = "run_iceskating",
+		tags = { "moving", "running", "canrotate", "iceskating" },
+
+		onenter = function(inst, data)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run")
+				return
+			elseif not inst.AnimState:IsCurrentAnimation("skate_ice_loop") then
+				inst.AnimState:PlayAnimation("skate_ice_loop", true)
+			end
+			inst.components.locomotor:RunForward()
+			inst.sg:SetTimeout(inst.AnimState:GetCurrentAnimationLength())
+		end,
+
+		timeline =
+		{
+			FrameEvent(1, function(inst) inst:PushEvent("iceskating_sfx", "skate1") end),
+			FrameEvent(15, DoFoleySounds),
+			FrameEvent(23, function(inst) inst:PushEvent("iceskating_sfx", "skate2") end),
+			FrameEvent(37, DoFoleySounds),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not inst.sg.mem.predict_iceskating then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				if data and data.skidside then
+					inst.sg:GoToState("run_iceskating_skid", data.skidside)
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run")
+				end
+			end),
+		},
+
+		ontimeout = function(inst)
+			inst.sg:GoToState("run_iceskating")
+		end,
+	},
+
+	State{
+		name = "run_iceskating_skid",
+		tags = { "moving", "running", "canrotate", "iceskating", "iceskating_skidding" },
+
+		onenter = function(inst, skidside)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+
+			inst.sg.statemem.skidside = skidside or "m"
+			local anim = "skate_ice_stop_"..inst.sg.statemem.skidside
+
+			if inst.sg:InNewState() and inst.sg.lasttags["iceskating_skidding"] then
+				inst.sg.statemem.nosound = true
+				if inst.AnimState:IsCurrentAnimation("skate_ice_pst") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_loop")
+				then
+					return
+				elseif inst.AnimState:IsCurrentAnimation(anim) then
+					if inst.sg.statemem.skidside == "m" then
+						inst.Transform:SetPredictedEightFaced()
+					end
+					return
+				end
+			end
+			if inst.sg.statemem.skidside == "m" then
+				inst.Transform:SetPredictedEightFaced()
+			end
+			inst.AnimState:PlayAnimation(anim)
+		end,
+
+		timeline =
+		{
+			FrameEvent(0, function(inst)
+				if not inst.sg.statemem.nosound then
+					inst:PushEvent("iceskating_sfx", "skid")
+					DoFoleySounds(inst)
+				end
+			end),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not inst.sg.mem.predict_iceskating then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				local skidside = data and data.skidside
+				if skidside == nil then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					inst.sg:GoToState("run_iceskating_start")
+				elseif skidside ~= inst.sg.statemem.skidside then
+					inst.sg:GoToState("run_iceskating_skid", skidside)
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.skidside == "m" then
+				inst.Transform:ClearPredictedFacingModel()
+			end
+		end,
+	},
+
+	State{
+		name = "run_iceskating_stop",
+		tags = { "canrotate", "iceskating", "idle" },
+
+		onenter = function(inst)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run_stop")
+				return
+			end
+
+			inst.components.locomotor:Stop()
+
+			if inst.sg.lasttags["iceskating_skidding"] then
+				inst.sg:AddStateTag("iceskating_skidding")
+			end
+
+			if not inst.sg:InNewState() then
+				inst.sg.statemem.softsound = true
+			elseif inst.AnimState:AnimDone() or not inst.sg:HasStateTag("iceskating_skidding") then
+				if inst.AnimState:IsCurrentAnimation("skate_ice_stop_r") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_stop_l") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_stop_m")
+				then
+					inst.sg.statemem.softsound = true
+				end
+			elseif inst.AnimState:IsCurrentAnimation("skate_ice_stop_r") or
+				inst.AnimState:IsCurrentAnimation("skate_ice_stop_l")
+			then
+				inst.sg.statemem.skidding = true
+				inst.sg.statemem.nosound = true
+				return
+			elseif inst.AnimState:IsCurrentAnimation("skate_ice_stop_m") then
+				inst.Transform:SetPredictedEightFaced()
+				inst.sg.statemem.skidding = true
+				inst.sg.statemem.nosound = true
+				return
+			elseif inst.AnimState:IsCurrentAnimation("skate_ice_pst") or
+				inst.AnimState:IsCurrentAnimation("skate_ice_idle")
+			then
+				inst.sg.statemem.nosound = true
+				return
+			end
+
+			inst.AnimState:PlayAnimation("skate_ice_pst")
+			inst.AnimState:PushAnimation("skate_ice_idle")
+		end,
+
+		timeline =
+		{
+			FrameEvent(0, function(inst)
+				if inst.sg.statemem.softsound then
+					inst.SoundEmitter:PlaySound("dontstarve/wilson/ice_skate", nil, 0.3, true)
+				elseif not inst.sg.statemem.nosound then
+					inst:PushEvent("iceskating_sfx", "stop")
+				end
+			end),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not inst.sg.mem.predict_iceskating then
+				inst.sg:GoToState("run_stop")
+			end
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				if inst.sg.statemem.skidding and not (data and data.skidside) then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					inst.sg:GoToState("run_iceskating_stop")
+				end
+			end),
+			EventHandler("animover", function(inst)
+				if inst.sg.statemem.skidding and inst.AnimState:AnimDone() then
+					inst.sg:GoToState("run_iceskating_stop")
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.skidding then
+				inst.Transform:ClearPredictedFacingModel()
+			end
 		end,
 	},
 }

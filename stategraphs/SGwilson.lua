@@ -1,9 +1,11 @@
 require("stategraphs/commonstates")
 local easing = require("easing")
 local PlayerCommonExtensions = require("prefabs/player_common_extensions")
+local SGWX78Common = require("stategraphs/SGwx78_common")
+local WX78Common = require("prefabs/wx78_common")
 
 local ATTACK_PROP_MUST_TAGS = { "_combat" }
-local ATTACK_PROP_CANT_TAGS = { "flying", "shadow", "ghost", "FX", "NOCLICK", "DECOR", "INLIMBO", "playerghost" }
+local ATTACK_PROP_CANT_TAGS = { "shadow", "ghost", "FX", "NOCLICK", "DECOR", "INLIMBO", "playerghost" }
 
 local MOOSE_AOE_MUST_TAGS = { "_combat" }
 local MOOSE_AOE_CANT_TAGS = { "INLIMBO", "wall", "companion", "flight", "invisible", "notarget", "noattack" }
@@ -51,6 +53,18 @@ local function GetIceStaffProjectileSound(inst, equip)
         end
     end
     return "dontstarve/wilson/attack_icestaff"
+end
+
+local function GetKingStaffProjectileSound(inst, equip) -- shadowdominance tag means the staff is corrupted
+    if equip:HasTag("icestaff") then
+        return equip:HasTag("shadowdominance") and "dontstarve/wilson/attack_icestaff_corrupted"
+            or "dontstarve/wilson/attack_icestaff_kingcane"
+    elseif equip:HasTag("firestaff") then
+        return equip:HasTag("shadowdominance") and "dontstarve/wilson/attack_firestaff_corrupted"
+            or "dontstarve/wilson/attack_firestaff_kingcane"
+    end
+
+    return "dontstarve/wilson/attack_weapon"
 end
 
 local function GetRoyaltyTarget(inst)
@@ -220,6 +234,16 @@ local function DoEatSound(inst, overrideexisting)
     end
 end
 
+local function DropAllItemsForDeath(inst)
+    inst.components.inventory:DropEverything(true)
+    if inst.components.socketholder then
+        local items = inst.components.socketholder:UnsocketEverything()
+        for _, item in ipairs(items) do
+            Launch2(item, inst, 1, 1, 0.2, 0, 4)
+        end
+    end
+end
+
 --[[
 local DANGER_ONEOF_TAGS = { "monster", "pig", "_combat" }
 local DANGER_NOPIG_ONEOF_TAGS = { "monster", "_combat" }
@@ -347,13 +371,18 @@ end
 
 local function ToggleOffPhysicsExceptWorld(inst)
 	inst.sg.statemem.isphysicstoggle = true
-	inst.Physics:SetCollisionMask(COLLISION.WORLD)
+	inst.Physics:SetCollisionMask(
+		inst.components.iceskater and
+		inst.components.iceskater:IsPhysicsWorldLimitsDisabled() and
+		COLLISION.GROUND or COLLISION.WORLD)
 end
 
 local function ToggleOnPhysics(inst)
     inst.sg.statemem.isphysicstoggle = nil
 	inst.Physics:SetCollisionMask(
-		COLLISION.WORLD,
+		inst.components.iceskater and
+		inst.components.iceskater:IsPhysicsWorldLimitsDisabled() and
+		COLLISION.GROUND or COLLISION.WORLD,
 		COLLISION.OBSTACLES,
 		COLLISION.SMALLOBSTACLES,
 		COLLISION.CHARACTERS,
@@ -419,6 +448,7 @@ local function GetUnequipState(inst, data)
 end
 
 local function ConfigureRunState(inst)
+    local inventory = inst.components.inventory
 	local mount = inst.components.rider:GetMount()
 	if mount then
         inst.sg.statemem.riding = true
@@ -438,7 +468,7 @@ local function ConfigureRunState(inst)
 				inst.woby_commands_classified:ShouldSprint() and
 				inst.components.skilltreeupdater:IsActivated("walter_woby_sprint")
 		end
-    elseif inst.components.inventory:IsHeavyLifting() then
+    elseif inventory:IsHeavyLifting() then
         inst.sg.statemem.heavy = true
 		inst.sg.statemem.heavy_fast = inst.components.mightiness ~= nil and inst.components.mightiness:IsMighty()
 		inst.sg:AddStateTag("noslip")
@@ -472,18 +502,25 @@ local function ConfigureRunState(inst)
 		inst.sg.statemem.teetering = true
     elseif inst:HasTag("groggy") then
         inst.sg.statemem.groggy = true
-    elseif inst:IsCarefulWalking() then
+	elseif inst.components.iceskater and inst.components.iceskater:IsSkating() then
+		inst.sg.statemem.iceskating = true
+		inst.sg:AddStateTag("noslip")
+	elseif inventory:EquipHasTag("flyingbroom") then
+		inst.sg.statemem.flyingbroom = true
+		inst.sg:AddStateTag("noslip")
+	elseif inst:IsCarefulWalking() then
         inst.sg.statemem.careful = true
 		inst.sg:AddStateTag("noslip")
+	elseif inventory:EquipHasTag("gallopstick") then
+		inst.sg.statemem.galloping = true
     else
         inst.sg.statemem.normal = true
         inst.sg.statemem.normalwonkey = inst:HasTag("wonkey") or nil
-        inst.sg.statemem.normalgalloping = inst.components.inventory:EquipHasTag("gallopstick") or nil
+	end
 
-        if not inst.sg.statemem.normalgalloping then
-            inst.sg.mem.gallop_lastrotation = nil
-            inst.sg.mem.gallop_rotation_tracker = nil
-        end
+	if not inst.sg.statemem.galloping then
+		inst.sg.mem.gallop_lastrotation = nil
+		inst.sg.mem.gallop_rotation_tracker = nil
     end
 end
 
@@ -820,12 +857,78 @@ end
 
 --------------------------------------------------------------------------
 
+local function HandleModuleRemoverAssets(inst, moduleremover)
+    if moduleremover ~= nil then
+        local build = moduleremover.AnimState:GetBuild()
+        local skin_build = moduleremover:GetSkinBuild()
+
+        if skin_build ~= nil then
+	    	inst.AnimState:OverrideItemSkinSymbol("wx78_moduleremover01", skin_build, "wx78_moduleremover01", moduleremover.GUID, build)
+	    else
+	    	inst.AnimState:OverrideSymbol("wx78_moduleremover01", build, "wx78_moduleremover01")
+	    end
+    end
+end
+
+--------------------------------------------------------------------------
+
+local function SetGooBuild(inst, build)
+	if inst.sg.mem.goo_build ~= build then
+		if inst.sg.mem.goo_build then
+			inst.AnimState:ClearOverrideBuild(inst.sg.mem.goo_build)
+			if inst.sg.mem.goo_build == "goo_vines" then
+				inst.AnimState:SetSymbolLightOverride("goo_vine_red", 0)
+				inst.AnimState:SetSymbolLightOverride("goo_vine_black", 0)
+				inst.AnimState:SetSymbolLightOverride("goo_vines", 0)
+				inst.SoundEmitter:KillSound("goo_vines_loop")
+			end
+		end
+		inst.sg.mem.goo_build = build
+		if build then
+			inst.AnimState:AddOverrideBuild(build)
+			if build == "goo_vines" then
+				inst.AnimState:SetSymbolLightOverride("goo_vine_red", 1)
+				inst.AnimState:SetSymbolLightOverride("goo_vine_black", 1)
+				inst.AnimState:SetSymbolLightOverride("goo_vines", 1)
+				inst.SoundEmitter:PlaySound("rifts/lunarthrall/vine_move", "goo_vines_loop")
+			end
+		end
+	end
+end
+
+--------------------------------------------------------------------------
+
+local function ConfigureWitchBroomFlying(inst, enable)
+    -- we don't actually add flying tag
+	if enable then
+		inst:AddTag("notraptrigger")
+		inst.components.locomotor:EnableGroundSpeedMultiplier(false)
+        if inst.components.carefulwalker then
+            inst.components.carefulwalker:Enable(false)
+        end
+	else
+		inst:RemoveTag("notraptrigger")
+		inst.components.locomotor:EnableGroundSpeedMultiplier(true)
+        if inst.components.carefulwalker then
+            inst.components.carefulwalker:Enable(true)
+        end
+	end
+end
+
+--------------------------------------------------------------------------
+
 local actionhandlers =
 {
     ActionHandler(ACTIONS.CHOP,
         function(inst)
             if inst:HasTag("beaver") then
                 return not inst.sg:HasStateTag("gnawing") and "gnaw" or nil
+			elseif inst.GetModuleTypeCount and inst:GetModuleTypeCount("spin") > 0 then
+				return not inst.sg:HasStateTag("prespin")
+					and (inst.sg:HasStateTag("spinning") and
+						"wx_spin" or
+						"wx_spin_start")
+					or nil
             end
             return not inst.sg:HasStateTag("prechop")
                 and (inst.sg:HasStateTag("chopping") and
@@ -837,6 +940,12 @@ local actionhandlers =
         function(inst)
             if inst:HasTag("beaver") then
                 return not inst.sg:HasStateTag("gnawing") and "gnaw" or nil
+			elseif inst.GetModuleTypeCount and inst:GetModuleTypeCount("spin") > 0 then
+				return not inst.sg:HasStateTag("prespin")
+					and (inst.sg:HasStateTag("spinning") and
+						"wx_spin" or
+						"wx_spin_start")
+					or nil
             end
             return not inst.sg:HasStateTag("premine")
                 and (inst.sg:HasStateTag("mining") and
@@ -848,6 +957,12 @@ local actionhandlers =
         function(inst)
             if inst:HasTag("beaver") then
                 return not inst.sg:HasStateTag("gnawing") and "gnaw" or nil
+			elseif inst.GetModuleTypeCount and inst:GetModuleTypeCount("spin") > 0 then
+				return not inst.sg:HasStateTag("prespin")
+					and (inst.sg:HasStateTag("spinning") and
+						"wx_spin" or
+						"wx_spin_start")
+					or nil
             end
             return not inst.sg:HasStateTag("premine")
                 and (inst.sg:HasStateTag("mining") and
@@ -867,6 +982,7 @@ local actionhandlers =
                 or nil
         end),
     ActionHandler(ACTIONS.TERRAFORM, "terraform"),
+    ActionHandler(ACTIONS.TERRAFORM_REMOVE, "terraform"),
     ActionHandler(ACTIONS.DIG,
         function(inst)
             if inst:HasTag("beaver") then
@@ -943,7 +1059,10 @@ local actionhandlers =
         if action.invobject and action.invobject:HasTag("graveplanter") then
             return "graveurn_out"
         end
-        return action.invobject and action.invobject.components.complexprojectile and "throw_deploy" or "doshortaction" 
+        return action.invobject and
+            (action.invobject.components.complexprojectile and "throw_deploy")
+            or (action.invobject:HasTag("trap_fumarole") and "give")
+            or "doshortaction" 
     end),
     ActionHandler(ACTIONS.DEPLOY_TILEARRIVE, "doshortaction"),
 	ActionHandler(ACTIONS.DEPLOY_FLOATING, function(inst)
@@ -967,47 +1086,67 @@ local actionhandlers =
     ActionHandler(ACTIONS.UPGRADE, "dolongaction"),
     ActionHandler(ACTIONS.ACTIVATE,
         function(inst, action)
-            return action.target.components.activatable ~= nil
-				and (	(	action.target:HasTag("engineering") and (
-								(inst:HasTag("scientist") and "dolongaction") or
-								(not inst:HasTag("handyperson") and "dolongestaction")
-							)
-						) or
-						(action.target.components.activatable.standingaction and "dostandingaction") or
-                        (action.target.components.activatable.quickaction and "doshortaction") or
-                        "dolongaction"
-                    )
-                or nil
+            local activatable = action.target.components.activatable
+            if not activatable then
+                return nil
+            end
+
+            if action.target:HasTag("engineering") then
+                if inst:HasTag("scientist") then
+                    return "dolongaction"
+                elseif not inst:HasTag("handyperson") then
+                    return "dolongestaction"
+                end
+            elseif action.target:HasTag("wx78_backupbody") then
+                if activatable:CanActivate(inst) then
+                    return "wx_poweroff"
+                else
+                    return "doshortaction"
+                end
+            end
+
+            return (activatable.standingaction and "dostandingaction")
+                or (activatable.quickaction and "doshortaction")
+                or "dolongaction"
         end),
     ActionHandler(ACTIONS.OPEN_CRAFTING, "dostandingaction"),
     ActionHandler(ACTIONS.PICK,
         function(inst, action)
-            return
-				(action.target and action.target:HasTag("noquickpick") and "dolongaction") or
-                (inst:HasTag("farmplantfastpicker") and action.target ~= nil and action.target:HasTag("farm_plant") and "domediumaction") or
-				(inst.components.rider ~= nil and inst.components.rider:IsRiding() and (
-					(inst:HasTag("woodiequickpicker") and "dowoodiefastpick") or
-					"dolongaction"
-				)) or
-                (
-                    action.target ~= nil and
-                    (action.target.components.pickable ~= nil and
-                    (
-                        (action.target.components.pickable.jostlepick and "dojostleaction") or
-                        (action.target.components.pickable.quickpick and "doshortaction") or
-                        (inst:HasTag("fastpicker") and "doshortaction") or
-						(inst:HasTag("woodiequickpicker") and "dowoodiefastpick") or
-                        (inst:HasTag("quagmire_fasthands") and "domediumaction") or
-                        "dolongaction"
-                    )) or
-                    (action.target.components.searchable ~= nil and
-                    (
-                        (action.target.components.searchable.jostlesearch and "dojostleaction") or
-                        (action.target.components.searchable.quicksearch and "doshortaction") or
-                        "dolongaction"
-                    ))
-                )
-                or nil
+			if action.target:HasTag("noquickpick") then
+				return "dolongaction"
+			elseif inst:HasTag("farmplantfastpicker") and action.target:HasTag("farm_plant") then
+				--wormwood skill
+				return "domediumaction"
+			elseif inst.components.rider and inst.components.rider:IsRiding() then
+				return inst:HasTag("woodiequickpicker") and "dowoodiefastpick" or "dolongaction"
+			elseif action.target.components.pickable then
+				if inst.GetModuleTypeCount and
+					inst:GetModuleTypeCount("spin") > 0 and
+					not action.target.components.pickable.quickpick and
+					action.target:HasAnyTag(HARVESTABLE_PLANT_TARGET_TAGS)
+				then
+					--wx skill
+					local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+					if WX78Common.CanSpinUsingItem(item) then
+						return not inst.sg:HasStateTag("prespin")
+							and (inst.sg:HasStateTag("spinning") and
+								"wx_spin" or
+								"wx_spin_start")
+							or nil
+					end
+				end
+				return (action.target.components.pickable.jostlepick and "dojostleaction")
+					or (action.target.components.pickable.quickpick and "doshortaction")
+					or (inst:HasTag("fastpicker") and "doshortaction")
+					or (inst:HasTag("woodiequickpicker") and "dowoodiefastpick")
+					or (inst:HasTag("quagmire_fasthands") and "domediumaction")
+					or "dolongaction"
+			elseif action.target.components.searchable then
+				return (action.target.components.searchable.jostlesearch and "dojostleaction")
+					or (action.target.components.searchable.quicksearch and "doshortaction")
+					or "dolongaction"
+			end
+			--failed if reached here!
         end),
     ActionHandler(ACTIONS.CARNIVALGAME_FEED,
         function(inst, action)
@@ -1152,6 +1291,7 @@ local actionhandlers =
             if action.invobject ~= nil then
                 return (action.invobject:HasTag("flute") and "play_flute")
                     or (action.invobject:HasTag("horn") and "play_horn")
+                    or (action.invobject:HasTag("bell2") and "use_beef_bell")
                     or (action.invobject:HasTag("bell") and "play_bell")
                     or (action.invobject:HasTag("whistle") and "play_whistle")
                     or nil
@@ -1262,6 +1402,16 @@ local actionhandlers =
 				elseif weapon:HasTag("slingshot") then
 					inst.sg.mem.localchainattack = true
 					return "slingshot_shoot"
+				elseif inst.GetModuleTypeCount and
+					inst:GetModuleTypeCount("spin") > 0 and
+					WX78Common.CanSpinUsingItem(weapon) and
+					action.target --air chop on controllers should not start spin
+				then
+					return not inst.sg:HasStateTag("prespin")
+						and (inst.sg:HasStateTag("spinning") and
+							"wx_spin" or
+							"wx_spin_start")
+						or nil
 				end
 				return (weapon:HasOneOfTags({"blowdart", "blowpipe"}) and "blowdart")
                     or (weapon:HasTag("thrown") and "throw")
@@ -1473,14 +1623,38 @@ local actionhandlers =
 		end),
 
     ActionHandler(ACTIONS.USEITEMON, function(inst, action)
-		return (action.invobject == nil and "dolongaction")
-			or (action.invobject:HasTag("bell") and "use_beef_bell")
+		if action.invobject == nil then
+			return "dolongaction"
+		elseif action.invobject.components.socketable and action.invobject.components.socketable:GetSocketName() == SOCKETNAMES.SHADOW then
+
+			local target = action.target or (action.invobject:HasTag("useabletargateditem_canselftarget") and action.doer or nil)
+            local socketholder = inst.components.socketholder
+            if socketholder ~= nil and (socketholder:GetHighestQualitySocketed(SOCKETNAMES.SHADOW) > SOCKETQUALITY.NONE)
+                and target == action.doer then
+                return "eat"
+            end
+
+            if target == action.doer and target.components.socketholder then
+				if inst:HasTag("inspectingupgrademodules") then
+					inst.sg.statemem.stopremovingmodule = true
+					inst.sg.statemem.stoppluggingmodule = true
+					return "plug_module"
+				end
+				return "start_plugging_module"
+			end
+		end
+		return (action.invobject:HasTag("bell") and "use_beef_bell")
 			or (action.invobject:HasTag("slingshotmodkit") and "openslingshotmods")
 			or (action.invobject.prefab == "gears" and "give") --befriend chess
 			or "dolongaction"
     end),
 
     ActionHandler(ACTIONS.STOPUSINGITEM, "dolongaction"),
+	ActionHandler(ACTIONS.USEEQUIPPEDITEM, function(inst, action)
+		return action.invobject and (
+				(action.invobject:HasTag("wx_remotecontroller") and "wx_start_using_drone")
+			) or "dolongaction"
+	end),
     ActionHandler(ACTIONS.YOTB_STARTCONTEST, "doshortaction"),
     ActionHandler(ACTIONS.YOTB_UNLOCKSKIN, "dolongaction"),
     ActionHandler(ACTIONS.YOTB_SEW, "dolongaction"),
@@ -1510,8 +1684,7 @@ local actionhandlers =
         end
     end),
 
-    ActionHandler(ACTIONS.APPLYMODULE, "applyupgrademodule"),
-    ActionHandler(ACTIONS.REMOVEMODULES, "removeupgrademodules"),
+    ActionHandler(ACTIONS.REMOVEMODULES, "removeupgrademodules"), -- Deprecated
     ActionHandler(ACTIONS.CHARGE_FROM, function(inst, action)
         return action.invobject and "catchonfire" or "doshortaction"
     end),
@@ -1590,6 +1763,60 @@ local actionhandlers =
 
     -- Year of the Clockwork Knight
     ActionHandler(ACTIONS.JOUST, "joust_pre"),
+
+    -- Meta 6
+
+    ActionHandler(ACTIONS.APPLYMODULE, function(inst)
+		if inst:HasTag("inspectingupgrademodules") then
+			inst.sg.statemem.stopremovingmodule = true
+            inst.sg.statemem.stoppluggingmodule = true
+            return "plug_module"
+        end
+        return "start_plugging_module"
+    end),
+    ActionHandler(ACTIONS.STARTREMOVINGMODULE, "start_removing_module"),
+	ActionHandler(ACTIONS.STOPREMOVINGMODULE, function(inst)
+		inst.sg.statemem.stopremovingmodule = true
+		return "stop_removing_module"
+	end),
+	ActionHandler(ACTIONS.STARTMAPDELIVER, "startcontinuousaction"),
+	ActionHandler(ACTIONS.MAPDELIVER_MAP, function(inst)
+		inst.sg.statemem.continuousaction = true
+		return "finishcontinuousaction"
+	end),
+    ActionHandler(ACTIONS.SWAPBODIES_MAP, "wx_poweroff"),
+
+    ActionHandler(ACTIONS.TOGGLEWXSCREECH, function(inst)
+        return inst:HasTag("wx_screeching") and "wx_screech_pst" or "wx_screech_pre"
+    end),
+
+    ActionHandler(ACTIONS.TOGGLEWXSHIELDING, function(inst)
+        return inst:HasTag("wx_shielding") and "wx_shield_pst" or "wx_shield_pre"
+    end),
+
+    ActionHandler(ACTIONS.EQUIPONBODY, "give"),
+
+    -- Rifts 7
+    ActionHandler(ACTIONS.CLIMB, "climb_pre"),
+    ActionHandler(ACTIONS.STARTVAULTORBTELEPORT, "crushitemcast_holding"),
+    ActionHandler(ACTIONS.VAULTORBTELEPORT_MAP, function(inst)
+        inst.sg.statemem.continuousaction = true
+        return "crushitemcast_trigger"
+    end),
+
+	-- Crow Carnival 2026
+	ActionHandler(ACTIONS.GOLF_START_AIMING, "club_set"),
+	ActionHandler(ACTIONS.GOLF_START_CHARGING,
+		function(inst)
+			inst.sg.statemem.charging = true
+			return "club_putt_pre"
+		end),
+
+    -- Rifts 8
+    ActionHandler(ACTIONS.CORRUPTNIGHTMARE, "castspell"),
+
+    -- Halloween 2026
+    ActionHandler(ACTIONS.SWEEP, "doswipeaction"),
 }
 
 local events =
@@ -1598,7 +1825,7 @@ local events =
 		--V2C: - "overridelocomote" indidcates state has custom handler.
 		--     - This check is not redundant, because events buffered from previous state
 		--       won't use current state's handlers, and can still reach here unwantedly.
-        if inst.sg:HasStateTag("busy") or inst.sg:HasStateTag("overridelocomote") then
+        if inst.sg:HasAnyStateTag("busy", "overridelocomote") then
             return
         end
 
@@ -1656,7 +1883,7 @@ local events =
     EventHandler("attacked", function(inst, data)
         --V2C: health check since corpse shares this SG
         if inst.components.health and not inst.components.health:IsDead() and not inst.sg:HasAnyStateTag("drowning", "falling") then
-            if data.weapon ~= nil and data.weapon:HasTag("tranquilizer") and (inst.sg:HasStateTag("bedroll") or inst.sg:HasStateTag("knockout")) then
+            if data.weapon ~= nil and data.weapon:HasTag("tranquilizer") and inst.sg:HasAnyStateTag("bedroll", "knockout") then
                 return --Do nothing
             elseif inst.sg:HasStateTag("transform") or inst.sg:HasStateTag("dismounting") then
                 -- don't interrupt transform or when bucked in the air
@@ -1702,13 +1929,26 @@ local events =
             elseif inst.sg:HasStateTag("shell") then
                 inst.sg:GoToState("shell_hit")
             elseif inst.components.pinnable ~= nil and inst.components.pinnable:IsStuck() then
-                inst.sg:GoToState("pinned_hit")
+				inst.sg.statemem.isstillpinned = true
+				inst.sg:GoToState("pinned_hit")
             elseif data.stimuli == "darkness" then
                 inst.sg:GoToState("hit_darkness")
 			elseif data.stimuli == "electric" and inst.sg:HasStateTag("electrocute") and inst.sg:GetTimeInState() < 3 * FRAMES then
 				return --Do nothing
 			elseif data.stimuli == "electric" and not (inst.components.inventory:IsInsulated() or inst.sg:HasStateTag("noelectrocute")) then
 				inst.sg:GoToState("electrocute", { attackdata = data })
+			elseif inst.sg:HasStateTag("electrocute") then
+				--Don't interrupt electrocute with a regular hit
+				inst.SoundEmitter:PlaySound("dontstarve/wilson/hit")
+				DoHurtSound(inst)
+			elseif inst.sg:HasStateTag("wxshielding") then
+				if not inst.sg:HasStateTag("wxshieldhit") or inst.sg:HasStateTag("caninterrupt") then
+					inst.sg.statemem.iswxshielding = true
+					inst.sg:GoToState("wx_shield_hit")
+				end
+			elseif inst.sg:HasStateTag("nostunlock") then
+				inst.SoundEmitter:PlaySound("dontstarve/wilson/hit")
+				DoHurtSound(inst)
             else
                 local t = GetTime()
                 local stunlock =
@@ -1760,13 +2000,21 @@ local events =
     EventHandler("knockback", function(inst, data)
 		if not inst.components.health:IsDead() then
 			if inst:HasTag("wereplayer") then
-				inst.sg.mem.laststuntime = GetTime()
-				if data ~= nil then
-					data = shallowcopy(data)
-					data.repeller = data.knocker
-					inst.sg:GoToState("repelled", data)
-				else
-					inst.sg:GoToState("hit")
+				if not inst.sg:HasStateTag("nointerrupt") then
+					inst.sg.mem.laststuntime = GetTime()
+					if data ~= nil then
+						data = shallowcopy(data)
+						data.repeller = data.knocker
+						inst.sg:GoToState("repelled", data)
+					else
+						inst.sg:GoToState("hit")
+					end
+				end
+            elseif inst.sg:HasStateTag("wxshielding")
+                and (inst.components.skilltreeupdater ~= nil and inst.components.skilltreeupdater:IsActivated("wx78_circuitry_gammabuffs_2")) then
+                if not inst.sg:HasStateTag("wxshieldhit") then
+					inst.sg.statemem.iswxshielding = true
+					inst.sg:GoToState("wx_shield_hit")
 				end
 			elseif inst.sg:HasStateTag("parrying") then
                 inst.sg.statemem.parrying = true
@@ -1778,8 +2026,13 @@ local events =
                     knockbackdata = data,
                     isshield = inst.sg.statemem.isshield,
                 })
-            else
-                inst.sg:GoToState((data.forcelanded or inst.components.inventory:EquipHasTag("heavyarmor") or inst:HasTag("heavybody")) and "knockbacklanded" or "knockback", data)
+			elseif not inst.sg:HasStateTag("nointerrupt") then
+                if inst.components.inventory:EquipHasTag("superheavyarmor") then
+                    inst:PushEvent("knockbackblocked")
+                    inst.sg:GoToState("hit")
+                else
+                    inst.sg:GoToState((data.forcelanded or inst.components.inventory:EquipHasTag("heavyarmor") or inst:HasTag("heavybody")) and "knockbacklanded" or "knockback", data)
+                end
             end
         end
     end),
@@ -1861,10 +2114,10 @@ local events =
 			end
 		elseif inst.components.inventory:IsHeavyLifting()
             and not inst.components.rider:IsRiding() then
-            if inst.sg:HasStateTag("idle") or inst.sg:HasStateTag("moving") then
+            if inst.sg:HasAnyStateTag("idle", "moving") then
                 inst.sg:GoToState("heavylifting_item_hat")
             end
-        elseif (inst.sg:HasStateTag("idle") or inst.sg:HasStateTag("channeling")) and not inst:HasTag("wereplayer") then
+        elseif inst.sg:HasAnyStateTag("idle", "channeling") and not inst:HasTag("wereplayer") then
             inst.sg:GoToState(
                 (data.item ~= nil and data.item.projectileowner ~= nil and "catch_equip") or
                 (data.eslot == EQUIPSLOTS.HANDS and "item_out") or
@@ -1886,10 +2139,10 @@ local events =
             end
         elseif inst.components.inventory:IsHeavyLifting()
             and not inst.components.rider:IsRiding() then
-            if inst.sg:HasStateTag("idle") or inst.sg:HasStateTag("moving") then
+            if inst.sg:HasAnyStateTag("idle", "moving") then
                 inst.sg:GoToState("heavylifting_item_hat")
             end
-        elseif inst.sg:HasStateTag("idle") or inst.sg:HasStateTag("channeling") then
+        elseif inst.sg:HasAnyStateTag("idle", "channeling") then
             inst.sg:GoToState(GetUnequipState(inst, data))
         end
     end),
@@ -1906,10 +2159,9 @@ local events =
 
             if inst.shadowthrall_parasite_hosted_death and
                 not inst.components.rider:IsRiding() and
-                not inst:HasTag("beaver") and 
-                not inst:HasTag("weremoose") and 
-                not inst:HasTag("weregoose") and
+                not inst:HasAnyTag("beaver", "weremoose", "weregoose") and
                 not inst.charlie_vinesave and
+                not (inst.wx78_backupbody_save and inst.CanSpawnBackupBody and inst:CanSpawnBackupBody()) and
                 not inst.components.revivablecorpse then
                 inst.sg:GoToState("death_hosted", data)
             else
@@ -2113,6 +2365,7 @@ local events =
         function(inst, data)
             if inst.components.health ~= nil and not inst.components.health:IsDead() and inst.components.pinnable ~= nil then
                 if inst.components.pinnable.canbepinned then
+					inst.sg.statemem.isstillpinned = true
                     inst.sg:GoToState("pinned_pre", data)
                 elseif inst.components.pinnable:IsStuck() then
                     --V2C: Since sg events are queued, it's possible we're no longer pinnable
@@ -2359,6 +2612,21 @@ local events =
 		end
 	end),
 
+	EventHandler("vault_teleport", function(inst, data)
+        if data and data.state and inst.sg.currentstate.name ~= data.state then
+		    inst.sg:GoToState(data.state, {
+		    	target = inst.sg.statemem.target,
+		    	onplayerpending = data and data.onplayerpending,
+		    	onplayerready = data and data.onplayerready,
+                fxprefab = data and data.fxprefab,
+		    })
+            --#TEMP DELETEME
+            if data.fastforward then
+                inst.sg:FastForward(data.fastforward)
+            end
+        end
+	end),
+
     CommonHandlers.OnHop(),
 	CommonHandlers.OnElectrocute(),
 
@@ -2407,7 +2675,7 @@ local states =
 
     State{
         name = "wakeup",
-        tags = { "busy", "waking", "nomorph", "nodangle" },
+		tags = { "busy", "waking", "nomorph", "nodangle", "lyingdown" },
 
         onenter = function(inst, data)
             if inst.components.playercontroller ~= nil then
@@ -2435,6 +2703,20 @@ local states =
                 inst.sg.statemem.goodsleep=true
             end
         end,
+
+		timeline =
+		{
+			FrameEvent(16, function(inst)
+				if inst.AnimState:IsCurrentAnimation("bedroll_wakeup") then
+					inst.sg:RemoveStateTag("lyingdown")
+				end
+			end),
+			FrameEvent(70, function(inst)
+				if inst.AnimState:IsCurrentAnimation("wakeup") then
+					inst.sg:RemoveStateTag("lyingdown")
+				end
+			end),
+		},
 
         events =
         {
@@ -3425,7 +3707,7 @@ local states =
         onenter = function(inst, data)
             assert(inst.deathcause ~= nil, "Entered death state without cause.")
 
-            if data and data.hosted then -- NOTE (Omar): This is seemingly unused?
+            if data and data.hosted then
                 inst.sg.statemem.hosted = true
             end
 
@@ -3463,16 +3745,31 @@ local states =
 					inst.SoundEmitter:PlaySound("meta4/charlie_residue/resurrect_grab")
 					inst:SetCameraDistance(14)
 					inst.sg.statemem.dovinesave = true
+                elseif inst.wx78_backupbody_save then
+                    if not (inst.TryToSpawnBackupBody and inst:TryToSpawnBackupBody()) then
+                        if HUMAN_MEAT_ENABLED then
+                            inst.components.inventory:GiveItem(SpawnPrefab("humanmeat")) -- Drop some player meat!
+                        end
+                        DropAllItemsForDeath(inst)
+                        inst.AnimState:PlayAnimation(inst.deathanimoverride or "death")
+                    else
+						inst.Transform:SetNoFaced()
+                        inst.AnimState:PlayAnimation("wx_chassis_poweroff")
+                        if not inst.sg.mem.wx_chassis_build then
+                            inst.sg.mem.wx_chassis_build = true
+                            inst.AnimState:AddOverrideBuild("wx_chassis")
+                        end
+                    end
 				elseif inst.components.revivablecorpse ~= nil then
                     inst.AnimState:PlayAnimation("death2")
                 elseif data and data.corpsing and not inst:HasTag("wereplayer") then
-                    inst.components.inventory:DropEverything(true)
+                    DropAllItemsForDeath(inst)
                     inst.AnimState:PlayAnimation("death2")
                 else
 					if HUMAN_MEAT_ENABLED then
 						inst.components.inventory:GiveItem(SpawnPrefab("humanmeat")) -- Drop some player meat!
 					end
-                    inst.components.inventory:DropEverything(true)
+                    DropAllItemsForDeath(inst)
                     inst.AnimState:PlayAnimation(inst.deathanimoverride or "death")
                 end
 
@@ -3492,6 +3789,46 @@ local states =
 
         timeline =
         {
+            FrameEvent(0, function(inst)
+                if inst.sg.mem.wx_chassis_build and not inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("WX_rework/chassis/internal_rumble")
+                end
+            end),
+            FrameEvent(16, function(inst)
+                if inst.sg.mem.wx_chassis_build and not inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("rifts5/generic_metal/ratchet")
+                end
+            end),
+            FrameEvent(22, function(inst)
+                if inst.sg.mem.wx_chassis_build and not inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("rifts5/generic_metal/clunk")
+                end
+            end),
+            FrameEvent(28, function(inst)
+                if inst.sg.mem.wx_chassis_build and not inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk")
+                end
+            end),
+            FrameEvent(22+0, function(inst)
+                if inst.sg.mem.wx_chassis_build and inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("WX_rework/chassis/internal_rumble")
+                end
+            end),
+            FrameEvent(22+16, function(inst)
+                if inst.sg.mem.wx_chassis_build and inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("rifts5/generic_metal/ratchet")
+                end
+            end),
+            FrameEvent(22+22, function(inst)
+                if inst.sg.mem.wx_chassis_build and inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("rifts5/generic_metal/clunk")
+                end
+            end),
+            FrameEvent(22+28, function(inst)
+                if inst.sg.mem.wx_chassis_build and inst.sg.statemem.dismount_wx78_backupbody_save then
+                    inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk")
+                end
+            end),
             TimeEvent(15 * FRAMES, function(inst)
                 if inst.sg.statemem.beaver then
                     inst.SoundEmitter:PlaySound("dontstarve/movement/bodyfall_dirt")
@@ -3548,13 +3885,29 @@ local states =
 							inst:SetCameraDistance(14)
 							inst.sg.statemem.dovinesave = true
 							inst.sg.statemem.dismount_vinesave = true
+                        elseif inst.wx78_backupbody_save then
+                            if not (inst.TryToSpawnBackupBody and inst:TryToSpawnBackupBody()) then
+                                if HUMAN_MEAT_ENABLED then
+                                    inst.components.inventory:GiveItem(SpawnPrefab("humanmeat")) -- Drop some player meat!
+                                end
+                                DropAllItemsForDeath(inst)
+                                inst.AnimState:PlayAnimation(inst.deathanimoverride or "death")
+                            else
+								inst.Transform:SetNoFaced()
+                                inst.AnimState:PlayAnimation("wx_chassis_poweroff")
+                                if not inst.sg.mem.wx_chassis_build then
+                                    inst.sg.mem.wx_chassis_build = true
+                                    inst.AnimState:AddOverrideBuild("wx_chassis")
+                                end
+                                inst.sg.statemem.dismount_wx78_backupbody_save = true
+                            end
 						elseif inst.components.revivablecorpse ~= nil then
                             inst.AnimState:PlayAnimation("death2")
                         else
 							if HUMAN_MEAT_ENABLED then
 								inst.components.inventory:GiveItem(SpawnPrefab("humanmeat")) -- Drop some player meat!
 							end
-                            inst.components.inventory:DropEverything(true)
+                            DropAllItemsForDeath(inst)
                             inst.AnimState:PlayAnimation(inst.deathanimoverride or "death")
                         end
 
@@ -3569,6 +3922,11 @@ local states =
                         if inst:HasTag("wonkey") and inst.userid and inst.userid ~= "" then -- NOTES(JBK): The userid check is here for c_spawn("wonkey") that would be bad if it died.
                             inst:ChangeFromMonkey()
                         else
+							if inst.sg.mem.wx_chassis_build then
+								inst.sg.mem.wx_chassis_build = nil
+								inst.AnimState:ClearOverrideBuild("wx_chassis")
+								inst.Transform:SetFourFaced()
+							end
                             inst:PushEvent("makeplayerghost", { skeleton = skeleton }) -- if we are not on valid ground then don't drop a skeleton
                         end
                     else
@@ -3579,6 +3937,16 @@ local states =
         },
 
 		onexit = function(inst)
+            if inst.sg.mem.wx_chassis_build then
+                inst.sg.mem.wx_chassis_build = nil
+                inst.AnimState:ClearOverrideBuild("wx_chassis")
+				if inst.components.rider:IsRiding() then
+					--should not happen
+					inst.Transform:SetSixFaced()
+				else
+					inst.Transform:SetFourFaced()
+				end
+            end
 			if inst.sg.statemem.vinesaving then
 				return
 			elseif inst.components.revivablecorpse == nil then
@@ -3623,7 +3991,7 @@ local states =
             end
 
 
-            inst.components.inventory:DropEverything(true)
+            DropAllItemsForDeath(inst)
             --Don't process other queued events if we died this frame
             inst.sg:ClearBufferedEvents()
 
@@ -3972,15 +4340,13 @@ local states =
             end
 
             if pushanim then
-                for k, v in pairs(anims) do
-                    inst.AnimState:PushAnimation(v, k == #anims)
+				for _, v in ipairs(anims) do
+					inst.AnimState:PushAnimation(v)
                 end
             else
                 inst.AnimState:PlayAnimation(anims[1], #anims == 1)
-                for k, v in pairs(anims) do
-                    if k > 1 then
-                        inst.AnimState:PushAnimation(v, k == #anims)
-                    end
+				for i = 2, #anims do
+					inst.AnimState:PushAnimation(anims[i])
                 end
             end
 
@@ -4060,11 +4426,13 @@ local states =
         tags = { "idle", "canrotate" },
 
         onenter = function(inst)
-            if inst.components.temperature:GetCurrent() < 5 then
+            if inst.components.temperature:GetCurrent() < 5
+                and (not inst.IsFreezingEffectBlocked or not inst:IsFreezingEffectBlocked()) then
                 inst.AnimState:PlayAnimation("idle_shiver_pre")
                 inst.AnimState:PushAnimation("idle_shiver_loop")
                 inst.AnimState:PushAnimation("idle_shiver_pst", false)
-            elseif inst.components.temperature:GetCurrent() > TUNING.OVERHEAT_TEMP - 10 then
+            elseif (inst.components.temperature:GetCurrent() > TUNING.OVERHEAT_TEMP - 10)
+                and (not inst.IsOverheatingEffectBlocked or not inst:IsOverheatingEffectBlocked()) then
                 inst.AnimState:PlayAnimation("idle_hot_pre")
                 inst.AnimState:PushAnimation("idle_hot_loop")
                 inst.AnimState:PushAnimation("idle_hot_pst", false)
@@ -4082,7 +4450,9 @@ local states =
             elseif inst.customidleanim == nil and inst.customidlestate == nil then
                 inst.AnimState:PlayAnimation("idle_inaction")
 			else
-                local anim = inst.customidleanim ~= nil and (type(inst.customidleanim) == "string" and inst.customidleanim or inst:customidleanim()) or nil
+                local itemanimdata = inst.components.skinner:GetItemIdleAnimationData()
+                local should_itemanimdata = math.random() < 0.5 -- FIXME(JBK): skinoverrides: Remove when done.
+                local anim = itemanimdata and should_itemanimdata and itemanimdata.anim or inst.customidleanim ~= nil and (type(inst.customidleanim) == "string" and inst.customidleanim or inst:customidleanim()) or nil
 				local state = anim == nil and (inst.customidlestate ~= nil and (type(inst.customidlestate) == "string" and inst.customidlestate or inst:customidlestate())) or nil
                 if anim ~= nil or state ~= nil then
                     if inst.sg.mem.idlerepeats == nil then
@@ -4839,25 +5209,37 @@ local states =
             end),
 
             TimeEvent(14 * FRAMES, function(inst)
-                if inst.components.playercontroller ~= nil and
-                    inst.components.playercontroller:IsAnyOfControlsPressed(
-                        CONTROL_PRIMARY,
-                        CONTROL_ACTION,
-                        CONTROL_CONTROLLER_ACTION) and
-                    inst.sg.statemem.action ~= nil and
-                    inst.sg.statemem.action:IsValid() and
-                    inst.sg.statemem.action.target ~= nil and
-                    ((inst.sg.statemem.action.target.components.workable ~= nil and
-                        inst.sg.statemem.action.target.components.workable:CanBeWorked()) or
-                    (inst.sg.statemem.action.target.components.lunarhailbuildup ~= nil and
-                        inst.sg.statemem.action.target.components.lunarhailbuildup:IsBuildupWorkable()
-                    )) and
-                    inst.sg.statemem.action.target:IsActionValid(inst.sg.statemem.action.action) and
-                    CanEntitySeeTarget(inst, inst.sg.statemem.action.target) then
+				local buffaction = inst.sg.statemem.action
+				local target = buffaction and buffaction:IsValid() and buffaction.target or nil
+				if target and
+					inst.components.playercontroller and
+					(	inst.components.playercontroller:IsAnyOfControlsPressed(
+							CONTROL_PRIMARY,
+							CONTROL_ACTION,
+							CONTROL_CONTROLLER_ACTION
+						) or
+						(	target.components.combat and
+							inst.components.playercontroller:IsAnyOfControlsPressed(
+								CONTROL_SECONDARY,
+								CONTROL_CONTROLLER_ALTACTION
+							) and
+							target.components.combat:CanBeAttacked(inst)
+						)
+					) and
+					(	(	target.components.workable and
+							target.components.workable:CanBeWorked()
+						) or
+						(	target.components.lunarhailbuildup and
+							target.components.lunarhailbuildup:IsBuildupWorkable()
+						)
+					) and
+					target:IsActionValid(buffaction.action) and
+					CanEntitySeeTarget(inst, target)
+				then
 					--No fast-forward when repeat initiated on server
-					inst.sg.statemem.action.options.no_predict_fastforward = true
+					buffaction.options.no_predict_fastforward = true
                     inst:ClearBufferedAction()
-                    inst:PushBufferedAction(inst.sg.statemem.action)
+					inst:PushBufferedAction(buffaction)
                 end
             end),
         },
@@ -7991,8 +8373,11 @@ local states =
             inst.sg:SetTimeout(timeout)
             inst.components.locomotor:Stop()
             inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make")
-            inst.AnimState:PlayAnimation("build_pre")
-            inst.AnimState:PushAnimation("build_loop", true)
+            if inst.bufferedaction ~= nil and inst.bufferedaction.target ~= nil then
+                inst.sg.statemem.dohighaction = (inst.bufferedaction.target:HasTag("high_dolongaction") and not inst.components.rider:IsRiding()) or false
+            end
+            inst.AnimState:PlayAnimation(inst.sg.statemem.dohighaction and "construct_pre" or "build_pre")
+            inst.AnimState:PushAnimation(inst.sg.statemem.dohighaction and "construct_loop" or "build_loop", true)
             if inst.bufferedaction ~= nil then
                 inst.sg.statemem.action = inst.bufferedaction
                 if inst.bufferedaction.action.actionmeter then
@@ -8014,7 +8399,7 @@ local states =
 
         ontimeout = function(inst)
             inst.SoundEmitter:KillSound("make")
-            inst.AnimState:PlayAnimation("build_pst")
+            inst.AnimState:PlayAnimation(inst.sg.statemem.dohighaction and "construct_pst" or "build_pst")
             if inst.sg.statemem.actionmeter then
                 inst.sg.statemem.actionmeter = nil
                 StopActionMeter(inst, true)
@@ -8461,6 +8846,102 @@ local states =
 			CancelTalk_Override(inst)
         end,
     },
+
+	State{
+		name = "startcontinuousaction",
+		tags = { "doing", "busy", "nodangle" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make")
+			inst.AnimState:PlayAnimation("build_pre")
+			inst.AnimState:PushAnimation("build_loop")
+			if inst.bufferedaction then
+				inst.sg.statemem.action = inst.bufferedaction
+				local target = inst.bufferedaction.target
+				if target and target:IsValid() then
+					inst.sg.statemem.target = target
+					target:PushEvent("startcontinuousaction", inst)
+				end
+			end
+		end,
+
+		timeline =
+		{
+			FrameEvent(4, function(inst)
+				inst.sg:RemoveStateTag("busy")
+			end),
+			FrameEvent(15, function(inst)
+				if not inst:PerformBufferedAction() then
+					inst.SoundEmitter:KillSound("make")
+					inst.AnimState:PlayAnimation("build_pst")
+					inst.sg:GoToState("idle", true)
+				end
+			end),
+		},
+
+		events =
+		{
+			EventHandler("interruptcontinuousaction", function(inst, target)
+				if target == inst.sg.statemem.target then
+					inst.SoundEmitter:KillSound("make")
+					inst.AnimState:PlayAnimation("build_pst")
+					inst.sg:GoToState("idle", true)
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.continuousaction then
+				if inst.sg.statemem.target and inst.sg.statemem.target ~= (inst.bufferedaction and inst.bufferedaction.target) then
+					inst.sg.statemem.target:PushEvent("stopcontinuousaction", inst)
+				end
+			else
+				inst.SoundEmitter:KillSound("make")
+				if inst.bufferedaction == inst.sg.statemem.action then
+					inst:ClearBufferedAction()
+				end
+				if inst.sg.statemem.target then
+					inst.sg.statemem.target:PushEvent("stopcontinuousaction", inst)
+				end
+			end
+		end,
+	},
+
+	State{
+		name = "finishcontinuousaction",
+		tags = { "doing", "busy", "nodangle" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			if not inst.SoundEmitter:PlayingSound("make") then
+				inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make")
+			end
+			if not (inst.AnimState:IsCurrentAnimation("build_loop") or inst.AnimState:IsCurrentAnimation("build_pre")) then
+				inst.AnimState:PlayAnimation("build_pre")
+				inst.AnimState:PushAnimation("build_loop")
+			end
+			local target = inst.bufferedaction and inst.bufferedaction.target
+			if target and target:IsValid() then
+				inst.sg.statemem.target = target
+			end
+			inst.sg:SetTimeout(0.5)
+		end,
+
+		ontimeout = function(inst)
+			inst:PerformBufferedAction()
+			inst.SoundEmitter:KillSound("make")
+			inst.AnimState:PlayAnimation("build_pst")
+			inst.sg:GoToState("idle", true)
+		end,
+
+		onexit = function(inst)
+			inst.SoundEmitter:KillSound("make")
+			if inst.sg.statemem.target then
+				inst.sg.statemem.target:PushEvent("stopcontinuousaction", inst)
+			end
+		end,
+	},
 
     State{
 		--V2C: This is currently used ONLY for heavy pickup while mounted.
@@ -9081,7 +9562,12 @@ local states =
         onenter = function(inst)
             inst.components.locomotor:Stop()
             inst.AnimState:PlayAnimation("action_uniqueitem_pre")
-            inst.AnimState:PushAnimation("cowbell", false)
+            if inst.components.rider:IsRiding() then -- #FIXME DELETEME this needs a proper anim for riding
+                inst.sg.statemem.riding = true
+                inst.AnimState:PushAnimation("bell", false)
+            else
+                inst.AnimState:PushAnimation("cowbell", false)
+            end
 
             local item = inst.bufferedaction ~= nil and inst.bufferedaction.invobject or nil
 
@@ -9094,11 +9580,12 @@ local states =
 
                 local swap_build = item.AnimState:GetBuild() or "cowbell"
                 local skin_build = item:GetSkinBuild()
+                local symboltooverride = inst.sg.statemem.riding and "bell01" or "cbell"
 
                 if skin_build ~= nil then
-                    inst.AnimState:OverrideItemSkinSymbol("cbell", skin_build, "cbell", item.GUID, swap_build)
+                    inst.AnimState:OverrideItemSkinSymbol(symboltooverride, skin_build, "cbell", item.GUID, swap_build)
                 else
-                    inst.AnimState:OverrideSymbol("cbell", swap_build, "cbell")
+                    inst.AnimState:OverrideSymbol(symboltooverride, swap_build, "cbell")
                 end
             end
         end,
@@ -9127,6 +9614,9 @@ local states =
 
         onexit = function(inst)
             inst.AnimState:ClearOverrideSymbol("cbell")
+            if inst.sg.statemem.riding then -- #DELETEME
+                inst.AnimState:ClearOverrideSymbol("bell01")
+            end
         end
     },
 
@@ -10339,6 +10829,7 @@ local states =
                         inst.sg.statemem.projectiledelay = 8 * FRAMES - equip.projectiledelay
                         if inst.sg.statemem.projectiledelay > FRAMES then
                             inst.sg.statemem.projectilesound =
+                                (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                                 (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                                 (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
                                 (equip:HasTag("firepen") and "wickerbottom_rework/firepen/launch") or
@@ -10349,6 +10840,7 @@ local states =
                     end
                     if inst.sg.statemem.projectilesound == nil then
                         inst.SoundEmitter:PlaySound(
+                            (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
                             (equip:HasTag("firepen") and "wickerbottom_rework/firepen/launch") or
@@ -10426,6 +10918,7 @@ local states =
                     inst.sg.statemem.projectiledelay = 8 * FRAMES - equip.projectiledelay
                     if inst.sg.statemem.projectiledelay > FRAMES then
                         inst.sg.statemem.projectilesound =
+                            (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                             (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
                             (equip:HasTag("firepen") and "wickerbottom_rework/firepen/launch") or
@@ -10436,6 +10929,7 @@ local states =
                 end
                 if inst.sg.statemem.projectilesound == nil then
                     inst.SoundEmitter:PlaySound(
+                        (equip.prefab == "king_cane" and GetKingStaffProjectileSound(inst, equip)) or
                         (equip:HasTag("icestaff") and GetIceStaffProjectileSound(inst, equip)) or
                         (equip:HasTag("shadow") and "dontstarve/wilson/attack_nightsword") or
                         (equip:HasTag("firestaff") and "dontstarve/wilson/attack_firestaff") or
@@ -10482,6 +10976,10 @@ local states =
                 cooldown = math.max(cooldown, 24 * FRAMES)
             end
 
+            if equip and equip.DoGemShine then -- king_cane
+                inst.sg.statemem.kingstaff = equip
+            end
+
             inst.sg:SetTimeout(cooldown)
 
             if target ~= nil then
@@ -10515,6 +11013,9 @@ local states =
             TimeEvent(5 * FRAMES, function(inst)
                 if inst.sg.statemem.ismoose and not inst.sg.statemem.ismoosesmash then
                     inst.SoundEmitter:PlaySound("dontstarve/characters/woodie/moose/punch", nil, nil, true)
+                end
+                if inst.sg.statemem.kingstaff and inst.sg.statemem.kingstaff:IsValid() and inst.sg.statemem.kingstaff:HasTag("rangedweapon") then
+                    inst.sg.statemem.kingstaff:DoGemShine()
                 end
             end),
             TimeEvent(6 * FRAMES, function(inst)
@@ -10814,7 +11315,10 @@ local states =
 			--goose footsteps should always be light
 			inst.sg.mem.footsteps = (inst.sg.statemem.goose or inst.sg.statemem.goosegroggy) and 4 or 0
 
-            if inst.sg.statemem.normalgalloping then
+			if inst.sg.statemem.flyingbroom then
+                inst.sg:GoToState("run_flyingbroom_start")
+                return
+			elseif inst.sg.statemem.galloping then
                 if inst.components.locomotor:GetTimeMoving() >= TUNING.YOTH_KNIGHTSTICK_TIME_TO_GALLOP then
 					inst.sg:GoToState("run_gallop", { --resuming after brief stop from changing directions, or resuming prediction after running into obstacle
                         lastrotation = inst.sg.mem.gallop_lastrotation,
@@ -10822,6 +11326,12 @@ local states =
                     })
 					return
 				end
+			elseif inst.sg.statemem.iceskating then
+				if inst.sg.lasttags["iceskating_skidding"] then
+					inst.sg:AddStateTag("iceskating_skidding")
+				end
+				inst.sg:GoToState("run_iceskating_start")
+				return
 			elseif inst.sg.statemem.normalwonkey then
 				if inst.components.locomotor:GetTimeMoving() >= TUNING.WONKEY_TIME_TO_RUN then
 					inst.sg:GoToState("run_monkey") --resuming after brief stop from changing directions, or resuming prediction after running into obstacle
@@ -10938,6 +11448,13 @@ local states =
 
         onenter = function(inst)
             ConfigureRunState(inst)
+			if inst.sg.statemem.flyingbroom then
+				inst.sg:GoToState("run_flyingbroom_start")
+				return
+			elseif inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run_iceskating")
+				return
+			end
             inst.components.locomotor:RunForward()
 
             local anim = GetRunStateAnim(inst)
@@ -10955,7 +11472,7 @@ local states =
         end,
 
         onupdate = function(inst)
-            if inst.sg.statemem.normalgalloping then
+			if inst.sg.statemem.galloping then
                 if not inst.sg.statemem.channelcast and inst.components.locomotor:GetTimeMoving() >= TUNING.YOTH_KNIGHTSTICK_TIME_TO_GALLOP then
 					inst.sg:GoToState("run_gallop_start")
 					return
@@ -11253,6 +11770,11 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				if inst.sg.statemem.normal then
+					inst.sg:GoToState("run_iceskating")
+				end
+			end),
         },
 
         ontimeout = function(inst)
@@ -11266,6 +11788,13 @@ local states =
 
         onenter = function(inst)
             ConfigureRunState(inst)
+			if inst.sg.statemem.iceskating then
+				if inst.sg.lasttags["iceskating_skidding"] then
+					inst.sg:AddStateTag("iceskating_skidding")
+				end
+				inst.sg:GoToState("run_iceskating_stop")
+				return
+			end
             inst.components.locomotor:Stop()
 			local anim = GetRunStateAnim(inst)
 			if anim == "teeter" then
@@ -11274,20 +11803,30 @@ local states =
 				end
 				inst.sg:GoToState("idle", true)
 				return
-			elseif anim == "run_woby" and inst.sg.lasttags and inst.sg.lasttags["sprint_woby"] then
-				anim = "sprint_woby"
-				inst.SoundEmitter:PlaySound("dontstarve/characters/walter/woby/big/chuff", nil, nil, true)
-            elseif anim == "run" and inst.sg.lasttags and inst.sg.lasttags["monkey"] then
-                anim = "run_monkey"
-                inst.sg.statemem.monkeyrunning = true
-                inst.Transform:SetPredictedSixFaced()
-            elseif anim == "run" and inst.sg.lasttags and inst.sg.lasttags["galloping"] then
-                anim = "run_gallop"
+			elseif anim == "run_woby" then
+				if inst.sg.lasttags["sprint_woby"] then
+					anim = "sprint_woby"
+					inst.SoundEmitter:PlaySound("dontstarve/characters/walter/woby/big/chuff", nil, nil, true)
+				end
+			elseif anim == "run" then
+				if inst.sg.lasttags["monkey"] then
+					anim = "run_monkey"
+					inst.sg.statemem.monkeyrunning = true
+					inst.Transform:SetPredictedSixFaced()
+				elseif inst.sg.lasttags["galloping"] then
+					anim = "run_gallop"
+				elseif inst.sg.lasttags["flyingonbroom"] then
+					anim = "run_witchbroom"
+				end
             end
 			inst.AnimState:PlayAnimation(anim.."_pst")
 
             if inst.sg.statemem.moose or inst.sg.statemem.moosegroggy then
                 PlayMooseFootstep(inst, .6, true)
+                DoFoleySounds(inst)
+			elseif inst.sg.statemem.galloping then
+                inst.SoundEmitter:PlaySound("dontstarve/movement/run_horseshoes", nil, nil, true)
+                PlayFootstep(inst, 0.5, true)
                 DoFoleySounds(inst)
             end
         end,
@@ -11367,9 +11906,14 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
             EventHandler("animover", function(inst)
-                inst.sg.statemem.monkeyrunning = true
-                inst.sg:GoToState("run_monkey")
+				if inst.AnimState:AnimDone() then
+					inst.sg.statemem.monkeyrunning = true
+					inst.sg:GoToState("run_monkey")
+				end
             end),
         },
 
@@ -11441,6 +11985,9 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
         },
 
         ontimeout = function(inst)
@@ -11590,7 +12137,7 @@ local states =
 
         onenter = function(inst)
             ConfigureRunState(inst)
-            if not inst.sg.statemem.normalgalloping then
+			if not inst.sg.statemem.galloping then
                 inst.sg:GoToState("run")
                 return
             end
@@ -11633,6 +12180,9 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
             EventHandler("animover", function(inst)
                 inst.sg:GoToState("run_gallop")
             end),
@@ -11645,7 +12195,7 @@ local states =
 
         onenter = function(inst, data)
             ConfigureRunState(inst)
-            if not inst.sg.statemem.normalgalloping then
+			if not inst.sg.statemem.galloping then
                 inst.sg:GoToState("run")
                 return
             end
@@ -11738,10 +12288,13 @@ local states =
                     inst.sg:GoToState("run")
                 end
             end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating")
+			end),
         },
 
         ontimeout = function(inst)
-            inst.sg.statemem.galloping = true
+			inst.sg.statemem.not_interrupted = true
             inst.sg:GoToState("run_gallop", {
                 lastrotation = inst.sg.statemem.lastrotation,
                 rotation_tracker = inst.sg.statemem.rotation_tracker,
@@ -11749,7 +12302,7 @@ local states =
         end,
 
         onexit = function(inst)
-            if not inst.sg.statemem.galloping then
+			if not inst.sg.statemem.not_interrupted then
 				inst.components.playerspeedmult:RemoveCappedPredictedSpeedMult("gallop_run")
                 inst.components.hunger.burnratemodifiers:RemoveModifier(inst, "gallop_run")
 				inst:RemoveTag("gallop_run")
@@ -11941,7 +12494,7 @@ local states =
                 return
             end
 
-            inst.AnimState:PlayAnimation("action_uniqueitem_pre")
+			inst.AnimState:PlayAnimation("action_uniqueitem_pre") --8 frames
             inst.AnimState:PushAnimation("bedroll", false)
             SetSleeperSleepState(inst)
 
@@ -11958,6 +12511,9 @@ local states =
             TimeEvent(20 * FRAMES, function(inst)
                 inst.SoundEmitter:PlaySound("dontstarve/wilson/use_bedroll")
             end),
+			FrameEvent(8 + 60, function(inst)
+				inst.sg:AddStateTag("lyingdown")
+			end),
         },
 
         events =
@@ -11986,6 +12542,7 @@ local states =
                         inst.sg:AddStateTag("silentmorph")
                         inst.sg:RemoveStateTag("nomorph")
                         inst.sg:RemoveStateTag("busy")
+						inst.sg:AddStateTag("lyingdown")
                         inst.AnimState:PlayAnimation("bedroll_sleep_loop", true)
                     else
                         inst.sg.statemem.iswaking = true
@@ -12120,7 +12677,8 @@ local states =
 
             if inst.components.rider:IsRiding() then
                 inst.sg:AddStateTag("dismounting")
-                inst.AnimState:PlayAnimation("fall_off")
+				inst.sg.statemem.wasdismounting = true
+				inst.AnimState:PlayAnimation("fall_off") --22 frames
                 inst.SoundEmitter:PlaySound("dontstarve/beefalo/saddle/dismount")
             else
                 inst.AnimState:PlayAnimation(inst.sg.statemem.isinsomniac and "insomniac_dozy" or "dozy")
@@ -12130,6 +12688,20 @@ local states =
 
             inst.sg:SetTimeout(TUNING.KNOCKOUT_SLEEP_TIME)
         end,
+
+		timeline =
+		{
+			FrameEvent(32, function(inst)
+				if not inst.sg.statemem.wasdismounting then
+					inst.sg:AddStateTag("lyingdown")
+				end
+			end),
+			FrameEvent(22 + 32, function(inst)
+				if inst.sg.statemem.wasdismounting then
+					inst.sg:AddStateTag("lyingdown")
+				end
+			end),
+		},
 
         ontimeout = function(inst)
             if inst.components.grogginess == nil then
@@ -12168,6 +12740,7 @@ local states =
                     else
                         inst.AnimState:PlayAnimation(inst.sg.statemem.isinsomniac and "insomniac_sleep_loop" or "sleep_loop", true)
                         inst.sg:AddStateTag("sleeping")
+						inst.sg:AddStateTag("lyingdown")
                     end
                 end
             end),
@@ -12434,7 +13007,7 @@ local states =
 	            inst.sg.statemem.anchor = inst.bufferedaction.target
                 if inst.bufferedaction.action.actionmeter then
                     inst.sg.statemem.actionmeter = true
-                    StartActionMeter(inst, timeout)
+                    StartActionMeter(inst, 1)
                 end
                 if inst.bufferedaction.target ~= nil and inst.bufferedaction.target:IsValid() then
 					inst.bufferedaction.target:PushEvent("startlongaction", inst)
@@ -12458,7 +13031,8 @@ local states =
         events =
         {
             EventHandler("stopraisinganchor", function(inst)
-                inst.sg:GoToState("idle")
+                inst.AnimState:PlayAnimation("build_pst")
+                inst.sg:GoToState("idle", true)
             end),
         },
 
@@ -12788,8 +13362,8 @@ local states =
 
         timeline =
         {
+			FrameEvent(72, function(inst) inst.SoundEmitter:PlaySound("turnoftides/common/together/water/splash/medium") end),
             TimeEvent(75 * FRAMES, function(inst)
-				inst.SoundEmitter:PlaySound("turnoftides/common/together/water/splash/medium")
 				if inst.sg.statemem.float then
 					local floater = FindPlayerFloater(inst)
 					if floater then
@@ -12860,6 +13434,18 @@ local states =
         end,
     },
 
+	State{
+		name = "sink_fast_from_falling",
+		onenter = function(inst, data)
+			inst.sg:GoToState("sink_fast", data)
+			if inst.sg.currentstate.name == "sink_fast" then
+				local dt = 10 * FRAMES
+				inst.AnimState:SetTime(inst.AnimState:GetCurrentAnimationTime() + dt)
+				inst.sg:FastForward(dt)
+			end
+		end,
+	},
+
     State{
         name = "sink_fast",
         tags = { "busy", "nopredict", "nomorph", "drowning", "nointerrupt" },
@@ -12896,6 +13482,7 @@ local states =
 
         timeline =
         {
+			FrameEvent(12, function(inst) inst.SoundEmitter:PlaySound("turnoftides/common/together/water/splash/medium") end),
             TimeEvent(14 * FRAMES, function(inst)
                 inst.AnimState:Show("float_front")
                 inst.AnimState:Show("float_back")
@@ -13160,7 +13747,7 @@ local states =
 
     State{
         name = "washed_ashore",
-        tags = { "busy", "canrotate", "nopredict", "nomorph", "drowning", "nointerrupt" },
+		tags = { "busy", "canrotate", "nopredict", "nomorph", "drowning", "nointerrupt", "lyingdown" },
 
         onenter = function(inst)
             inst.components.locomotor:Stop()
@@ -13173,6 +13760,13 @@ local states =
             puddle.Transform:SetPosition(inst.Transform:GetWorldPosition())
         end,
 
+		timeline =
+		{
+			FrameEvent(70, function(inst)
+				inst.sg:RemoveStateTag("lyingdown")
+			end),
+		},
+
         events =
         {
             EventHandler("animover", function(inst)
@@ -13184,6 +13778,18 @@ local states =
             end),
         },
     },
+
+	State{
+		name = "abyss_fall_from_falling",
+		onenter = function(inst, teleport_pt)
+			inst.sg:GoToState("abyss_fall", teleport_pt)
+			if inst.sg.currentstate.name == "abyss_fall" then
+				local dt = 20 * FRAMES
+				inst.AnimState:SetTime(inst.AnimState:GetCurrentAnimationTime() + dt)
+				inst.sg:FastForward(dt)
+			end
+		end,
+	},
 
 	State{
 		name = "abyss_fall",
@@ -13290,6 +13896,7 @@ local states =
 			FrameEvent(14, function(inst)
 				inst.sg:RemoveStateTag("noattack")
 				inst.sg:RemoveStateTag("nointerrupt")
+				inst.sg:AddStateTag("lyingdown")
 				ToggleOnPhysics(inst)
 				inst.components.health:SetInvincible(false)
 			end),
@@ -13334,7 +13941,7 @@ local states =
 
 	State{
 		name = "abyss_drop_pst",
-		tags = { "busy", "nomorph", "nodangle", "falling" },
+		tags = { "busy", "nomorph", "nodangle", "falling", "lyingdown" },
 
 		onenter = function(inst)
 			inst.AnimState:PlayAnimation("buck_pst")
@@ -13342,6 +13949,9 @@ local states =
 
 		timeline =
 		{
+			FrameEvent(13, function(inst)
+				inst.sg:RemoveStateTag("lyingdown")
+			end),
 			TimeEvent(27 * FRAMES, function(inst)
 				inst.sg:RemoveStateTag("busy")
 				inst.sg:RemoveStateTag("nomorph")
@@ -13823,7 +14433,11 @@ local states =
             inst.components.locomotor:Stop()
             inst:ClearBufferedAction()
 
-			inst.AnimState:PlayAnimation(data and data.starthigh and "bucked" or "knockback_high")
+			inst.AnimState:PlayAnimation(
+				(data and data.starthigh and "bucked") or				--starts in the air, tosses high
+				(inst.sg.lasttags["lyingdown"] and "knockback_low") or	--starts on ground, tosses low
+				"knockback_high"										--starts on ground, tosses high
+			)
 
             if data ~= nil then
                 if data.disablecollision then
@@ -13933,9 +14547,22 @@ local states =
                 inst.SoundEmitter:PlaySound("dontstarve/movement/bodyfall_dirt")
             end),
 			FrameEvent(10, function(inst)
+				local drownable = inst.components.drownable
+				if drownable then
+					local fallingreason = drownable:GetFallingReason()
+					if fallingreason == FALLINGREASON.OCEAN then
+						inst.sg:GoToState("sink_fast_from_falling")
+						return
+					elseif fallingreason == FALLINGREASON.VOID then
+						inst.sg:GoToState("abyss_fall_from_falling")
+						return
+					end
+				end
+
 				inst.sg.statemem.landed = true
 				inst.sg:RemoveStateTag("nointerrupt")
 				inst.sg:RemoveStateTag("jumping")
+				inst.sg:AddStateTag("lyingdown")
 			end),
         },
 
@@ -13963,7 +14590,7 @@ local states =
 
     State{
         name = "knockback_pst",
-        tags = { "knockback", "busy", "nomorph", "nodangle" },
+		tags = { "knockback", "busy", "nomorph", "nodangle", "lyingdown" },
 
         onenter = function(inst)
             inst.AnimState:PlayAnimation("buck_pst")
@@ -13971,6 +14598,9 @@ local states =
 
         timeline =
         {
+			FrameEvent(13, function(inst)
+				inst.sg:RemoveStateTag("lyingdown")
+			end),
             TimeEvent(27 * FRAMES, function(inst)
                 inst.sg:RemoveStateTag("knockback")
                 inst.sg:RemoveStateTag("busy")
@@ -14306,6 +14936,7 @@ local states =
 		events =
 		{
 			EventHandler("spitout", function(inst, data)
+				inst.sg:RemoveStateTag("nointerrupt")
 				local attacker = data ~= nil and data.spitter or inst.sg.statemem.attacker
 				if attacker ~= nil and attacker:IsValid() then
 					local rot = data.rot or attacker.Transform:GetRotation() + 180
@@ -14365,8 +14996,9 @@ local states =
 			if inst.components.talker ~= nil then
 				inst.components.talker:StopIgnoringAll("devoured")
 			end
-
-            inst._wormdigestionsound:set(false)
+            if inst.player_classified then
+                inst.player_classified.wormdigestionsound:set(false)
+            end
 		end,
 	},
 
@@ -14441,6 +15073,7 @@ local states =
 				DoHurtSound(inst)
 			end),
 			EventHandler("spitout", function(inst, data)
+				inst.sg:RemoveStateTag("nointerrupt")
 				local attacker = data ~= nil and data.spitter or inst.sg.statemem.attacker
 				if attacker and attacker:IsValid() then
 					local rot = data.rot or attacker.Transform:GetRotation() + 180
@@ -14454,7 +15087,7 @@ local states =
 					inst:PushEventImmediate("knockback", {
 						knocker = attacker,
 						starthigh = data and data.starthigh or nil,
-						radius = data ~= nil and data.radius or physradius + 1,
+						radius = data and data.radius or attacker:GetPhysicsRadius(0) + 1,
 						strengthmult = data ~= nil and data.strengthmult or nil,
 					})
 				else
@@ -14981,13 +15614,7 @@ local states =
             end),
             TimeEvent(86 * FRAMES, function(inst)
                 inst.sg.statemem.physicsrestored = true
-				inst.Physics:SetCollisionMask(
-					COLLISION.WORLD,
-					COLLISION.OBSTACLES,
-					COLLISION.SMALLOBSTACLES,
-					COLLISION.CHARACTERS,
-					COLLISION.GIANTS
-				)
+				ToggleOnPhysics(inst)
 
                 inst.AnimState:PlayAnimation("corpse_revive")
                 if inst.sg.statemem.fade ~= nil then
@@ -15040,13 +15667,7 @@ local states =
             inst.components.colouradder:PopColour("corpse_rebirth")
 
             if not inst.sg.statemem.physicsrestored then
-				inst.Physics:SetCollisionMask(
-					COLLISION.WORLD,
-					COLLISION.OBSTACLES,
-					COLLISION.SMALLOBSTACLES,
-					COLLISION.CHARACTERS,
-					COLLISION.GIANTS
-				)
+				ToggleOnPhysics(inst)
             end
 
             SerializeUserSession(inst)
@@ -15338,6 +15959,149 @@ local states =
     },
 
     State{
+        name = "climb_pre",
+        tags = { "doing", "busy", "canrotate" },
+
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation("give")
+            inst.AnimState:PushAnimation("give_pst", false)
+            inst.sg:SetTimeout(14 * FRAMES)
+        end,
+
+        ontimeout = function(inst)
+            --give_pst should still be playing
+            inst.sg:GoToState("idle", true)
+        end,
+
+        timeline =
+        {
+            TimeEvent(12 * FRAMES, function(inst)
+                if inst.bufferedaction ~= nil and inst:PerformBufferedAction() then
+                    -- Do nothing let the action control the stategraph.
+                else
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+    },
+
+    State{
+        name = "climb",
+        tags = { "doing", "busy", "canrotate", "nopredict", "nomorph" },
+
+        onenter = function(inst, data)
+            ToggleOffPhysics(inst)
+            inst.components.locomotor:Stop()
+
+            inst.sg.statemem.target = data.teleporter
+            inst.sg.statemem.heavy = inst.components.inventory:IsHeavyLifting()
+
+            local pos = nil
+            if data.teleporter ~= nil and data.teleporter.components.teleporter ~= nil then
+                data.teleporter.components.teleporter:RegisterTeleportee(inst)
+                pos = data.teleporter:GetPosition()
+            end
+            inst.sg.statemem.teleporterexit = data.teleporterexit -- Can be nil.
+
+            inst.sg.statemem.teleportarrivestate = "jumpout" -- this can be overriden in the teleporter component
+        end,
+
+        timeline =
+        {
+            -- NORMAL WHOOSH SOUND GOES HERE
+            TimeEvent(1 * FRAMES, function(inst)
+                if not inst.sg.statemem.heavy then
+                    --print ("START NORMAL JUMPING SOUND")
+                    inst.SoundEmitter:PlaySound("wanda1/wanda/jump_whoosh")
+                end
+            end),
+
+            -- HEAVY WHOOSH SOUND GOES HERE
+            TimeEvent(5 * FRAMES, function(inst)
+                if inst.sg.statemem.heavy then
+                    --print ("START HEAVY JUMPING SOUND")
+                    inst.SoundEmitter:PlaySound("wanda1/wanda/jump_whoosh")
+                end
+            end),
+
+            --Normal
+            TimeEvent(15 * FRAMES, function(inst)
+                -- this is just hacked in here to make the sound play BEFORE the player hits the wormhole
+                if inst.sg.statemem.target ~= nil then
+                    if inst.sg.statemem.target:IsValid() then
+                        inst.sg.statemem.target:PushEvent("starttravelsound", inst)
+                    else
+                        inst.sg.statemem.target = nil
+                    end
+                end
+            end),
+        },
+
+        events =
+        {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    local x, y, z = inst.Transform:GetWorldPosition()
+                    local should_teleport = false
+                    if inst.sg.statemem.target ~= nil and
+                        inst.sg.statemem.target:IsValid() and
+                        inst.sg.statemem.target.components.teleporter ~= nil then
+                        --Unregister first before actually teleporting
+                        inst.sg.statemem.target.components.teleporter:UnregisterTeleportee(inst)
+                        local teleporterexit = inst.sg.statemem.teleporterexit
+                        if teleporterexit then
+                            if not teleporterexit:IsValid() then
+								teleporterexit = teleporterexit.overtakenhole
+								--this is just for an overtaken tentacle_pillar, otherwise nil
+                            end
+                            if inst.sg.statemem.target.components.teleporter:UseTemporaryExit(inst, teleporterexit) then
+                                should_teleport = true
+                            end
+                        else
+                            if inst.sg.statemem.target.components.teleporter:Activate(inst) then
+                                should_teleport = true
+                            end
+                        end
+                    end
+                    if should_teleport then
+                        SpawnPrefab("dirt_puff").Transform:SetPosition(x, y, z)
+                        inst.sg.statemem.isteleporting = true
+                        inst.components.health:SetInvincible(true)
+                        if inst.components.playercontroller ~= nil then
+                            inst.components.playercontroller:Enable(false)
+                        end
+                        inst:Hide()
+                        inst.DynamicShadow:Enable(false)
+                        return
+                    end
+                    inst.sg:GoToState("jumpout")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            if inst.sg.statemem.isphysicstoggle then
+                ToggleOnPhysics(inst)
+            end
+            inst.Physics:Stop()
+
+            if inst.sg.statemem.isteleporting then
+                inst.components.health:SetInvincible(false)
+                if inst.components.playercontroller ~= nil then
+                    inst.components.playercontroller:Enable(true)
+                end
+                inst:Show()
+                inst.DynamicShadow:Enable(true)
+            elseif inst.sg.statemem.target ~= nil
+                and inst.sg.statemem.target:IsValid()
+                and inst.sg.statemem.target.components.teleporter ~= nil then
+                inst.sg.statemem.target.components.teleporter:UnregisterTeleportee(inst)
+            end
+        end,
+    },
+
+    State{
         name = "entertownportal",
         tags = { "doing", "busy", "nopredict", "nomorph", "nodangle" },
 
@@ -15495,16 +16259,20 @@ local states =
             local staff = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
             local colour = staff ~= nil and staff.fxcolour or { 1, 1, 1 }
 
-            inst.sg.statemem.stafffx = SpawnPrefab(inst.components.rider:IsRiding() and "staffcastfx_mount" or "staffcastfx")
-            inst.sg.statemem.stafffx.entity:SetParent(inst.entity)
-            inst.sg.statemem.stafffx:SetUp(colour)
+            if staff.DoGemShine then
+                staff:DoGemShine()
+            else
+                inst.sg.statemem.stafffx = SpawnPrefab(inst.components.rider:IsRiding() and "staffcastfx_mount" or "staffcastfx")
+                inst.sg.statemem.stafffx.entity:SetParent(inst.entity)
+                inst.sg.statemem.stafffx:SetUp(colour)
+            end
 
             inst.sg.statemem.stafflight = SpawnPrefab("staff_castinglight")
             inst.sg.statemem.stafflight.Transform:SetPosition(inst.Transform:GetWorldPosition())
             inst.sg.statemem.stafflight:SetUp(colour, 1.9, .33)
 
+            local buffaction = inst:GetBufferedAction()
 			if staff ~= nil and staff.components.aoetargeting ~= nil then
-                local buffaction = inst:GetBufferedAction()
 				if buffaction ~= nil then
 					inst.sg.statemem.targetfx = staff.components.aoetargeting:SpawnTargetFXAt(buffaction:GetDynamicActionPoint())
                     if inst.sg.statemem.targetfx ~= nil then
@@ -15513,8 +16281,18 @@ local states =
                 end
             end
 
+            -- more up to date way of getting staff but leaving old code alone
+            local actualstaff = buffaction and buffaction.invobject
+            local act = buffaction and buffaction.action
+            local target = buffaction and buffaction.target
+            if actualstaff and actualstaff.components.corruption and target and act == ACTIONS.CORRUPTNIGHTMARE then
+                inst.sg.statemem.corruptactstaff = actualstaff
+                inst.sg.statemem.corruptacttarget = target
+            end
+
             if staff ~= nil then
                 inst.sg.statemem.castsound = staff.skin_castsound or staff.castsound or "dontstarve/wilson/use_gemstaff"
+                inst.sg.statemem.castsoundparams = staff.castsoundparams or nil
             else
                 inst.sg.statemem.castsound = "dontstarve/wilson/use_gemstaff"
             end
@@ -15522,10 +16300,20 @@ local states =
 
         timeline =
         {
-            TimeEvent(13 * FRAMES, function(inst)
-                inst.SoundEmitter:PlaySound(inst.sg.statemem.castsound)
+            FrameEvent(8, function(inst)
+                if inst.sg.statemem.corruptactstaff ~= nil and inst.sg.statemem.corruptactstaff:IsValid()
+                    and inst.sg.statemem.corruptacttarget ~= nil and inst.sg.statemem.corruptacttarget:IsValid() then
+                    inst.sg.statemem.corruptactstaff.components.corruption:OnTargetCorruptable(inst.sg.statemem.corruptacttarget, inst)
+                end
             end),
-            TimeEvent(53 * FRAMES, function(inst)
+            FrameEvent(13, function(inst)
+                if inst.sg.statemem.castsoundparams then
+                    inst.SoundEmitter:PlaySoundWithParams(inst.sg.statemem.castsound, inst.sg.statemem.castsoundparams)
+                else
+                    inst.SoundEmitter:PlaySound(inst.sg.statemem.castsound)
+                end
+            end),
+            FrameEvent(53, function(inst)
                 if inst.sg.statemem.targetfx ~= nil then
                     if inst.sg.statemem.targetfx:IsValid() then
                         OnRemoveCleanupTargetFX(inst)
@@ -15537,7 +16325,7 @@ local states =
                 --V2C: NOTE! if we're teleporting ourself, we may be forced to exit state here!
                 inst:PerformBufferedAction()
             end),
-			TimeEvent(69 * FRAMES, function(inst)
+			FrameEvent(69, function(inst)
 				inst.sg:RemoveStateTag("busy")
 				if inst.components.playercontroller ~= nil then
 					inst.components.playercontroller:Enable(true)
@@ -15566,6 +16354,10 @@ local states =
             end
             if inst.sg.statemem.targetfx ~= nil and inst.sg.statemem.targetfx:IsValid() then
                 OnRemoveCleanupTargetFX(inst)
+            end
+            if inst.sg.statemem.corruptactstaff ~= nil and inst.sg.statemem.corruptactstaff:IsValid()
+                and inst.sg.statemem.corruptacttarget ~= nil and inst.sg.statemem.corruptacttarget:IsValid() then
+                inst.sg.statemem.corruptactstaff.components.corruption:OnUntargetCorruptable(inst.sg.statemem.corruptacttarget, inst)
             end
         end,
     },
@@ -15709,6 +16501,222 @@ local states =
             end
             if inst.sg.statemem.stafflight ~= nil and inst.sg.statemem.stafflight:IsValid() then
                 inst.sg.statemem.stafflight:Remove()
+            end
+        end,
+    },
+
+	State{
+		name = "air_deploy",
+		tags = { "doing", "busy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("cointoss_pre")
+			inst.AnimState:PushAnimation("cointoss", false)
+		end,
+
+		timeline =
+		{
+			FrameEvent(13, function(inst)
+				inst:PerformBufferedAction()
+			end),
+			FrameEvent(70, function(inst)
+				inst.sg:RemoveStateTag("busy")
+			end),
+		},
+
+		events =
+		{
+			EventHandler("animqueueover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+	},
+
+    State{
+        name = "crushitemcast_holding",
+        tags = { "doing", "busy", "nodangle" },
+
+        onenter = function(inst)
+            inst.Transform:SetNoFaced()
+            inst.AnimState:PlayAnimation("useitem_pre") -- 8 frames
+            inst.AnimState:PushAnimation("remotecast_nodir_pre", false) -- 8 frames in 1 frame the item is shown
+            inst.AnimState:PushAnimation("remotecast_nodir_loop", true) -- inf frames
+            inst.components.locomotor:Stop()
+
+            local item = inst.bufferedaction and (inst.bufferedaction.target or inst.bufferedaction.invobject) or nil
+            inst.sg.statemem.item = item
+            if item then
+                inst.components.inventory:ReturnActiveActionItem(item)
+                local swap_build = item.swap_build or item.AnimState:GetBuild() or "winona_remote"
+                local swap_symbol = item.swap_symbol or "swap_remote"
+                inst.AnimState:OverrideSymbol("swap_remote", swap_build, swap_symbol)
+            else
+                inst.AnimState:OverrideSymbol("swap_remote", "winona_remote", "swap_remote")
+            end
+        end,
+
+        onupdate = function(inst, dt)
+            local item = inst.sg.statemem.item
+            if item then
+                local shouldfail = not item:IsValid()
+                if not shouldfail then
+                    local grandowner = item.components.inventoryitem:GetGrandOwner()
+                    if not grandowner then
+                        shouldfail = true
+                    elseif grandowner ~= inst then
+                        -- Check if the item is in a chest the player has open.
+                        if grandowner.components.container == nil or not grandowner.components.container:IsOpenedBy(inst) then
+                            shouldfail = true
+                        end
+                    end
+                end
+                if shouldfail then
+                    inst.sg.statemem.item = nil
+                    inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+                    inst.AnimState:PushAnimation("useitem_pst", false)
+                    inst.sg.statemem.gotoidle = true
+                    item:PushEventImmediate("stopcontinuousaction", inst)
+                end
+            end
+        end,
+
+        timeline =
+        {
+            FrameEvent(9, function(inst)
+                if inst.sg.statemem.item and inst.sg.statemem.item:IsValid() then
+                    if inst.sg.statemem.item.OnStartBody then
+                        inst.sg.statemem.item:OnStartBody(inst)
+                    end
+                end
+                inst.sg:RemoveStateTag("busy")
+            end),
+            FrameEvent(15, function(inst)
+                if not inst:PerformBufferedAction() then
+                    inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+                    inst.AnimState:PushAnimation("useitem_pst", false)
+                    inst.sg.statemem.gotoidle = true
+                end
+            end),
+        },
+
+        events =
+        {
+            EventHandler("interruptcontinuousaction", function(inst, target)
+                if inst.sg.statemem.gotoidle then
+                    return
+                end
+                if target == inst.sg.statemem.item then
+                    inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+                    inst.AnimState:PushAnimation("useitem_pst", false)
+                    inst.sg.statemem.gotoidle = true
+                end
+            end),
+			EventHandler("animqueueover", function(inst)
+                if not inst.sg.statemem.gotoidle then
+                    return
+                end
+				if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+
+        onexit = function(inst, new_state)
+            if new_state ~= "crushitemcast_trigger" then
+                inst.Transform:SetFourFaced()
+                inst.AnimState:ClearOverrideSymbol("swap_remote")
+                if inst.sg.statemem.item and inst.sg.statemem.item.OnStopBody and inst.sg.statemem.item:IsValid() then
+                    inst.sg.statemem.item:OnStopBody(inst)
+                end
+            end
+            if inst.sg.statemem.continuousaction then
+                local item = inst.bufferedaction and (inst.bufferedaction.target or inst.bufferedaction.invobject) or nil
+                if inst.sg.statemem.item and inst.sg.statemem.item ~= item then
+                    inst.sg.statemem.item:PushEvent("stopcontinuousaction", inst)
+                end
+            else
+                if inst.bufferedaction == inst.sg.statemem.action then
+                    inst:ClearBufferedAction()
+                end
+                if inst.sg.statemem.item then
+                    inst.sg.statemem.item:PushEvent("stopcontinuousaction", inst)
+                end
+            end
+        end,
+    },
+
+    State{
+        name = "crushitemcast_trigger",
+        tags = { "doing", "busy", "nodangle" },
+
+        onenter = function(inst)
+            inst.Transform:SetNoFaced()
+            inst.AnimState:PlayAnimation("remotecast_nodir_trigger") -- 12 frames
+            inst.components.locomotor:Stop()
+
+            local item = inst.bufferedaction and (inst.bufferedaction.target or inst.bufferedaction.invobject) or nil
+            inst.sg.statemem.item = item
+            if item then
+                inst.components.inventory:ReturnActiveActionItem(item)
+                local swap_build = item.swap_build or item.AnimState:GetBuild() or "winona_remote"
+                local swap_symbol = item.swap_symbol or "swap_remote"
+                inst.AnimState:OverrideSymbol("swap_remote", swap_build, swap_symbol)
+            else
+                inst.AnimState:OverrideSymbol("swap_remote", "winona_remote", "swap_remote")
+            end
+        end,
+
+        timeline =
+        {
+            FrameEvent(2, function(inst)
+                if inst.sg.statemem.item and inst.sg.statemem.item:IsValid() then
+                    if inst.sg.statemem.item.crushitemcast_sound then
+                        inst.SoundEmitter:PlaySound(inst.sg.statemem.item.crushitemcast_sound)
+                    end
+                end
+            end),
+        },
+
+        events =
+        {
+            EventHandler("animqueueover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg.statemem.crushcasting = true
+                    inst:PerformBufferedAction()
+                    if inst.sg.currentstate.name == "crushitemcast_trigger" then
+                        inst.sg:GoToState("crushitemcast_fail", {item = inst.sg.statemem.item})
+                    end
+                end
+            end),
+            EventHandler("vault_teleport", function(inst, data)
+                inst.AnimState:PlayAnimation("remotecast_nodir_pst")
+                inst.AnimState:PushAnimation("useitem_pst", false)
+                if not data then
+                    data = {}
+                end
+                data.skipanim = true
+                data.crushcasting = true
+                inst.sg:GoToState("vault_teleport", data)
+                return true
+            end),
+        },
+
+        onexit = function(inst)
+            inst.Transform:SetFourFaced()
+            if not inst.sg.statemem.crushcasting then
+                inst.AnimState:ClearOverrideSymbol("swap_remote")
+                if inst.sg.statemem.item and inst.sg.statemem.item.OnStopBody and inst.sg.statemem.item:IsValid() then
+                    inst.sg.statemem.item:OnStopBody(inst)
+                end
+            end
+            if inst.bufferedaction == inst.sg.statemem.action then
+                inst:ClearBufferedAction()
+            end
+            if inst.sg.statemem.item then
+                inst.sg.statemem.item:PushEvent("stopcontinuousaction", inst)
             end
         end,
     },
@@ -18310,6 +19318,7 @@ local states =
             ForceStopHeavyLifting(inst)
 
             if inst.components.pinnable == nil or not inst.components.pinnable:IsStuck() then
+				inst.sg.statemem.isstillpinned = true
                 inst.sg:GoToState("breakfree")
                 return
             end
@@ -18318,7 +19327,13 @@ local states =
             inst:ClearBufferedAction()
 
             inst.AnimState:OverrideSymbol("swap_goosplat", inst.components.pinnable.goo_build or "goo", "swap_goosplat")
-            inst.AnimState:PlayAnimation("hit")
+
+			if inst.components.pinnable.goo_build == "goo_vines" then
+				SetGooBuild(inst, "goo_vines")
+				inst.AnimState:PlayAnimation("distress_pre")
+			else
+				inst.AnimState:PlayAnimation("hit")
+			end
 
             inst.components.inventory:Hide()
             inst:PushEvent("ms_closepopups")
@@ -18331,6 +19346,7 @@ local states =
         events =
         {
             EventHandler("onunpin", function(inst, data)
+				inst.sg.statemem.isstillpinned = true
                 inst.sg:GoToState("breakfree")
             end),
             EventHandler("animover", function(inst)
@@ -18342,14 +19358,18 @@ local states =
         },
 
         onexit = function(inst)
+			inst.AnimState:ClearOverrideSymbol("swap_goosplat")
             if not inst.sg.statemem.isstillpinned then
+				SetGooBuild(inst, nil)
                 inst.components.inventory:Show()
                 if inst.components.playercontroller ~= nil then
                     inst.components.playercontroller:EnableMapControls(true)
                     inst.components.playercontroller:Enable(true)
                 end
+				if inst.components.pinnable then
+					inst.components.pinnable:Unstick()
+				end
             end
-            inst.AnimState:ClearOverrideSymbol("swap_goosplat")
         end,
     },
 
@@ -18359,12 +19379,17 @@ local states =
 
         onenter = function(inst)
             if inst.components.pinnable == nil or not inst.components.pinnable:IsStuck() then
+				inst.sg.statemem.isstillpinned = true
                 inst.sg:GoToState("breakfree")
                 return
             end
 
             inst.components.locomotor:Stop()
             inst:ClearBufferedAction()
+
+			if inst.components.pinnable.goo_build == "goo_vines" then
+				SetGooBuild(inst, "goo_vines")
+			end
 
             inst.AnimState:PlayAnimation("distress_loop", true)
              -- TODO: struggle sound
@@ -18381,17 +19406,24 @@ local states =
         events =
         {
             EventHandler("onunpin", function(inst, data)
+				inst.sg.statemem.isstillpinned = true
                 inst.sg:GoToState("breakfree")
             end),
         },
 
         onexit = function(inst)
-            inst.components.inventory:Show()
-            if inst.components.playercontroller ~= nil then
-                inst.components.playercontroller:EnableMapControls(true)
-                inst.components.playercontroller:Enable(true)
-            end
             inst.SoundEmitter:KillSound("struggling")
+			if not inst.sg.statemem.isstillpinned then
+				SetGooBuild(inst, nil)
+				inst.components.inventory:Show()
+				if inst.components.playercontroller then
+					inst.components.playercontroller:EnableMapControls(true)
+					inst.components.playercontroller:Enable(true)
+				end
+				if inst.components.pinnable then
+					inst.components.pinnable:Unstick()
+				end
+			end
         end,
     },
 
@@ -18402,6 +19434,10 @@ local states =
         onenter = function(inst)
             inst.components.locomotor:Stop()
             inst:ClearBufferedAction()
+
+			if inst.components.pinnable.goo_build == "goo_vines" then
+				SetGooBuild(inst, "goo_vines")
+			end
 
             inst.AnimState:PlayAnimation("hit_goo")
 
@@ -18419,6 +19455,7 @@ local states =
         events =
         {
             EventHandler("onunpin", function(inst, data)
+				inst.sg.statemem.isstillpinned = true
                 inst.sg:GoToState("breakfree")
             end),
             EventHandler("animover", function(inst)
@@ -18431,11 +19468,15 @@ local states =
 
         onexit = function(inst)
             if not inst.sg.statemem.isstillpinned then
+				SetGooBuild(inst, nil)
                 inst.components.inventory:Show()
                 if inst.components.playercontroller ~= nil then
                     inst.components.playercontroller:EnableMapControls(true)
                     inst.components.playercontroller:Enable(true)
                 end
+				if inst.components.pinnable then
+					inst.components.pinnable:Unstick()
+				end
             end
         end,
     },
@@ -18469,11 +19510,17 @@ local states =
         },
 
         onexit = function(inst)
-            inst.components.inventory:Show()
-            if inst.components.playercontroller ~= nil then
-                inst.components.playercontroller:EnableMapControls(true)
-                inst.components.playercontroller:Enable(true)
-            end
+			if not inst.sg.statemem.isstillpinned then
+				SetGooBuild(inst, nil)
+				inst.components.inventory:Show()
+				if inst.components.playercontroller ~= nil then
+					inst.components.playercontroller:EnableMapControls(true)
+					inst.components.playercontroller:Enable(true)
+				end
+				if inst.components.pinnable then
+					inst.components.pinnable:Unstick()
+				end
+			end
         end,
     },
 
@@ -18810,7 +19857,7 @@ local states =
         tags = { "busy", "pausepredict", "nomorph", "nodangle" },
 
         onenter = function(inst)
-            inst.AnimState:PlayAnimation("bucked")
+			inst.AnimState:PlayAnimation("bucked") --20 frames
             inst.AnimState:PushAnimation("buck_pst", false)
 
             if inst.components.playercontroller ~= nil then
@@ -18823,6 +19870,24 @@ local states =
             TimeEvent(8 * FRAMES, function(inst)
                 inst.SoundEmitter:PlaySound("dontstarve/movement/bodyfall_dirt")
             end),
+			FrameEvent(10, function(inst)
+				local drownable = inst.components.drownable
+				if drownable then
+					local fallingreason = drownable:GetFallingReason()
+					if fallingreason == FALLINGREASON.OCEAN then
+						inst.sg:GoToState("sink_fast_from_falling")
+						return
+					elseif fallingreason == FALLINGREASON.VOID then
+						inst.sg:GoToState("abyss_fall_from_falling")
+						return
+					end
+				end
+
+				inst.sg:AddStateTag("lyingdown")
+			end),
+			FrameEvent(20 + 13, function(inst)
+				inst.sg:RemoveStateTag("lyingdown")
+			end),
         },
 
         events =
@@ -19067,6 +20132,7 @@ local states =
         events =
         {
             EventHandler("stopconstruction", function(inst)
+                inst.sg.statemem.stoppedconstruction = true
                 inst.AnimState:PlayAnimation("construct_pst")
                 inst.sg:GoToState("idle", true)
             end),
@@ -19075,7 +20141,9 @@ local states =
         onexit = function(inst)
             if not inst.sg.statemem.constructing then
                 inst.SoundEmitter:KillSound("make")
-                inst.components.constructionbuilder:StopConstruction()
+                if not inst.sg.statemem.stoppedconstruction then
+                    inst.components.constructionbuilder:StopConstruction()
+                end
             end
         end,
     },
@@ -19192,7 +20260,9 @@ local states =
 					target = inst.sg.statemem.target,
 					onplayerpending = data and data.onplayerpending,
 					onplayerready = data and data.onplayerready,
+                    fxprefab = data and data.fxprefab,
 				})
+                return true
 			end),
         },
 
@@ -19214,11 +20284,11 @@ local states =
 
 		onenter = function(inst, data)
 			inst.components.locomotor:Stop()
-			if not inst.AnimState:IsCurrentAnimation("channel_loop") then
+			if (data == nil or not data.skipanim) and not inst.AnimState:IsCurrentAnimation("channel_loop") then
 				inst.AnimState:PushAnimation("channel_loop", true)
 			end
 
-			SpawnPrefab("vault_portal_fx").Transform:SetPosition(inst.Transform:GetWorldPosition())
+			SpawnPrefab((data and data.fxprefab) or "vault_portal_fx").Transform:SetPosition(inst.Transform:GetWorldPosition())
 
 			if inst.components.playercontroller then
 				inst.components.playercontroller:Enable(false)
@@ -19240,10 +20310,12 @@ local states =
 			end),
 			TimeEvent(1.3, function(inst)
 				inst.sg:RemoveStateTag("channeling")
-				local data = inst.sg.statemem.data
-				if data and data.onplayerready then
-					data.onplayerready(inst)
-				end
+                local data = inst.sg.statemem.data
+                if data then
+                    if data.onplayerready then
+                        data.onplayerready(inst)
+                    end
+                end
 				inst:ScreenFade(true, 1)
 			end),
 			TimeEvent(1.5, function(inst)
@@ -19252,7 +20324,31 @@ local states =
 			end),
 		},
 
+        events = {
+            EventHandler("animqueueover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    if inst.sg.statemem.data.crushcasting then
+                        inst.AnimState:ClearOverrideSymbol("swap_remote")
+                        if inst.sg.statemem.item and inst.sg.statemem.item.OnStopBody and inst.sg.statemem.item:IsValid() then
+                            inst.sg.statemem.item:OnStopBody(inst)
+                        end
+                        inst.sg.statemem.data.crushcasting = nil
+                    end
+                end
+            end),
+        },
+
 		onexit = function(inst)
+            local data = inst.sg.statemem.data
+            if data then
+                if data.crushcasting then
+                    inst.AnimState:ClearOverrideSymbol("swap_remote")
+                    if inst.sg.statemem.item and inst.sg.statemem.item.OnStopBody and inst.sg.statemem.item:IsValid() then
+                        inst.sg.statemem.item:OnStopBody(inst)
+                    end
+                    inst.sg.statemem.data.crushcasting = nil
+                end
+            end
 			if inst.sg.statemem.isteleporting then
 				DoneTeleporting(inst)
 			elseif inst.components.playercontroller then
@@ -19260,7 +20356,6 @@ local states =
 			end
 			if inst.sg:HasStateTag("channeling") then
 				inst.sg:RemoveStateTag("channeling")
-				local data = inst.sg.statemem.data
 				if not inst.sg.statemem.not_interrupted then
 					if data and data.onplayerready then
 						data.onplayerready(inst)
@@ -20658,8 +21753,10 @@ local states =
         tags = { "busy", "furl_fail" },
 
         onenter = function(inst)
-
             inst:PerformBufferedAction()
+            for i, v in ipairs(inst.components.leader:GetFollowersByTag("possessedbody")) do
+                v:PushEvent("leader_failed_furl", inst.sg.mem.furl_target:IsValid() and inst.sg.mem.furl_target or nil)
+            end
 			if inst.sg.mem.furl_target:IsValid() and inst.sg.mem.furl_target.components.mast ~= nil then
 	            inst.sg.mem.furl_target.components.mast:AddSailFurler(inst, 0)
 			end
@@ -20728,6 +21825,16 @@ local states =
             end
         end,
 
+		events =
+		{
+			EventHandler("unequip", function(inst, data)
+				local joustsource = inst.sg.statemem.joustdata and inst.sg.statemem.joustdata.source
+				if joustsource and data and data.item == joustsource then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+
         onexit = function(inst)
 			if not inst.sg.statemem.keepeightfaced then
 				inst.Transform:SetFourFaced()
@@ -20786,6 +21893,12 @@ local states =
 
         events =
         {
+			EventHandler("unequip", function(inst, data)
+				local joustsource = inst.sg.statemem.joustdata and inst.sg.statemem.joustdata.source
+				if joustsource and data and data.item == joustsource then
+					inst.sg:GoToState("idle")
+				end
+			end),
             EventHandler("animover", function(inst)
                 if inst.AnimState:AnimDone() then
                     inst.sg.statemem.jousting = true
@@ -20903,6 +22016,12 @@ local states =
         end,
 
 		events = {
+			EventHandler("unequip", function(inst, data)
+				local joustsource = inst.sg.statemem.joustdata and inst.sg.statemem.joustdata.source
+				if joustsource and data and data.item == joustsource then
+					inst.sg:GoToState("idle")
+				end
+			end),
             EventHandler("joust_collide", function(inst)
 				inst.sg.statemem.stopping = true
                 inst.sg:GoToState("joust_collide")
@@ -21767,24 +22886,34 @@ local states =
 
     --------------------------------------------------------------------------
     -- WX78 Rework
-    State {
+    State { -- Deprecated
         name = "applyupgrademodule",
 		tags = { "busy", "doing" },
 
         onenter = function(inst)
             inst.components.locomotor:Stop()
-			inst.AnimState:PlayAnimation("upgrade_pre")
-			inst.AnimState:PushAnimation("upgrade", false)
-            inst.SoundEmitter:PlaySound("WX_rework/module/insert")
+			inst.AnimState:PlayAnimation("wx_upgrade_pre")
+			inst.AnimState:PushAnimation("wx_upgrade_use", false)
         end,
 
         timeline =
         {
-            TimeEvent(33*FRAMES, function(inst)
+            FrameEvent(9, function(inst)
+                if inst.components.upgrademoduleowner ~= nil then
+		            inst.components.upgrademoduleowner:StartInspecting(inst)
+	            end
+            end),
+            FrameEvent(25, function(inst)
+                inst.SoundEmitter:PlaySound("WX_rework/module_tray/equip")
+            end),
+            FrameEvent(33, function(inst)
 				inst.sg:AddStateTag("nointerrupt")
                 inst:PerformBufferedAction()
             end),
-			TimeEvent(47 * FRAMES, function(inst)
+			FrameEvent(47, function(inst)
+                if inst.components.upgrademoduleowner ~= nil then
+		            inst.components.upgrademoduleowner:StopInspecting()
+	            end
                 inst.sg:RemoveStateTag("busy")
                 inst.sg:RemoveStateTag("nointerrupt")
             end),
@@ -21798,9 +22927,15 @@ local states =
 				end
 			end),
 		},
+
+        onexit = function(inst)
+            if inst.components.upgrademoduleowner ~= nil then
+                inst.components.upgrademoduleowner:StopInspecting()
+            end
+        end,
     },
 
-    State {
+    State { -- Deprecated for start_removing_module
         name = "removeupgrademodules",
 		tags = { "busy", "doing" },
 
@@ -21810,7 +22945,7 @@ local states =
             inst.AnimState:PlayAnimation("useitem_pre")
             inst.AnimState:PushAnimation("downgrade", false)
             inst.AnimState:PushAnimation("useitem_pst", false)
-            inst.SoundEmitter:PlaySound("WX_rework/module/remove")
+            inst.SoundEmitter:PlaySound("WX_rework/module_tray/remove")
         end,
 
         timeline =
@@ -23252,7 +24387,7 @@ local states =
 		name = "slip",
 		tags = { "busy", "nopredict", "nomorph", "jumping", "overridelocomote" },
 
-		onenter = function(inst)
+		onenter = function(inst, speed)
 			ForceStopHeavyLifting(inst)
 			inst.components.locomotor:Stop()
 			inst:ClearBufferedAction()
@@ -23265,7 +24400,7 @@ local states =
 			inst.AnimState:PushAnimation("slip_loop", false)
 			inst.SoundEmitter:PlaySound("dontstarve/movement/iceslab_slipping")
 
-			inst.sg.statemem.speed = inst.components.locomotor:GetRunSpeed()
+			inst.sg.statemem.speed = speed or inst.components.locomotor:GetRunSpeed()
 			inst.Physics:SetMotorVel(inst.sg.statemem.speed * 0.6, 0, 0)
 
 			inst.player_classified.busyremoteoverridelocomote:set(true)
@@ -26645,6 +27780,1660 @@ local states =
 			end),
 		},
 	},
+
+    -- Meta 6
+
+  	State{
+		name = "start_plugging_module",
+		tags = { "doing", "busy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.components.locomotor:Clear()
+			inst.AnimState:PlayAnimation("wx_upgrade_pre")
+			inst:ShowActions(false)
+		end,
+
+		events =
+		{
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg.statemem.not_interrupted = true
+					inst.sg:GoToState("plug_module")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if not inst.not_interrupted then
+				inst:ShowActions(true)
+			end
+		end,
+	},
+
+    State{
+		name = "plugging_module",
+		tags = { "doing", "overridelocomote" },
+
+		onenter = function(inst, data)
+			inst.components.locomotor:Stop()
+			inst.components.locomotor:Clear()
+
+            local transition
+            if data ~= nil then
+                if data.transition then
+                    transition = true
+                end
+            end
+
+            if inst.components.upgrademoduleowner ~= nil then
+                inst.components.upgrademoduleowner:StartInspecting(inst)
+            end
+
+            if transition then
+                inst.AnimState:PlayAnimation("wx_downgrade_to_upgrade")
+				inst.AnimState:PushAnimation("wx_upgrade_loop")
+            else
+                inst.AnimState:PlayAnimation("wx_upgrade_loop", true)
+            end
+
+			inst:ShowActions(false)
+
+			if transition then
+				--were we trying to swap from one active remover to another?
+				--the first "newactiveitem" event will have sent us over here.
+				local activeitem = inst.components.inventory:GetActiveItem()
+				if activeitem and activeitem.components.upgrademoduleremover then
+					inst.sg.statemem.stoppluggingmodule = true
+					inst.sg:GoToState("removing_module", { transition = true, reverse = true, moduleremover = activeitem })
+				end
+			end
+		end,
+
+		events =
+		{
+			EventHandler("ontalk", OnTalk_Override),
+			EventHandler("donetalking", OnDoneTalking_Override),
+            EventHandler("stopinspectingmodule", function(inst)
+                local data = { nonaction = true, talktask = inst.sg.statemem.talktask }
+				inst.sg.statemem.talktask = nil
+				inst.sg.statemem.stoppluggingmodule = true
+				inst.sg:GoToState("stop_plugging_module", data)
+            end),
+			EventHandler("locomote", function(inst, data)
+				if data and data.dir and inst.sg:HasStateTag("overridelocomote") then
+					local data = { nonaction = true, talktask = inst.sg.statemem.talktask }
+					inst.sg.statemem.talktask = nil
+					inst.sg.statemem.stoppluggingmodule = true
+					inst.sg:GoToState("stop_plugging_module", data)
+					return true
+				end
+			end),
+            EventHandler("newactiveitem", function(inst, data)
+				if data and data.item and data.item.components.upgrademoduleremover then
+					inst.sg.statemem.stoppluggingmodule = true
+					inst.sg:GoToState("removing_module", { transition = true, moduleremover = data.item })
+                end
+            end),
+			EventHandler("controller_removing_module", function(inst, item)
+				if item and item.components.upgrademoduleremover then
+					inst.sg.statemem.stoppluggingmodule = true
+					inst.sg:GoToState("removing_module", { transition = true, moduleremover = item })
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if not inst.sg.statemem.stoppluggingmodule then
+				--interrupted
+                if inst.components.upgrademoduleowner ~= nil then
+                    inst.components.upgrademoduleowner:StopInspecting()
+                end
+				inst:ShowActions(true)
+			end
+            CancelTalk_Override(inst)
+		end,
+	},
+
+    State{
+        name = "plug_module",
+        tags = { "doing", "busy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+            if inst.components.upgrademoduleowner ~= nil then
+                inst.components.upgrademoduleowner:StartInspecting(inst)
+            end
+            inst.AnimState:PlayAnimation("wx_upgrade_use")
+			inst:ShowActions(false)
+
+			if inst.bufferedaction and inst.bufferedaction.action ~= ACTIONS.APPLYMODULE then
+				inst.sg.statemem.shadowsymbols = true
+				inst.AnimState:OverrideSymbol("sprk_1", "player_wx78_actions", "sprk_shadow_1")
+				inst.AnimState:OverrideSymbol("sprk_2", "player_wx78_actions", "sprk_splat")
+			end
+        end,
+
+        timeline =
+        {
+            FrameEvent(7, function(inst)
+                inst.SoundEmitter:PlaySound("WX_rework/module_tray/toolclick")
+            end),
+            FrameEvent(27, function(inst)
+                inst.SoundEmitter:PlaySound("WX_rework/module_tray/equip")
+                inst:PerformBufferedAction()
+            end),
+        },
+
+        events =
+        {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+					inst.sg.statemem.stoppluggingmodule = true
+					if inst.components.playercontroller and inst.components.playercontroller.isclientcontrollerattached then
+						inst.sg:GoToState("plugging_module")
+					else
+						local activeitem = inst.components.inventory:GetActiveItem()
+						if activeitem and activeitem.components.upgrademoduleremover then
+							inst.sg:GoToState("removing_module", { transition = true, moduleremover = activeitem })
+						else
+							inst.sg:GoToState("plugging_module")
+						end
+					end
+                end
+            end)
+        },
+
+        onexit = function(inst)
+			if not inst.sg.statemem.stoppluggingmodule then
+				--interrupted
+                if inst.components.upgrademoduleowner ~= nil then
+                    inst.components.upgrademoduleowner:StopInspecting()
+                end
+				inst:ShowActions(true)
+			end
+			if inst.sg.statemem.shadowsymbols then
+				inst.AnimState:OverrideSymbol("sprk_1", "player_wx78_actions", "sprk_1")
+				inst.AnimState:OverrideSymbol("sprk_2", "player_wx78_actions", "sprk_2")
+			end
+		end,
+    },
+
+	State{
+		name = "stop_plugging_module",
+		tags = { "busy" },
+
+		onenter = function(inst, data)
+			-- 'nonaction' means we got here via another path rather than ACTIONS.STOPREMOVINGMODULE:
+			-- - We must manually stop upgrademoduleowner
+			local nonaction
+			if data ~= nil then
+				nonaction = data.nonaction
+				inst.sg.statemem.talktask = data.talktask
+			end
+
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("wx_upgrade_pst")
+
+			if not nonaction then
+				inst:PerformBufferedAction()
+			elseif inst.components.upgrademoduleowner then
+				inst.components.upgrademoduleowner:StopInspecting()
+			end
+
+			inst.components.locomotor:Clear()
+			inst:ClearBufferedAction()
+		end,
+
+		timeline =
+		{
+			FrameEvent(2, function(inst)
+				inst.components.locomotor:Stop()
+				inst.components.locomotor:Clear()
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle", true)
+			end),
+		},
+
+		events =
+		{
+			EventHandler("ontalk", OnTalk_Override),
+			EventHandler("donetalking", OnDoneTalking_Override),
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			CancelTalk_Override(inst)
+			inst:ShowActions(true)
+		end,
+	},
+
+  	State{
+		name = "start_removing_module",
+		tags = { "doing", "busy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.components.locomotor:Clear()
+
+			local buffaction = inst:GetBufferedAction()
+			local moduleremover = buffaction ~= nil and buffaction.invobject or nil
+            HandleModuleRemoverAssets(inst, moduleremover)
+
+			inst.AnimState:PlayAnimation("useitem_pre")
+
+			inst:PushEvent("ms_closepopups")
+			inst:ShowActions(false)
+		end,
+
+		events =
+		{
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg.statemem.not_interrupted = true
+					inst.sg:GoToState("removing_module")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if not inst.sg.statemem.not_interrupted then
+				inst:ShowActions(true)
+			end
+		end,
+	},
+
+    State{
+		name = "removing_module",
+		tags = { "doing", "overridelocomote" },
+
+		onenter = function(inst, data)
+			inst.components.locomotor:Stop()
+			inst.components.locomotor:Clear()
+
+            local continuing
+            local transition
+			local reverse
+            if data ~= nil then
+				transition = data.transition
+				reverse = data.reverse
+                if data.moduleremover ~= nil then
+                    continuing = true
+                    inst.sg.statemem.moduleremover = data.moduleremover
+                end
+            end
+
+            local moduleremover = inst.sg.statemem.moduleremover
+            if not moduleremover then
+                local buffaction = inst:GetBufferedAction()
+                moduleremover = buffaction ~= nil and buffaction.invobject or nil
+            end
+
+            HandleModuleRemoverAssets(inst, moduleremover)
+
+            if transition then
+				inst.AnimState:PlayAnimation(reverse and "wx_downgrade_pst" or "wx_upgrade_to_downgrade")
+				inst.AnimState:PushAnimation("wx_downgrade_pre")
+				inst.AnimState:PushAnimation("wx_downgrade_loop")
+            elseif continuing then
+                inst.AnimState:PlayAnimation("wx_downgrade_loop", true)
+            elseif inst:PerformBufferedAction() then
+				if inst.components.playercontroller and inst.components.playercontroller.isclientcontrollerattached then
+					--don't set activeitem for  controllers
+				elseif inst.components.inventory:GetActiveItem() ~= moduleremover then
+                    moduleremover.components.inventoryitem:RemoveFromOwner()
+                    inst.components.inventory:GiveActiveItem(moduleremover)
+                end
+
+                inst.sg.statemem.moduleremover = moduleremover
+				inst.AnimState:PlayAnimation("wx_downgrade_pre")
+				inst.AnimState:PushAnimation("wx_downgrade_loop")
+                inst.sg:AddStateTag("busy")
+            else
+				inst.AnimState:PlayAnimation("useitem_pst")
+				inst.sg:RemoveStateTag("overridelocomote")
+            end
+
+			inst:ShowActions(false)
+		end,
+
+        timeline =
+        {
+            FrameEvent(10, function(inst)
+                inst.sg:RemoveStateTag("busy")
+            end),
+        },
+
+		events =
+		{
+            EventHandler("unplugmodule", function(inst, module)
+                local data = { module = module, moduleremover = inst.sg.statemem.moduleremover }
+                inst.sg.statemem.stopremovingmodule = true
+                inst.sg.statemem.dontreturnmoduleremover = true
+                inst.sg:GoToState("unplug_module", data)
+            end),
+			EventHandler("socketholder_unsocket", function(inst, socketposition)
+				inst.sg.statemem.stopremovingmodule = true
+				inst.sg.statemem.dontreturnmoduleremover = true
+				inst.sg:GoToState("unplug_module", { socket = socketposition, moduleremover = inst.sg.statemem.moduleremover })
+			end),
+			EventHandler("ontalk", OnTalk_Override),
+			EventHandler("donetalking", OnDoneTalking_Override),
+            EventHandler("stopinspectingmodule", function(inst)
+                local data = { nonaction = true, talktask = inst.sg.statemem.talktask }
+				inst.sg.statemem.talktask = nil
+				inst.sg.statemem.stopremovingmodule = true
+				inst.sg.statemem.dontreturnmoduleremover = true
+				inst.sg:GoToState("stop_removing_module", data)
+            end),
+			EventHandler("locomote", function(inst, data)
+				if inst.sg:HasStateTag("overridelocomote") then
+					if data and data.dir and not inst.sg:HasStateTag("busy") and inst.AnimState:IsCurrentAnimation("wx_downgrade_loop") then
+						local data = { nonaction = true, talktask = inst.sg.statemem.talktask }
+						inst.sg.statemem.talktask = nil
+						inst.sg.statemem.stopremovingmodule = true
+						inst.sg:GoToState("stop_removing_module", data)
+					end
+					return true
+				end
+			end),
+            EventHandler("newactiveitem", function(inst, data)
+				if not (data and data.item and data.item.components.upgrademoduleremover) then
+					inst.sg.statemem.stopremovingmodule = true
+					inst.sg:GoToState("plugging_module", { transition = true })
+                end
+            end),
+			EventHandler("controller_plugging_module", function(inst)
+				inst.sg.statemem.stopremovingmodule = true
+				inst.sg:GoToState("plugging_module", { transition = true })
+			end),
+			EventHandler("animqueueover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if not inst.sg.statemem.stopremovingmodule then
+				--interrupted
+                if inst.components.upgrademoduleowner ~= nil then
+                    inst.components.upgrademoduleowner:StopInspecting()
+                end
+				inst:ShowActions(true)
+			end
+			if inst.sg.statemem.stoppluggingmodule then
+				--plugging module (can happen on controllers even with moduleremover active)
+				inst.components.inventory:ReturnActiveActionItem(inst.sg.statemem.moduleremover)
+			elseif not inst.sg.statemem.dontreturnmoduleremover then
+                inst.components.inventory:ReturnActiveActionItem(inst.sg.statemem.moduleremover, true)
+			end
+            CancelTalk_Override(inst)
+		end,
+	},
+
+    State{
+        name = "unplug_module",
+		tags = { "doing", "busy" },
+
+        onenter = function(inst, data)
+			inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation("wx_downgrade_use")
+			if data then
+				if data.socket then
+					inst.sg.statemem.unsocketposition = data.socket
+					inst.AnimState:OverrideSymbol("sprk_1", "player_wx78_actions", "sprk_shadow_1")
+					inst.AnimState:OverrideSymbol("sprk_2", "player_wx78_actions", "sprk_splat")
+				end
+				inst.sg.statemem.moduletoremove = data.module
+				inst.sg.statemem.moduleremover = data.moduleremover
+			end
+			inst:ShowActions(false)
+        end,
+
+        timeline =
+        {
+            FrameEvent(7, function(inst)
+                inst.SoundEmitter:PlaySound("WX_rework/module_tray/remove")
+            end),
+            FrameEvent(9, function(inst)
+                if inst.sg.statemem.moduletoremove ~= nil and inst.sg.statemem.moduletoremove:IsValid() then
+                    if inst.components.upgrademoduleowner ~= nil then
+                        inst.components.upgrademoduleowner:FindAndPopModule(inst.sg.statemem.moduletoremove)
+                    end
+                end
+				if inst.sg.statemem.unsocketposition and
+					inst.components.socketholder and
+					inst.components.socketholder:IsSocketNameForPosition(SOCKETNAMES.SHADOW, inst.sg.statemem.unsocketposition)
+				then
+					local item = inst.components.socketholder:UnsocketPosition(inst.sg.statemem.unsocketposition)
+					if item then
+						inst.components.inventory:GiveItem(item, nil, inst:GetPosition())
+					end
+				end
+            end),
+        },
+
+        events =
+        {
+            EventHandler("unplugmodule", function(inst, module)
+                inst.sg.statemem.unpluganothermoduledata = { module = module, moduleremover = inst.sg.statemem.moduleremover }
+            end),
+			EventHandler("socketholder_unsocket", function(inst, socketposition)
+				inst.sg.statemem.unpluganothermoduledata = { socket = socketposition, moduleremover = inst.sg.statemem.moduleremover }
+			end),
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+					inst.sg.statemem.stopremovingmodule = true
+
+					if inst.sg.statemem.unpluganothermoduledata then
+                        inst.sg:GoToState("unplug_module", inst.sg.statemem.unpluganothermoduledata)
+					elseif inst.components.playercontroller and inst.components.playercontroller.isclientcontrollerattached then
+						local item = inst.sg.statemem.moduleremover
+						if item and item:IsValid() and
+							item.components.inventoryitem and
+							item.components.inventoryitem:GetGrandOwner() == inst
+						then
+							inst.sg:GoToState("removing_module", { moduleremover = item })
+						else
+							inst.sg:GoToState("plugging_module", { transition = true })
+						end
+                    else
+						local activeitem = inst.components.inventory:GetActiveItem()
+						if activeitem and activeitem.components.upgrademoduleremover then
+							inst.sg:GoToState("removing_module", { moduleremover = activeitem })
+						else
+							inst.sg:GoToState("plugging_module", { transition = true })
+						end
+                    end
+                end
+            end)
+        },
+
+        onexit = function(inst)
+			if not inst.sg.statemem.stopremovingmodule then
+				--interrupted
+                if inst.components.upgrademoduleowner ~= nil then
+                    inst.components.upgrademoduleowner:StopInspecting()
+                end
+                inst.components.inventory:ReturnActiveActionItem(inst.sg.statemem.moduleremover, true)
+				inst:ShowActions(true)
+			end
+			if inst.sg.statemem.shadowsymbols then
+				inst.AnimState:OverrideSymbol("sprk_1", "player_wx78_actions", "sprk_1")
+				inst.AnimState:OverrideSymbol("sprk_2", "player_wx78_actions", "sprk_2")
+			end
+		end,
+    },
+
+	State{
+		name = "stop_removing_module",
+		tags = { "busy" },
+
+		onenter = function(inst, data)
+			-- 'nonaction' means we got here via another path rather than ACTIONS.STOPREMOVINGMODULE:
+			-- - We must manually stop upgrademoduleowner
+			local nonaction
+			if data ~= nil then
+				nonaction = data.nonaction
+				inst.sg.statemem.talktask = data.talktask
+			end
+
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("wx_downgrade_pst")
+			inst.AnimState:PushAnimation("useitem_pst", false)
+
+			if not nonaction then
+				inst:PerformBufferedAction()
+			elseif inst.components.upgrademoduleowner then
+				inst.components.upgrademoduleowner:StopInspecting()
+			end
+
+			inst.components.locomotor:Clear()
+			inst:ClearBufferedAction()
+		end,
+
+		timeline =
+		{
+			FrameEvent(11, function(inst)
+				inst.components.locomotor:Stop()
+				inst.components.locomotor:Clear()
+				inst:ClearBufferedAction()
+				inst.sg:GoToState("idle", true)
+			end),
+		},
+
+		events =
+		{
+			EventHandler("ontalk", OnTalk_Override),
+			EventHandler("donetalking", OnDoneTalking_Override),
+			EventHandler("animqueueover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			CancelTalk_Override(inst)
+			inst:ShowActions(true)
+		end,
+	},
+
+	State{
+		name = "wx_poweroff",
+		tags = { "busy", "pausepredict", "notalking" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+            inst.Transform:SetNoFaced()
+			inst.AnimState:PlayAnimation("wx_chassis_poweroff")
+			if not inst.sg.mem.wx_chassis_build then
+				inst.sg.mem.wx_chassis_build = true
+				inst.AnimState:AddOverrideBuild("wx_chassis")
+			end
+
+			inst.components.inventory:Hide()
+			inst:PushEvent("ms_closepopups")
+			inst:ShowActions(false)
+			if inst.components.playercontroller then
+				inst.components.playercontroller:RemotePausePrediction()
+				inst.components.playercontroller:EnableMapControls(false)
+				inst.components.playercontroller:Enable(false)
+			end
+            if inst.components.inventory then
+                inst.components.inventory:CloseAllChestContainers()
+            end
+
+			StopTalkSound(inst, true)
+			if inst.components.talker then
+				inst.components.talker:ShutUp()
+				inst.components.talker:IgnoreAll("wx_poweroff")
+			end
+		end,
+
+		timeline =
+		{
+			--#SFX
+			FrameEvent(0, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/internal_rumble") end),
+			FrameEvent(16, function(inst) inst.SoundEmitter:PlaySound("rifts5/generic_metal/ratchet") end),
+            FrameEvent(22, function(inst) inst.SoundEmitter:PlaySound("rifts5/generic_metal/clunk") end),
+            FrameEvent(28, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk") end),
+
+			FrameEvent(19, function(inst)
+				inst.sg:AddStateTag("nointerrupt")
+				inst.sg:AddStateTag("noattack")
+				inst.components.health:SetInvincible(true)
+			end),
+			FrameEvent(28, function(inst)
+				if inst.wx78_classified then
+					inst.wx78_classified.poweroffoverlay:set(true)
+				end
+			end),
+			FrameEvent(54, function(inst)
+				if inst.wx78_classified then
+					inst:ScreenFade(false, 0)
+				end
+			end),
+			FrameEvent(60, function(inst)
+				local success = inst:PerformBufferedAction()
+				if success then
+					inst:SnapCamera()
+				end
+				inst.sg.statemem.reboot = true
+				inst.sg:GoToState("wx_poweron", success)
+			end),
+		},
+
+		onexit = function(inst)
+            inst.Transform:SetFourFaced()
+			if not inst.sg.statemem.reboot then
+				inst.sg.mem.wx_chassis_build = nil
+				inst.AnimState:ClearOverrideBuild("wx_chassis")
+
+				if inst.sg:HasStateTag("noattack") then
+					inst.components.health:SetInvincible(false)
+				end
+				inst.components.inventory:Show()
+				inst:ShowActions(true)
+				if inst.components.playercontroller then
+					inst.components.playercontroller:EnableMapControls(true)
+					inst.components.playercontroller:Enable(true)
+				end
+
+				if inst.components.talker then
+					inst.components.talker:StopIgnoringAll("wx_poweroff")
+				end
+				if inst.wx78_classified and inst.wx78_classified.poweroffoverlay:value() then
+					inst:ScreenFade(true, 0.5)
+				end
+			end
+			if inst.wx78_classified then
+				inst.wx78_classified.poweroffoverlay:set(false)
+			end
+		end,
+	},
+
+	State{
+		name = "wx_poweron",
+		tags = { "busy", "nopredict", "notalking", "noattack", "nointerrupt" },
+
+		onenter = function(inst, moved)
+			inst.components.locomotor:Stop()
+            inst.Transform:SetNoFaced()
+            if WX78Common.HasHeartVeins(inst) then
+                inst.AnimState:Show("shad_veins")
+                if WX78Common.HasMimicEyes(inst) then
+                    WX78Common.ShowMimicEyes(inst)
+                else
+                    WX78Common.HideMimicEyes(inst)
+                end
+            else
+                inst.AnimState:Hide("shad_veins")
+                WX78Common.HideMimicEyes(inst)
+            end
+            if WX78Common.HasTrapper(inst) then
+                inst.AnimState:Show("trapper")
+            else
+                inst.AnimState:Hide("trapper")
+            end
+            inst.AnimState:PlayAnimation("wx_chassis_idle")
+			if not inst.sg.mem.wx_chassis_build then
+				inst.sg.mem.wx_chassis_build = true
+				inst.AnimState:AddOverrideBuild("wx_chassis")
+			end
+
+			if not moved then
+				inst.sg:RemoveStateTag("nopredict")
+				inst.sg:AddStateTag("pausepredict")
+				if inst.components.playercontroller then
+					inst.components.playercontroller:RemotePausePrediction()
+				end
+			end
+
+			inst.components.health:SetInvincible(true)
+			inst.components.inventory:Hide()
+			inst:PushEvent("ms_closepopups")
+			inst:ShowActions(false)
+			if inst.components.playercontroller then
+				inst.components.playercontroller:EnableMapControls(false)
+				inst.components.playercontroller:Enable(false)
+			end
+
+			StopTalkSound(inst, true)
+			if inst.components.talker then
+				inst.components.talker:ShutUp()
+				inst.components.talker:IgnoreAll("wx_poweroff")
+			end
+
+			inst:ScreenFade(true, 1)
+		end,
+
+		timeline =
+		{
+			--#SFX
+			FrameEvent(15 + 0, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/internal_rumble") end),
+			FrameEvent(15 + 24, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk") end),
+            FrameEvent(15 + 27, function(inst) inst.SoundEmitter:PlaySound("rifts5/generic_metal/clunk_big_single") end),
+			FrameEvent(15 + 42, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk") end),
+			FrameEvent(15 + 58, function(inst) inst.SoundEmitter:PlaySound("rifts5/generic_metal/ratchet") end),
+            FrameEvent(15 + 73, function(inst) inst.SoundEmitter:PlaySound("rifts5/generic_metal/clunk") end),
+
+			FrameEvent(15, function(inst)
+				inst.AnimState:PlayAnimation("wx_chassis_poweron")
+			end),
+			FrameEvent(15 + 60, function(inst)
+				inst.components.inventory:Show()
+				inst:ShowActions(true)
+				if inst.components.playercontroller then
+					inst.components.playercontroller:EnableMapControls(true)
+					inst.components.playercontroller:Enable(true)
+				end
+
+				if inst.components.talker then
+					inst.components.talker:StopIgnoringAll("wx_poweroff")
+				end
+			end),
+			FrameEvent(15 + 67, function(inst)
+				inst.sg:RemoveStateTag("nointerrupt")
+				inst.sg:RemoveStateTag("noattack")
+				inst.components.health:SetInvincible(false)
+			end),
+			FrameEvent(15 + 76, function(inst)
+				inst.sg:RemoveStateTag("busy")
+				inst.sg:RemoveStateTag("nopredict")
+				inst.sg:RemoveStateTag("notalking")
+				inst.sg:AddStateTag("idle")
+				inst.sg:AddStateTag("canrotate")
+			end),
+		},
+
+		events =
+		{
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() and not inst.sg:HasStateTag("busy") then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+            inst.Transform:SetFourFaced()
+			inst.sg.mem.wx_chassis_build = nil
+			inst.AnimState:ClearOverrideBuild("wx_chassis")
+
+			if inst.sg:HasStateTag("noattack") then
+				inst.components.health:SetInvincible(false)
+			end
+			inst.components.inventory:Show()
+			inst:ShowActions(true)
+			if inst.components.playercontroller then
+				inst.components.playercontroller:EnableMapControls(true)
+				inst.components.playercontroller:Enable(true)
+			end
+
+			if inst.components.talker then
+				inst.components.talker:StopIgnoringAll("wx_poweroff")
+			end
+		end,
+	},
+
+    State{
+        name = "respawn_wx_poweron",
+		tags = { "busy", "notalking", "noattack", "nopredict", "silentmorph" },
+
+        onenter = function(inst)
+            if inst.components.playercontroller then
+                inst.components.playercontroller:Enable(false)
+            end
+			inst.Transform:SetNoFaced()
+            inst.AnimState:PlayAnimation("wx_chassis_idle")
+            if not inst.sg.mem.wx_chassis_build then
+                inst.sg.mem.wx_chassis_build = true
+                inst.AnimState:AddOverrideBuild("wx_chassis")
+            end
+            inst.components.health:SetInvincible(true)
+            inst:ShowHUD(false)
+            inst:SetCameraDistance(14)
+
+			StopTalkSound(inst, true)
+			if inst.components.talker then
+				inst.components.talker:ShutUp()
+				inst.components.talker:IgnoreAll("wx_poweroff")
+			end
+        end,
+
+        timeline =
+        {
+            --#SFX
+            FrameEvent(15 + 0, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/internal_rumble") end),
+            FrameEvent(15 + 24, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk") end),
+            FrameEvent(15 + 42, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk") end),
+            FrameEvent(15 + 55, function(inst) inst.SoundEmitter:PlaySound("WX_rework/chassis/chassis_clunk") end),
+
+            FrameEvent(15, function(inst)
+                inst.AnimState:PlayAnimation("wx_chassis_poweron")
+            end),
+			FrameEvent(15 + 67, function(inst)
+				inst.sg:RemoveStateTag("nointerrupt")
+				inst.sg:RemoveStateTag("noattack")
+				inst.components.health:SetInvincible(false)
+			end),
+			FrameEvent(15 + 76, function(inst)
+				inst.sg:RemoveStateTag("busy")
+				inst.sg:RemoveStateTag("nopredict")
+				inst.sg:RemoveStateTag("notalking")
+				inst.sg:AddStateTag("idle")
+				inst.sg:AddStateTag("canrotate")
+			end),
+        },
+
+		events =
+		{
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() and not inst.sg:HasStateTag("busy") then
+					inst.sg:GoToState("idle")
+				end
+			end),
+		},
+
+        onexit = function(inst)
+			inst.Transform:SetFourFaced()
+            inst.sg.mem.wx_chassis_build = nil
+            inst.AnimState:ClearOverrideBuild("wx_chassis")
+            inst:ShowHUD(true)
+            inst:SetCameraDistance()
+            if inst.components.playercontroller then
+                inst.components.playercontroller:Enable(true)
+            end
+            inst.components.health:SetInvincible(false)
+
+			if inst.components.talker then
+				inst.components.talker:StopIgnoringAll("wx_poweroff")
+			end
+
+            SerializeUserSession(inst)
+        end,
+    },
+
+	State{
+		name = "club_set",
+		tags = { "doing", "busy", "nodragwalk" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("club_set_pre")
+			inst.AnimState:PushAnimation("club_set_loop")
+			inst.sg:SetTimeout(inst.AnimState:GetCurrentAnimationLength())
+			if inst.components.playercontroller and inst.components.playercontroller.isclientcontrollerattached then
+				inst.sg:AddStateTag("overridelocomote")
+			end
+		end,
+
+		ontimeout = function(inst)
+			inst.sg.statemem.set = true
+			if not inst:PerformBufferedAction() then
+				inst.AnimState:PlayAnimation("club_set_pst")
+				inst.sg:GoToState("idle", true)
+				return
+			end
+			inst:AddTag("golf_aiming")
+			inst.sg:RemoveStateTag("busy")
+		end,
+
+		onupdate = function(inst, dt)
+			if inst.sg.statemem.set then
+				local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if not (club and club.components.golfclub and club.components.golfclub:IsAiming()) then
+					inst.sg.statemem.set = false
+					inst.AnimState:PlayAnimation("club_set_pst")
+					inst.sg:GoToState("idle", true)
+					return
+				end
+			end
+			if inst.components.playercontroller and inst.components.playercontroller.isclientcontrollerattached then
+				inst.sg:AddStateTag("overridelocomote")
+			else
+				inst.sg:RemoveStateTag("overridelocomote")
+			end
+		end,
+
+		events =
+		{
+			EventHandler("locomote", function(inst)
+				return inst.sg:HasStateTag("overridelocomote")
+			end),
+		},
+
+		onexit = function(inst)
+			inst:RemoveTag("golf_aiming")
+
+			if inst.sg.statemem.set and not inst.sg.statemem.charging then
+				local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if club and club.components.golfclub then
+					club.components.golfclub:StopAiming()
+				end
+			end
+		end,
+	},
+
+	State{
+		name = "club_putt_pre",
+		tags = { "busy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("club_putt_pre")
+			inst:AddTag("golf_charging")
+			inst:PerformBufferedAction()
+			inst.sg:SetTimeout(15 * FRAMES) --min charge time
+		end,
+
+		ontimeout = function(inst)
+			inst.sg.statemem.canrelease = true
+		end,
+
+		onupdate = function(inst, dt)
+			local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+			if not (club and club.components.golfclub and club.components.golfclub:IsAiming()) then
+				inst.sg.statemem.unset = true
+				inst.AnimState:PlayAnimation("club_set_pst")
+				inst.sg:GoToState("idle", true)
+				return
+			end
+
+			if not inst.sg.statemem.canrelease then
+				return
+			end
+
+			local charged = inst.AnimState:IsCurrentAnimation("club_putt_charged")
+			if not (inst.components.playercontroller and
+					inst.components.playercontroller:IsAnyOfControlsPressed(
+						CONTROL_PRIMARY,
+						CONTROL_CONTROLLER_ACTION))
+			then
+				inst.sg.statemem.putting = true
+				inst.sg:GoToState(charged and "club_swing" or "club_putt")
+				return
+			end
+
+			if not charged and
+				club.components.golfclub_reticule and
+				club.components.golfclub_reticule:IsMaxCharge()
+			then
+				inst.AnimState:PlayAnimation("club_putt_charged", true)
+			end
+		end,
+
+		onexit = function(inst)
+			if not inst.sg.statemem.putting then
+				inst:RemoveTag("golf_charging")
+			end
+			if not (inst.sg.statemem.putting or inst.sg.statemem.unset) then
+				local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if club and club.components.golfclub then
+					club.components.golfclub:StopAiming()
+				end
+			end
+		end,
+	},
+
+	State{
+		name = "club_putt",
+		tags = { "busy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("club_putt_hit")
+			inst.AnimState:PushAnimation("club_putt_pst", false)
+			local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+			if club and club.components.golfclub then
+				inst.sg.statemem.speedscale = club.components.golfclub:OnStartSwing(inst)
+			else
+				inst.sg.statemem.unset = true
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		timeline =
+		{
+			FrameEvent(1, function(inst)
+				local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if club and club.components.golfclub then
+					inst.sg.statemem.unset = true
+					local speed = TUNING.GOLF_MIN_SPEED + (TUNING.GOLF_MAX_PUTT_SPEED - TUNING.GOLF_MIN_SPEED) * inst.sg.statemem.speedscale
+					club.components.golfclub:OnSwingHit(inst, speed)
+				end
+				inst.SoundEmitter:PlaySoundWithParams("summerevent/golf_minigame/ball/player_hit", { swing_power = inst.sg.statemem.speedscale < 0.5 and 0.1 or 0.3 })
+			end),
+			FrameEvent(19, function(inst)
+				inst.sg:GoToState("idle", true)
+			end),
+		},
+
+		events =
+		{
+			EventHandler("unequip", function(inst)
+				inst.sg:GoToState("idle")
+			end),
+		},
+
+		onexit = function(inst)
+			inst:RemoveTag("golf_charging")
+
+			if not inst.sg.statemem.unset then
+				local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if club and club.components.golfclub then
+					club.components.golfclub:StopAiming()
+				end
+			end
+		end,
+	},
+
+	State{
+		name = "club_swing",
+		tags = { "busy" },
+
+		onenter = function(inst)
+			inst.components.locomotor:Stop()
+			inst.AnimState:PlayAnimation("club_swing_hit")
+			inst.AnimState:SetFrame(1)
+			inst.AnimState:PushAnimation("club_swing_pst", false)
+			local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+			if club and club.components.golfclub then
+				inst.sg.statemem.speedscale = club.components.golfclub:OnStartSwing(inst)
+			else
+				inst.sg.statemem.unset = true
+				inst.sg:GoToState("idle")
+			end
+		end,
+
+		timeline =
+		{
+			FrameEvent(0, function(inst)
+				local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if club and club.components.golfclub then
+					inst.sg.statemem.unset = true
+					club.components.golfclub:OnSwingHit(inst, TUNING.GOLF_MAX_SWING_SPEED)
+				end
+				inst.SoundEmitter:PlaySoundWithParams("summerevent/golf_minigame/ball/player_hit", { swing_power = 0.5 })
+			end),
+			FrameEvent(19, function(inst)
+				inst.sg:GoToState("idle", true)
+			end),
+		},
+
+		events =
+		{
+			EventHandler("unequip", function(inst)
+				inst.sg:GoToState("idle")
+			end),
+		},
+
+		onexit = function(inst)
+			inst:RemoveTag("golf_charging")
+
+			if not inst.sg.statemem.unset then
+				local club = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+				if club and club.components.golfclub then
+					club.components.golfclub:StopAiming()
+				end
+			end
+		end,
+	},
+
+	State{
+		name = "charliearena_teleport",
+		tags = { "busy", "nomorph", "notalking", "nopredict", "noattack", "nointerrupt", },
+
+		onenter = function(inst, data)
+			inst.components.locomotor:Stop()
+
+            if inst.components.playercontroller ~= nil then
+                inst.components.playercontroller:Enable(false)
+            end
+
+            inst.AnimState:PlayAnimation(inst.components.rider:IsRiding() and "idle_loop" or "idle_inaction_sanity", true)
+
+            if data then
+				inst.sg.statemem.data = data
+				if data.onplayerpending then
+					data.onplayerpending(inst)
+				end
+			end
+        end,
+
+		timeline =
+		{
+            --#SFX
+            --FrameEvent(0, function(inst) inst.SoundEmitter:PlaySound("###") end),
+
+            TimeEvent(4.2, function(inst)
+                inst:SetCameraDistance(10)
+            end),
+            TimeEvent(4.5, function(inst)
+                -- setting the parent is what pushes the shrouden overlay screen
+                SpawnPrefab("atrium_portal_fx").entity:SetParent(inst.entity)
+            end),
+			TimeEvent(4.8, function(inst)
+				StartTeleporting(inst)
+			end),
+            TimeEvent(5.8, function(inst)
+                local data = inst.sg.statemem.data
+                if data then
+                    if data.onplayerready then
+                        data.onplayerready(inst)
+                    end
+                end
+            end),
+			TimeEvent(6.1, function(inst)
+				inst.sg.statemem.not_interrupted = true
+				inst.sg:GoToState("idle")
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.isteleporting then
+				DoneTeleporting(inst)
+			elseif inst.components.playercontroller then
+				inst.components.playercontroller:Enable(true)
+			end
+
+            local data = inst.sg.statemem.data
+			if not inst.sg.statemem.not_interrupted then
+                if data and data.onplayerready then
+                    data.onplayerready(inst)
+                end
+				inst:ScreenFade(true, 0)
+			end
+            inst:SetCameraDistance()
+		end,
+	},
+
+    -- Halloween 2026
+
+    State{
+        name = "run_flyingbroom_start",
+        tags = { "moving", "running", "canrotate", "flyingonbroom", "autopredict" },
+
+        onenter = function(inst)
+            ConfigureRunState(inst)
+			if not inst.sg.statemem.flyingbroom then
+                inst.sg:GoToState("run")
+                return
+            end
+            inst.components.locomotor:RunForward()
+            inst.AnimState:PlayAnimation("run_witchbroom_pre")
+            inst.SoundEmitter:PlaySound("hallowednights2025/broom/broom_takeoff", nil, nil, true)
+        end,
+
+        events =
+        {
+            EventHandler("unequip", function(inst, data)
+				if data and data.eslot == EQUIPSLOTS.HANDS and data.item and data.item:HasTag("flyingbroom") then
+					inst.sg:GoToState("run")
+				end
+			end),
+            EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("stormlevel", function(inst, data)
+                if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+            EventHandler("carefulwalking", function(inst, data)
+                if data.careful then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating_start")
+			end),
+            EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("run_flyingbroom")
+				end
+            end),
+        },
+    },
+
+    State{
+        name = "run_flyingbroom",
+        tags = { "moving", "running", "canrotate", "flyingonbroom", "autopredict" },
+
+        onenter = function(inst, data)
+            ConfigureRunState(inst)
+			if not inst.sg.statemem.flyingbroom then
+                inst.sg:GoToState("run")
+                return
+            end
+
+            if not inst.AnimState:IsCurrentAnimation("run_witchbroom_loop") then
+                inst.AnimState:PlayAnimation("run_witchbroom_loop", true)
+            end
+            if not inst.SoundEmitter:PlayingSound("witchbroom_lp") then
+                inst.SoundEmitter:PlaySound("terraria1/terrarium/shimmer_only_LP", "witchbroom_lp")
+            end
+            if not inst.SoundEmitter:PlayingSound("witchbroom_rustle_lp") then
+                inst.SoundEmitter:PlaySound("dontstarve_DLC001/fall/leaf_rustle_LP", "witchbroom_rustle_lp")
+            end
+
+            ConfigureWitchBroomFlying(inst, true)
+            inst.components.locomotor:RunForward()
+            inst.sg:SetTimeout(inst.AnimState:GetCurrentAnimationLength())
+        end,
+
+        timeline =
+        {
+            FrameEvent(6, DoFoleySounds),
+            FrameEvent(14, DoFoleySounds),
+        },
+
+        onupdate = function(inst)--, dt)
+            inst.components.locomotor:RunForward()
+        end,
+
+        events =
+        {
+            EventHandler("unequip", function(inst, data)
+				if data and data.eslot == EQUIPSLOTS.HANDS and data.item and data.item:HasTag("flyingbroom") then
+					inst.sg:GoToState("run")
+				end
+			end),
+            EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("stormlevel", function(inst, data)
+                if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+            EventHandler("carefulwalking", function(inst, data)
+                if data.careful then
+                    inst.sg:GoToState("run")
+                end
+            end),
+			EventHandler("starticeskating", function(inst)
+				inst.sg:GoToState("run_iceskating_start")
+			end),
+        },
+
+        ontimeout = function(inst)
+			inst.sg.statemem.not_interrupted = true
+            inst.sg:GoToState("run_flyingbroom")
+        end,
+
+        onexit = function(inst)
+			if not inst.sg.statemem.not_interrupted then
+                ConfigureWitchBroomFlying(inst, false)
+                inst.SoundEmitter:KillSound("witchbroom_lp")
+                inst.SoundEmitter:KillSound("witchbroom_rustle_lp")
+            end
+        end,
+    },
+
+	-- Winter's Feast 2026
+
+	State{
+		name = "run_iceskating_start",
+		tags = { "moving", "running", "canrotate", "iceskating", "autopredict" },
+
+		onenter = function(inst)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+
+			if inst.sg.lasttags["iceskating_skidding"] then
+				inst.sg:AddStateTag("iceskating_skidding")
+				if inst.AnimState:IsCurrentAnimation("skate_ice_stop_r") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_stop_l")
+				then
+					inst.sg.statemem.skidding = true
+					return
+				elseif inst.AnimState:IsCurrentAnimation("skate_ice_stop_m") then
+					inst.Transform:SetPredictedEightFaced()
+					inst.sg.statemem.skidding = true
+					return
+				elseif inst.AnimState:IsCurrentAnimation("skate_ice_pst") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_idle")
+				then
+					return
+				end
+			end
+
+			inst.AnimState:PlayAnimation(inst.sg.laststate.name == "run_iceskating_skid" and "skate_ice_stop_to_loop" or "skate_ice_pre")
+		end,
+
+		timeline =
+		{
+			FrameEvent(2, function(inst)
+				if inst.sg:HasStateTag("iceskating_skidding") then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					if inst.sg.statemem.skidding then
+						inst.sg.statemem.skidding = nil
+						inst.Transform:ClearPredictedFacingModel()
+						inst.AnimState:PlayAnimation("skate_ice_stop_to_loop")
+					else
+						inst.AnimState:PlayAnimation("skate_ice_pre")
+					end
+					inst.AnimState:SetTime(inst.sg:GetTimeInState())
+				end
+			end),
+			FrameEvent(3, DoFoleySounds),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not (inst.components.iceskater and inst.components.iceskater:IsSkating()) then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				if data and data.skidside then
+					inst.sg:GoToState("run_iceskating_skid", data.skidside)
+				elseif inst.sg:HasStateTag("iceskating_skidding") then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					if inst.sg.statemem.skidding then
+						inst.sg.statemem.skidding = nil
+						inst.Transform:ClearPredictedFacingModel()
+						inst.AnimState:PlayAnimation("skate_ice_stop_to_loop")
+					else
+						inst.AnimState:PlayAnimation("skate_ice_pre")
+					end
+					inst.AnimState:SetTime(inst.sg:GetTimeInState())
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("run_iceskating")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.skidding then
+				inst.Transform:ClearPredictedFacingModel()
+			end
+		end,
+	},
+
+	State{
+		name = "run_iceskating",
+		tags = { "moving", "running", "canrotate", "iceskating", "autopredict" },
+
+		onenter = function(inst)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run")
+				return
+			elseif not inst.AnimState:IsCurrentAnimation("skate_ice_loop") then
+				inst.AnimState:PlayAnimation("skate_ice_loop", true)
+			end
+			inst.components.locomotor:RunForward()
+			inst.sg:SetTimeout(inst.AnimState:GetCurrentAnimationLength())
+		end,
+
+		timeline =
+		{
+			FrameEvent(1, function(inst) inst:PushEvent("iceskating_sfx", "skate1") end),
+			FrameEvent(15, DoFoleySounds),
+			FrameEvent(23, function(inst) inst:PushEvent("iceskating_sfx", "skate2") end),
+			FrameEvent(37, DoFoleySounds),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not (inst.components.iceskater and inst.components.iceskater:IsSkating()) then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				if data and data.skidside then
+					inst.sg:GoToState("run_iceskating_skid", data.skidside)
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run")
+				end
+			end),
+		},
+
+		ontimeout = function(inst)
+			inst.sg:GoToState("run_iceskating")
+		end,
+
+		onexit = function(inst)
+			if inst.sg.statemem.accel_t then
+				inst.components.playerspeedmult:RemovePredictedSpeedMult("iceskating_accel")
+			end
+		end,
+	},
+
+	State{
+		name = "run_iceskating_skid",
+		tags = { "moving", "running", "canrotate", "iceskating", "iceskating_skidding", "autopredict" },
+
+		onenter = function(inst, skidside)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run")
+				return
+			end
+
+			inst.components.locomotor:RunForward()
+
+			inst.sg.statemem.skidside = skidside or "m"
+			local anim = "skate_ice_stop_"..inst.sg.statemem.skidside
+
+			if inst.sg:InNewState() and inst.sg.lasttags["iceskating_skidding"] then
+				inst.sg.statemem.nosound = true
+				if inst.AnimState:IsCurrentAnimation("skate_ice_pst") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_loop")
+				then
+					return
+				elseif inst.AnimState:IsCurrentAnimation(anim) then
+					if inst.sg.statemem.skidside == "m" then
+						inst.Transform:SetPredictedEightFaced()
+					end
+					return
+				end
+			end
+			if inst.sg.statemem.skidside == "m" then
+				inst.Transform:SetPredictedEightFaced()
+			end
+			inst.AnimState:PlayAnimation(anim)
+		end,
+
+		timeline =
+		{
+			FrameEvent(0, function(inst)
+				if not inst.sg.statemem.nosound then
+					inst:PushEvent("iceskating_sfx", "skid")
+					DoFoleySounds(inst)
+				end
+			end),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not (inst.components.iceskater and inst.components.iceskater:IsSkating()) then
+				inst.sg:GoToState("run")
+				return
+			end
+			inst.components.locomotor:RunForward()
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				local skidside = data and data.skidside
+				if skidside == nil then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					inst.sg:GoToState("run_iceskating_start")
+				elseif skidside ~= inst.sg.statemem.skidside then
+					inst.sg:GoToState("run_iceskating_skid", skidside)
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.skidside == "m" then
+				inst.Transform:ClearPredictedFacingModel()
+			end
+		end,
+	},
+
+	State{
+		name = "run_iceskating_stop",
+		tags = { "canrotate", "iceskating", "idle", "autopredict" },
+
+		onenter = function(inst)
+			ConfigureRunState(inst)
+			if not inst.sg.statemem.iceskating then
+				inst.sg:GoToState("run_stop")
+				return
+			end
+
+			inst.components.locomotor:Stop()
+
+			if inst.sg.lasttags["iceskating_skidding"] then
+				inst.sg:AddStateTag("iceskating_skidding")
+			end
+
+			if not inst.sg:InNewState() then
+				inst.sg.statemem.softsound = true
+			elseif inst.AnimState:AnimDone() or not inst.sg:HasStateTag("iceskating_skidding") then
+				if inst.AnimState:IsCurrentAnimation("skate_ice_stop_r") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_stop_l") or
+					inst.AnimState:IsCurrentAnimation("skate_ice_stop_m")
+				then
+					inst.sg.statemem.softsound = true
+				end
+			elseif inst.AnimState:IsCurrentAnimation("skate_ice_stop_r") or
+				inst.AnimState:IsCurrentAnimation("skate_ice_stop_l")
+			then
+				inst.sg.statemem.skidding = true
+				inst.sg.statemem.nosound = true
+				return
+			elseif inst.AnimState:IsCurrentAnimation("skate_ice_stop_m") then
+				inst.Transform:SetPredictedEightFaced()
+				inst.sg.statemem.skidding = true
+				inst.sg.statemem.nosound = true
+				return
+			elseif inst.AnimState:IsCurrentAnimation("skate_ice_pst") or
+				inst.AnimState:IsCurrentAnimation("skate_ice_idle")
+			then
+				inst.sg.statemem.nosound = true
+				return
+			end
+
+			inst.AnimState:PlayAnimation("skate_ice_pst")
+			inst.AnimState:PushAnimation("skate_ice_idle")
+		end,
+
+		timeline =
+		{
+			FrameEvent(0, function(inst)
+				if inst.sg.statemem.softsound then
+					inst.SoundEmitter:PlaySound("dontstarve/wilson/ice_skate", nil, 0.3, true)
+				elseif not inst.sg.statemem.nosound then
+					inst:PushEvent("iceskating_sfx", "stop")
+				end
+			end),
+		},
+
+		onupdate = function(inst)--, dt)
+			if not (inst.components.iceskater and inst.components.iceskater:IsSkating()) then
+				inst.sg:GoToState("run_stop")
+			end
+		end,
+
+		events =
+		{
+			EventHandler("iceskating_skid", function(inst, data)
+				if inst.sg.statemem.skidding and not (data and data.skidside) then
+					inst.sg:RemoveStateTag("iceskating_skidding")
+					inst.sg:GoToState("run_iceskating_stop")
+				end
+			end),
+			EventHandler("animover", function(inst)
+				if inst.sg.statemem.skidding and inst.AnimState:AnimDone() then
+					inst.sg:GoToState("run_iceskating_stop")
+				end
+			end),
+			EventHandler("gogglevision", function(inst, data)
+				if not data.enabled and inst:IsInAnyStormOrCloud() then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+			EventHandler("stormlevel", function(inst, data)
+				if data.level >= TUNING.SANDSTORM_FULL_LEVEL and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+			EventHandler("miasmalevel", function(inst, data)
+				if data.level >= 1 and not inst.components.playervision:HasGoggleVision() then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+			EventHandler("carefulwalking", function(inst, data)
+				if data.careful then
+					inst.sg:GoToState("run_stop")
+				end
+			end),
+		},
+
+		onexit = function(inst)
+			if inst.sg.statemem.skidding then
+				inst.Transform:ClearPredictedFacingModel()
+			end
+		end,
+	},
 }
 
 local hop_timelines =
@@ -26726,6 +29515,30 @@ CommonStates.AddHopStates(states, true, hop_anims, hop_timelines, hop_land_sound
 
 local GymStates = require("stategraphs/SGwilson_gymstates")
 GymStates.AddGymStates(states, actionhandlers, events)
+
+SGWX78Common.AddWX78SpinStates(states)
+SGWX78Common.AddWX78ShieldStates(states,
+{ -- events
+    idle =
+    {
+        EventHandler("ontalk", function(inst)
+            inst.AnimState:PlayAnimation("wx_defense_dial", true)
+            return OnTalk_Override(inst)
+        end),
+		EventHandler("donetalking", function(inst)
+            inst.AnimState:PlayAnimation("wx_defense_idle", true)
+            return OnDoneTalking_Override(inst)
+        end),
+    }
+},
+{ -- fns
+    idle_onexit = function(inst)
+        CancelTalk_Override(inst)
+    end
+})
+SGWX78Common.AddWX78ScreechStates(states)
+SGWX78Common.AddWX78BakeState(states)
+SGWX78Common.AddWX78UseDroneStates(states)
 
 if TheNet:GetServerGameMode() == "quagmire" then
     event_server_data("quagmire", "stategraphs/SGwilson").AddQuagmireStates(states, DoTalkSound, StopTalkSound, ToggleOnPhysics, ToggleOffPhysics)

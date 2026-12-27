@@ -29,6 +29,7 @@ local Combat = Class(function(self, inst)
     self.attackrange = 3
     self.hitrange = 3
     self.areahitrange = nil
+	self.hitarc = nil
     self.temprange = nil
 	--self.areahitcheck = nil
     self.areahitdamagepercent = nil
@@ -97,8 +98,6 @@ local Combat = Class(function(self, inst)
 			self:DropTarget()
 		end
 	end
-
-	inst:ListenForEvent("knockback", CommonHandlers.ResetHitRecoveryDelay)
 end,
 nil,
 {
@@ -146,7 +145,11 @@ end
 
 function Combat:SetRange(attack, hit)
     self.attackrange = attack
-    self.hitrange = (hit or self.attackrange)
+    self.hitrange = hit or attack
+end
+
+function Combat:SetHitArc(arc)
+	self.hitarc = arc
 end
 
 function Combat:SetPlayerStunlock(stunlock)
@@ -201,7 +204,7 @@ function Combat:ShareTarget(target, range, fn, maxnum, musttags)
         if v ~= self.inst
             and not (v.components.health ~= nil and
                     v.components.health:IsDead())
-            and (fn == nil or fn(v, self.inst))
+            and (fn == nil or fn(v, self.inst, target))
             and v.components.combat:SuggestTarget(target) then
 
             --print("    share with", v)
@@ -374,9 +377,13 @@ function Combat:DropTarget(hasnexttarget)
     end
 end
 
-function Combat:EngageTarget(target)
+--V2C: [oldtarget] and [hasnexttarget](above) are really internal use flags.
+--     [oldtarget] is NOT an override, hence not "oldtarget or self.target".
+--     We really should assert that they don't mismatch, but no need because [oldtarget]
+--     was added very late, and should not be passed in externally (now or in the past).
+function Combat:EngageTarget(target, oldtarget)
     if target then
-        local oldtarget = self.target
+		oldtarget = self.target or oldtarget
         self.target = target
         self.inst:PushEvent("newcombattarget", {target=target, oldtarget=oldtarget})
         self:StartTrackingTarget(target)
@@ -417,7 +424,9 @@ function Combat:ShouldAggro(target, ignore_forbidden)
         (self.shouldaggrofn == nil or self.shouldaggrofn(self.inst, target)) and
         (self.shouldavoidaggro == nil or not self.shouldavoidaggro[target]) and
         (target.components.combat == nil or target.components.combat.shouldavoidaggrofn == nil or target.components.combat.shouldavoidaggrofn(self.inst, target))
-        then
+		--V2C: It passes (allows aggro) when shouldavoidaggrofn returns true, which is backward! (?!?!?!)
+		--     Leave it as is in case mods already using???
+	then
         if not ignore_forbidden and self.forbiddenaggrotags ~= nil then
             for _, tag in ipairs(self.forbiddenaggrotags) do
                 if target:HasTag(tag) then
@@ -430,8 +439,8 @@ function Combat:ShouldAggro(target, ignore_forbidden)
 		end
 		if target.components.health ~= nil and (target.components.health.minhealth or 0) > 0 and not target:HasTag("hostile") then
 			target = target.components.follower ~= nil and target.components.follower:GetLeader() or target
-			if not target.isplayer then
-				--npc should not aggro on things that can't be killed (unless hostile!)
+			if not (target.isplayer or target:HasTag("companion")) then
+				--npc should not aggro on things that can't be killed (unless hostile or player aligned)
 				return false
 			end
 		end
@@ -464,8 +473,9 @@ function Combat:SetTarget(target)
         (target == nil or (self:IsValidTarget(target) and self:ShouldAggro(target))) and
 		not (target and target.isplayer and target.sg and target.sg:HasStateTag("hiding"))
 	then
+		local oldtarget = self.target
         self:DropTarget(target ~= nil)
-        self:EngageTarget(target)
+		self:EngageTarget(target, oldtarget)
     end
 end
 
@@ -544,7 +554,9 @@ function Combat:BattleCry()
                         self.inst.components.talker:Say(cry, 2)
                     end
                 end
-            elseif self.inst.sg.sg.states.taunt and not self.inst.sg:HasStateTag("busy") then
+            elseif self.custombattlecryfn then
+                self.custombattlecryfn(self.inst)
+            elseif self.inst.sg:HasState("taunt") and not self.inst.sg:HasStateTag("busy") then
                 self.inst.sg:GoToState("taunt")
             end
         end
@@ -556,6 +568,10 @@ function Combat:SetHurtSound(sound)
 end
 
 function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
+	self:GetAttacked_Internal(attacker, damage, weapon, stimuli, spdamage, nil)
+end
+
+function Combat:GetAttacked_Internal(attacker, damage, weapon, stimuli, spdamage, from_doattack)
     if self.inst.components.health and self.inst.components.health:IsDead() then
         return true
     end
@@ -574,12 +590,7 @@ function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
 
 	--can add more attacktypes as needed
 	--currently just "projectile" or nil, used for hit stun calculation
-	if (damage or 0) > 0 and
-		weapon and
-		(	weapon.components.projectile or
-			(weapon.components.weapon and weapon.components.weapon.projectile)
-		)
-	then
+	if IsRangedWeapon(weapon or attacker) then
 		self.lastattacktype = "projectile"
 	else
 		self.lastattacktype = nil
@@ -593,19 +604,35 @@ function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
         blocked = true
     end
 
+	--e.g. slurper/bat_boss
+	local isequipped =
+		attacker and
+		attacker.components.equippable and
+		self.inst.components.inventory and
+		self.inst.components.inventory:IsItemEquipped(attacker) or
+		false
+
     if self.inst.components.health ~= nil and damage ~= nil and damageredirecttarget == nil then
-        if self.inst.components.attackdodger ~= nil and self.inst.components.attackdodger:CanDodge(attacker) then
-            self.inst.components.attackdodger:Dodge(attacker)
-            damage, spdamage = 0, nil
-        end
+		--try dodge (unless attacker is equipped on you)
+		if not isequipped then
+			if self.inst.components.attackdodger and self.inst.components.attackdodger:CanDodge(attacker) then
+				self.inst.components.attackdodger:Dodge(attacker)
+				damage, spdamage = 0, nil
+			end
+		end
 
 		if self.inst.components.inventory and not self.inst.components.inventory.ignorecombat then
-			if attacker ~= nil and attacker.components.planarentity ~= nil and not self.inst.components.inventory:EquipHasSpDefenseForType("planar") then
+			if spdamage and spdamage.planar and attacker and attacker.components.planarentity and not self.inst.components.inventory:EquipHasSpDefenseForType("planar") then
 				attacker.components.planarentity:OnPlanarAttackUndefended(self.inst)
 			end
-			damage, spdamage = self.inst.components.inventory:ApplyDamage(damage, attacker, weapon, spdamage)
+			--try defending with armor (unless attacker is equipped on you)
+			if not isequipped then
+				damage, spdamage = self.inst.components.inventory:ApplyDamage(damage, attacker, weapon, spdamage)
+			end
         end
-		if self.inst.components.rideable ~= nil then
+
+		--try defending with saddle (unless attacker is equipped on you)
+		if not isequipped and self.inst.components.rideable then
 			local saddle = self.inst.components.rideable.saddle
 			if saddle ~= nil then
                 if saddle.components.saddler ~= nil then
@@ -613,6 +640,7 @@ function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
                 end
 			end
 		end
+
         local damagetypemult = 1
 		if self.inst.components.damagetyperesist ~= nil then
 			damagetypemult = damagetypemult * self.inst.components.damagetyperesist:GetResist(attacker, weapon)
@@ -621,7 +649,7 @@ function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
             damage = damagetypemult * self:ApplyConditionExternalDamageTakenMultiplier(damage, attacker, weapon)
         end
 		damage = damage * damagetypemult * self.externaldamagetakenmultipliers:Get()
-		if (damage > 0 or spdamage ~= nil) and not self.inst.components.health:IsInvincible() then
+		if (damage > 0 or (spdamage and damagetypemult ~= 0)) and not self.inst.components.health:IsInvincible() then
 			if damage > 0 then
 				--Bonus damage only applies after unabsorbed damage gets through your armor
 				if attacker ~= nil and attacker.components.combat ~= nil and attacker.components.combat.bonusdamagefn ~= nil then
@@ -638,13 +666,20 @@ function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
 				damage = damage + damagetypemult * SpDamageUtil.CalcTotalDamage(spdamage)
 			end
 
-            local cause = attacker == self.inst and weapon or attacker
+            local afflicter = attacker == self.inst and weapon or attacker
+            local cause
+            if afflicter == nil and TheWorld.components.charlie_tracker:IsCharlieDefeated() then -- a nil afflicter in this case means grue attack (which is silly, but whatever)
+                -- Stomp over the cause with darkness, because we don't want "Charlie" to show up as cause for Maxwell or Winona in the morgue
+                cause = "DARKNESS"
+            else
+                cause = afflicter ~= nil and (afflicter.nameoverride or afflicter.prefab) or "NIL"
+            end
             --V2C: guess we should try not to crash old mods that overwrote the health component
-            damageresolved = self.inst.components.health:DoDelta(-damage, nil, cause ~= nil and (cause.nameoverride or cause.prefab) or "NIL", nil, cause)
+            damageresolved = self.inst.components.health:DoDelta(-damage, nil, cause, nil, afflicter)
             damageresolved = damageresolved ~= nil and -damageresolved or damage
             if self.inst.components.health:IsDead() then
                 if attacker ~= nil then
-                    attacker:PushEvent("killed", { victim = self.inst, attacker = attacker })
+					attacker:PushEvent("killed", { victim = self.inst, attacker = attacker, from_doattack = from_doattack })
                 end
                 if self.onkilledbyother ~= nil then
                     self.onkilledbyother(self.inst, attacker)
@@ -659,7 +694,7 @@ function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
     if redirect_combat ~= nil then
         -- Small hack for centipede
         redirect_combat.redirected_from = self.inst
-		redirect_combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
+		redirect_combat:GetAttacked_Internal(attacker, damage, weapon, stimuli, spdamage, true)
         redirect_combat.redirected_from = nil
     end
 
@@ -678,21 +713,21 @@ function Combat:GetAttacked(attacker, damage, weapon, stimuli, spdamage)
     end
 
     if not blocked then
-		self.inst:PushEvent("attacked", { attacker = attacker, damage = damage, damageresolved = damageresolved, original_damage = original_damage, weapon = weapon, stimuli = stimuli, spdamage = spdamage, redirected = damageredirecttarget, noimpactsound = self.noimpactsound })
+		self.inst:PushEvent("attacked", { attacker = attacker, damage = damage, damageresolved = damageresolved, original_damage = original_damage, weapon = weapon, stimuli = stimuli, spdamage = spdamage, redirected = damageredirecttarget, noimpactsound = self.noimpactsound, from_doattack = from_doattack })
 
         if self.onhitfn ~= nil then
 			self.onhitfn(self.inst, attacker, damage, spdamage)
         end
 
         if attacker ~= nil then
-			attacker:PushEvent("onhitother", { target = self.inst, damage = damage, damageresolved = damageresolved, stimuli = stimuli, spdamage = spdamage, weapon = weapon, redirected = damageredirecttarget })
+			attacker:PushEvent("onhitother", { target = self.inst, damage = damage, damageresolved = damageresolved, stimuli = stimuli, spdamage = spdamage, weapon = weapon, redirected = damageredirecttarget, from_doattack = from_doattack })
             if attacker.components.combat ~= nil and attacker.components.combat.onhitotherfn ~= nil then
 				attacker.components.combat.onhitotherfn(attacker, self.inst, damage, stimuli, weapon, damageresolved, spdamage, damageredirecttarget)
             end
         end
     else
         -- We blocked it, but we might still want to know how much they rattled us in damage value!
-        self.inst:PushEvent("blocked", { attacker = attacker, damage = damage, spdamage = spdamage, original_damage = original_damage })
+		self.inst:PushEvent("blocked", { attacker = attacker, damage = damage, spdamage = spdamage, original_damage = original_damage, weapon = weapon, stimuli = stimuli, from_doattack = from_doattack })
     end
 
 	if self.target == nil or self.target == attacker then
@@ -1020,6 +1055,7 @@ function Combat:CanLightTarget(target, weapon)
         --V2C: fueled or fueltype should not really matter. if we can burn it, should still allow lighting.
 end
 
+--@V2C: WARNING!  This doesn't match combat replica's version.  Why is this needed on clients anyway?
 function Combat:CanHitTarget(target, weapon)
     if self.inst ~= nil and
         self.inst:IsValid() and
@@ -1033,16 +1069,45 @@ function Combat:CanHitTarget(target, weapon)
             )
         ) then
 
-        local targetpos = target:GetPosition()
-        -- V2C: this is 3D distsq
-        local pos = self.temppos or self.inst:GetPosition()
-        if self.ignorehitrange or distsq(targetpos, pos) <= self:CalcHitRangeSq(target) then
-            return true
-        elseif weapon ~= nil and weapon.components.projectile ~= nil then
+		if self.ignorehitrange then
+			return true
+		end
+
+		local x1, y1, z1 = target.Transform:GetWorldPosition()
+		local x, y, z
+		if self.temppos then
+			x, y, z = self.temppos:Get()
+		else
+			x, y, z = self.inst.Transform:GetWorldPosition()
+		end
+
+		local dx = x1 - x
+		local dy = y1 - y
+		local dz = z1 - z
+		local dsq3d = dx * dx + dy * dy + dz * dz
+
+		if dsq3d <= self:CalcHitRangeSq(target) then
+			if self.hitarc == nil or (dx == 0 and dz == 0) then
+				return true
+			end
+			local rot = self.inst.Transform:GetRotation()
+			local rot1 = math.atan2(-dz, dx) * RADIANS
+			if DiffAngle(rot, rot1) * 2 <= self.hitarc then
+				return true
+			end
+		end
+
+		--OOR, but check projectile as well
+		if weapon and weapon.components.projectile then
+			x, y, z = weapon.Transform:GetWorldPosition()
+			dx = x1 - x
+			dy = y1 - y
+			dz = z1 - z
+			dsq3d = dx * dx + dy * dy + dz * dz
+
             local range = target:GetPhysicsRadius(0) + weapon.components.projectile.hitdist
-            -- V2C: this is 3D distsq
-            return distsq(targetpos, weapon:GetPosition()) <= range * range
-        end
+			return dsq3d <= range * range
+		end
     end
     return false
 end
@@ -1150,7 +1215,7 @@ function Combat:DoAttack(targ, weapon, projectile, stimuli, instancemult, instra
         if projectile == nil then
 			reflected_dmg, reflected_spdmg = self:CalcReflectedDamage(targ, dmg, weapon, stimuli, reflect_list, spdmg)
         end
-		targ.components.combat:GetAttacked(self.inst, dmg, weapon, stimuli, spdmg)
+		targ.components.combat:GetAttacked_Internal(self.inst, dmg, weapon, stimuli, spdmg, true)
     elseif projectile == nil then
 		reflected_dmg, reflected_spdmg = self:CalcReflectedDamage(targ, 0, weapon, stimuli, reflect_list)
     end
@@ -1167,7 +1232,7 @@ function Combat:DoAttack(targ, weapon, projectile, stimuli, instancemult, instra
 
     --Apply reflected damage to self after our attack damage is completed
 	if (reflected_dmg > 0 or reflected_spdmg ~= nil) and self.inst.components.health ~= nil and not self.inst.components.health:IsDead() then
-		self:GetAttacked(targ, reflected_dmg, nil, nil, reflected_spdmg)
+		self:GetAttacked_Internal(targ, reflected_dmg, nil, nil, reflected_spdmg, true)
         for i, v in ipairs(reflect_list) do
             if v.inst:IsValid() then
                 v.inst:PushEvent("onreflectdamage", v)
@@ -1253,7 +1318,7 @@ function Combat:DoAreaAttack(target, range, weapon, validfn, stimuli, excludetag
             (validfn == nil or validfn(ent, self.inst)) then
             self.inst:PushEvent("onareaattackother", { target = ent, weapon = weapon, stimuli = stimuli })
             local dmg, spdmg = self:CalcDamage(ent, weapon, self.areahitdamagepercent)
-            ent.components.combat:GetAttacked(self.inst, dmg, weapon, stimuli, spdmg)
+			ent.components.combat:GetAttacked_Internal(self.inst, dmg, weapon, stimuli, spdmg, true)
             hitcount = hitcount + 1
         end
     else
@@ -1265,7 +1330,7 @@ function Combat:DoAreaAttack(target, range, weapon, validfn, stimuli, excludetag
                 (validfn == nil or validfn(ent, self.inst)) then
                 self.inst:PushEvent("onareaattackother", { target = ent, weapon = weapon, stimuli = stimuli })
                 local dmg, spdmg = self:CalcDamage(ent, weapon, self.areahitdamagepercent)
-                ent.components.combat:GetAttacked(self.inst, dmg, weapon, stimuli, spdmg)
+				ent.components.combat:GetAttacked_Internal(self.inst, dmg, weapon, stimuli, spdmg, true)
                 hitcount = hitcount + 1
             end
         end
@@ -1282,6 +1347,7 @@ function Combat:IsAlly(guy)
     return self.inst.replica.combat:IsAlly(guy)
 end
 
+--V2C: *deprecated* use similar functions IsAlly/CanBeAlly instead
 function Combat:TargetHasFriendlyLeader(target)
     return self.inst.replica.combat:TargetHasFriendlyLeader(target)
 end
@@ -1302,7 +1368,6 @@ function Combat:OnRemoveFromEntity()
         self.retargettask:Cancel()
         self.retargettask = nil
     end
-	self.inst:RemoveEventCallback("knockback", CommonHandlers.ResetHitRecoveryDelay)
 end
 
 return Combat

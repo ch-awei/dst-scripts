@@ -72,7 +72,6 @@ local Health = Class(function(self, inst)
     -----
 
     self.takingfiredamage = false
-    self.takingfiredamagetime = 0
     --self.takingfiredamagelow = nil
 	--self.lunarburns = nil
 	--self.lunarburnflags = nil
@@ -96,9 +95,11 @@ local Health = Class(function(self, inst)
     self.canmurder = true
     self.canheal = true
 
-    self.nonlethal_temperature = TUNING.NONLETHAL_TEMPERATURE
-    self.nonlethal_hunger = TUNING.NONLETHAL_HUNGER
-    self.nonlethal_pct = TUNING.NONLETHAL_PERCENT
+    if inst.isplayer then
+        self.nonlethal_temperature = TUNING.NONLETHAL_TEMPERATURE
+        self.nonlethal_hunger = TUNING.NONLETHAL_HUNGER
+        self.nonlethal_pct = TUNING.NONLETHAL_PERCENT
+    end
 end,
 nil,
 {
@@ -554,7 +555,12 @@ end
 
 function Health:CanFadeOut()
     -- Intentional lack of IsValid().
-    return not self.nofadeout and not EntityHasCorpse(self.inst)
+    return not self.nofadeout and not self.is_corpsing
+end
+
+local function OnCorpsingEntitySleep(inst) -- Go instantly to corpse state
+    inst.sg:GoToState("corpse")
+    inst:PushEventImmediate("forcecorpsereplace")
 end
 
 function Health:SetVal(val, cause, afflicter)
@@ -595,6 +601,12 @@ function Health:SetVal(val, cause, afflicter)
             self.inst:AddTag("NOCLICK")
             self.inst.persists = false
             self.inst.erode_task = self.inst:DoTaskInTime(self.destroytime or 2, ErodeAway)
+        elseif self.is_corpsing then
+            if self.inst:IsAsleep() then
+                OnCorpsingEntitySleep(self.inst)
+            else
+                self.inst:ListenForEvent("entitysleep", OnCorpsingEntitySleep)
+            end
         end
     end
 end
@@ -602,7 +614,7 @@ end
 function Health:DoDelta(amount, overtime, cause, ignore_invincible, afflicter, ignore_absorb)
     local old_percent = self:GetPercent()
 
-    if old_percent <= self.nonlethal_pct and
+    if self.nonlethal_pct and old_percent <= self.nonlethal_pct and
 		(((cause == "cold" or cause == "hot") and self.nonlethal_temperature) or
 		(cause == "hunger" and self.nonlethal_hunger)) then
 

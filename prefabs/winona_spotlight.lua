@@ -1342,7 +1342,8 @@ local function itemfn()
 
 	inst:AddTag("portableitem")
 
-	MakeInventoryFloatable(inst, "large", 0.5, { 0.65, 1.05, 1 })
+    local swap_data = {bank = "winona_spotlight", anim = "idle_ground"}
+	MakeInventoryFloatable(inst, "large", 0.5, { 0.65, 1.05, 1 }, nil, nil, swap_data)
 
 	inst:SetPrefabNameOverride("winona_spotlight")
 
@@ -1361,7 +1362,7 @@ local function itemfn()
 	inst.components.deployable:SetDeploySpacing(DEPLOYSPACING.PLACER_DEFAULT)
 
 	inst:AddComponent("hauntable")
-	inst.components.hauntable:SetHauntValue(TUNING.HUANT_TINY)
+	inst.components.hauntable:SetHauntValue(TUNING.HAUNT_TINY)
 
 	MakeMediumBurnable(inst)
 	MakeMediumPropagator(inst)

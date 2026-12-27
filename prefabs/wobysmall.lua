@@ -32,6 +32,7 @@ local prefabs =
 	"woby_rack_container",
 	"pet_hunger_classified",
 	"woby_commands_classified",
+	"globalmapiconunderfog",
 }
 
 local brain = require("brains/wobysmallbrain")
@@ -725,6 +726,7 @@ local function fn()
     end
 
 	inst.scrapbook_thingtype = "creature"
+	inst.scrapbook_anim = "idle_loop"
 
 	--Remove these tags so that they can be added properly when replicating components below
 	inst:RemoveTag("_hunger")
@@ -737,6 +739,9 @@ local function fn()
     inst.IsPlayful = IsPlayful
 
 	inst.playmatetags = {"critter"}
+
+	inst:AddComponent("maprevealable")
+	inst.components.maprevealable:SetIconPrefab("globalmapiconunderfog")
 
     inst:AddComponent("inspectable")
 

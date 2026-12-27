@@ -23,6 +23,9 @@ return{
             NOTMERM = "INSUBORDINATE FISHBEASTS",
             NOKELP = "only_used_by_wurt",
 --fallback to speech_wilson.lua             HASMERMLEADER = "only_used_by_wurt",
+            NOTAROBOT = "not_used_by_wx78",
+            NOTMYBACKUP = "DENIED. UNAUTHORIZED USER",
+            TOOMANYBACKUPBODIES = "DENIED. MAXIMUM NUMBER OF BACKUPS REACHED",
 		},
         APPLYELIXIR =
         {
@@ -64,6 +67,9 @@ return{
             HASPET = "I ALREADY HAVE AN ORGANIC MINION",
 			TICOON = "THE MAXIMUM LIMIT HAS ALREADY BEEN REACHED",
             BUSY_STATION = "YOU EXPECT ME TO WAIT?",
+            TOOMANYBACKUPBODIES = "DENIED. MAXIMUM NUMBER OF BACKUPS REACHED",
+            TOOMANYSHADOWDRONE_HARVESTER = "DENIED. MAXIMUM NUMBER OF AUTO-GRABBERS REACHED",
+            TOOMANYSHADOWDRONE_DEBUFFER = "DENIED. MAXIMUM NUMBER OF EXPLOITERATORS REACHED",
         },
         CARNIVALGAME_FEED =
         {
@@ -199,6 +205,9 @@ return{
             TERRARIUM_COOLDOWN = "UNABLE TO INSTALL ITEM. MISSING TREE COMPONENT",
             NOTAMONKEY = "CEASE YOUR RIDICULOUS MOUTH NOISES, LESSER HUMANOID",
             QUEENBUSY = "I WILL NOT BE IGNORED",
+            CARNIVALGAME_GOLFGAME_NOTREADY = "MISSING COMPONENT: FLAGHOLE",
+            KINGSTAFF_COOLDOWN = "ERROR: COMPONENT STUCK", -- can't give it a new gem because it's on cooldown
+            WINTERSFEASTCANDLE_NOTIME = "INSUFFICIENT TIME. WILL INITIATE EARLIER TOMORROW NIGHT", -- Keep in sync with SUSPENDED.
         },
         GIVE_TACKLESKETCH =
 		{
@@ -221,6 +230,7 @@ return{
         HARVEST =
         {
             DOER_ISNT_MODULE_OWNER = "not_used_by_wx78",
+            DOER_DOESNT_HAVE_SKILL = "INVALID CREDENTIALS",
         },
         HEAL =
         {
@@ -355,6 +365,9 @@ return{
             NOTAMERM = "ACCESS DENIED. DON'T WANT ANYWAY",
             NOTSOULJARHANDLER = "IT IS FULL OF FILTHY SOULS",
             RESTRICTED = "ACCESS DENIED",
+            NOTAROBOT = "not_used_by_wx78",
+            NOTMYBACKUP = "DENIED. UNAUTHORIZED USER",
+            TOOMANYBACKUPBODIES = "DENIED. MAXIMUM NUMBER OF BACKUPS REACHED",
 		},
         SADDLE =
         {
@@ -388,7 +401,20 @@ return{
             NOTMASTERCHEF = "MAKE MY MINION DO IT",
             NOTSOULJARHANDLER = "IT IS FULL OF FILTHY SOULS",
             RESTRICTED = "ACCESS DENIED",
+            NOTAROBOT = "not_used_by_wx78",
+            NOTMYBACKUP = "DENIED. UNAUTHORIZED USER",
+            TOOMANYBACKUPBODIES = "DENIED. MAXIMUM NUMBER OF BACKUPS REACHED",
 		},
+		STARTMAPDELIVER =
+		{
+			EMPTY = "ERROR. NO ITEMS TO DELIVER",
+			INUSE = "BEING ACCESSED BY ANOTHER USER",
+			NOSKILL_DRONE = "INVALID CREDENTIALS", 
+		},
+        SWAPBODIES_MAP =
+        {
+            NOTARGET = "COMMUNICATION FAILURE. TARGET NO LONGER EXISTS",
+        },
         TEACH =
         {
             --Recipes/Teacher
@@ -402,6 +428,8 @@ return{
 			MESSAGEBOTTLEMANAGER_NOT_FOUND = "INSUFFICIENT LIGHT, UNABLE TO ANALYZE",--Likely trying to read messagebottle treasure map in caves
 
             STASH_MAP_NOT_FOUND = "INSUFFICIENT DATA. THIS IS WORTHLESS",-- Likely trying to read stash map  in world without stash                  
+
+            WHIRLPOOL_NOT_FOUND = "ROUTING ERROR", -- LIkely trying to read whirlpool scroll where the whirlpool doesn't exist.
         },
 		TELLSTORY =
 		{
@@ -417,6 +445,10 @@ return{
         {
 --fallback to speech_wilson.lua             BEDAZZLED = "only_used_by_webber",
         },
+        USEEQUIPPEDITEM =
+        {
+            BADPOSITION = "ERROR: LOCATION INVALID",
+        },
         USEITEMON =
         {
             --GENERIC = "I can't use this on that!",
@@ -429,6 +461,8 @@ return{
 			NOT_MINE = "NOT EVEN WORTH STEALING",
 
 			CANNOT_FIX_DRONE = "REST IN PIECES",
+
+            GESTALT_TOO_POWERFUL = "ENTITY POWER LEVEL EXCEEDS MAXIMUM CONTAINMENT THRESHOLD",
         },
 		USEKLAUSSACKKEY =
         {
@@ -1200,6 +1234,53 @@ return{
 
     -- Year of the Clockwork Knight
     ANNOUNCE_YOTH_ONCOOLDOWN = "UNITS CURRENTLY UNAVAILABLE? HOW DARE THEY!",
+	-- Post-YOTH
+	ANNOUNCE_MAX_CLOCKWORKS = "UNIT ON STANDBY",
+
+    -- wx specific
+    ANNOUNCE_WX_SCANNER_HITDOWN_BY_CAT = "STUPID CAT",
+    ANNOUNCE_WX_TASER_BUILDUP = "YOUR ATTACKS ARE ELECTRIFYING ME!", -- Wx is building up charge when getting hit, nearing EMP blast
+    ANNOUNCE_WX_TASER_ABOUTTOEXPLODE = "MAXIMUM POWER REACHED!", -- Wx is fully charged and about to release it. Take cover!
+    ANNOUNCE_WX_TASER_POSTEXPLOSION = "INVIGORATING!", -- Wx has exploded and released all the build up, now they can say something about how invigorating it was.
+    ANNOUNCE_WX_NIGHTMARECHARGE = "FOREIGN MATTER DETECTED. POWER SYSTEMS OVERRIDE ENGAGED", -- WX ate/used a nightmare fuel, giving them full charge temporarily
+	ANNOUNCE_WX_NIGHTMAREDISCHARGE = "OVERRIDE RESOLVED. POWER LEVELS RESTORED", -- WX's temporary full charge ran out.
+
+    -- Rifts 7
+
+    ANNOUNCE_MITEGLAND_DEBUFF =
+	{
+		"INTERNAL TEMPERATURE HAS RISEN TO AN UNCOMFORTABLE LEVEL",
+		"WARNING: SYSTEM OVERHEATING",
+	},
+	ANNOUNCE_MITEGLAND_DEBUFF_DONE = "TEMPERATURE REGULATION RESTORED",
+    ANNOUNCE_GOT_DECON_MISTED = "ELIMINATING CONTAMINANTS",
+	ANNOUNCE_VAULT_SHADOW_ASSIST = "I DO NOT REQUIRE ASSISTANCE",
+    ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE = "HEAT SHIELD FAILING",--fire immunity expired
+    ANNOUNCE_SECURITY_PULSE_FOLLOWING = "WARNING, ATTACHMENT FORMED", -- Security spark attached to us due to us holding Waymark Compass.
+
+    -- Rifts 8
+
+    -- after the final fight when Charlie goes MIA and isn't the night monster anymore
+	ANNOUNCE_GRUE_NOCHARLIE = "THREAT DETECTED",
+	ANNOUNCE_GRUE_NOCHARLIE_ATTACK = "ERROR: UNKNOWN ATTACKER",
+--fallback to speech_wilson.lua 	ANNOUNCE_GRUE_NOCHARLIE_MISSED = "only_used_by_winona", --winona specific
+
+	ANNOUNCE_STOMP_SHROUDEN = "YOU HAD YOUR CHANCE TO SUBMIT TO ME",
+
+    ANNOUNCE_DREADSTONE_SPIKE_EXPLODING = "FORMATIONS DESTABILIZED BY ENLIGHTENMENT PROXIMITY", -- exploding because of enlightenment.
+
+    -- Winter's Feast 2026
+
+    ANNOUNCE_ATTACH_BUFF_FREEZEATTACK = "TARGET FREEZING SYSTEM ONLINE", -- players attack builds up freeze on enemy slightly when attacking
+    ANNOUNCE_DETACH_BUFF_FREEZEATTACK = "TARGET FREEZING SYSTEM OFFLINE", -- it's worn off now.
+
+    ANNOUNCE_ARMOR_WINTERSFEASTBUG_RUNG = "ENJOY MY SONIC COUNTERMEASURE!",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_TOOMANYBUGS = "MAXIMUM BUG LIMIT REACHED",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_UNDERGROUND = "CAVE ACCESS DENIED TO COWARDLY HUM BUGS", -- can't summon them underground.
+
+    ANNOUNCE_WINTERSFEASTCANDLE_EVENT_BEGIN = "HOSTILES INCOMING", -- the candle event is starting, the bugs are coming (they heard a bunch of jingling)
+
+	ANNOUNCE_CAN_ICESKATE = "SKATING PROTOCOL ACTIVATED",
 
 	BATTLECRY =
 	{
@@ -1650,7 +1731,12 @@ return{
 		CAVE_BANANA = "MORE CARBON",
 		CAVE_BANANA_COOKED = "THESE FOOD THINGS ARE SO TEDIOUS",
 		CAVE_BANANA_TREE = "LIFE FINDS A WAY, UNFORTUNATELY",
-		ROCKY = "MY SHELL IS NICER",
+        ROCKY =
+        {
+            GENERIC = "MY SHELL IS NICER",
+            BOULDER = "LUMPY", -- in boulder state, it looks like a normal boulder
+            ACID = "HA HA! EXOSKELETON DOWNGRADED", -- in acid form
+        },
 
 		COMPASS =
 		{
@@ -1667,7 +1753,11 @@ return{
 
         HOUNDSTOOTH = "MASTICATING EDGE",
         ARMORSNURTLESHELL = "HOUSING MODULE",
-        BAT = "FLYING RAT",
+        BAT =
+        {
+            GENERIC = "FLYING RAT",
+            ACID = "ERRATIC BEHAVIOR DETECTED", -- in acid form
+        },
         BATBAT = "AHHAHA! FREE POWER!",
         BATWING = "FLYING MECHANISM",
         BATWING_COOKED = "BROKEN FLYING MECHANISM",
@@ -2137,6 +2227,13 @@ return{
         CHESSPIECE_WAGBOSS_ROBOT = "I WILL REMEMBER YOU",
         CHESSPIECE_WAGBOSS_LUNAR = "WHAT WENT WRONG FOR US?",
         CHESSPIECE_YOTH = "THE ONLY HORSE I EVER LIKED",
+        CHESSPIECE_VAULT_PILLAR_GUARD = "THIS VERSION IS PATHETIC",
+        CHESSPIECE_BATBOSS_SHADOW = "IT HAD A DISGUSTING HABIT",
+        CHESSPIECE_ROCKYBOSS_SHADOW = "DID NOT LIVE UP TO POTENTIAL",
+        CHESSPIECE_WORMBOSS_SHADOW = "IN THE END, IT ATE NOTHING BUT DIRT",
+        CHESSPIECE_CHARLIE_BOSS = "BOOHOO, YOU DID IT TO YOURSELF",
+        CHESSPIECE_SHROUDEN = "IT THOUGHT IT WAS A GOD. HAHAHA",
+        CHESSPIECE_WINTERSFEASTBUG = "I ENJOYED SILENCING THEM",
 
         CHESSJUNK1 = "EX-AUTOMATON",
         CHESSJUNK2 = "EX-AUTOMATON",
@@ -2178,6 +2275,7 @@ return{
         CRITTER_PERDLING = "...YOU MAY LIVE",
 		CRITTER_LUNARMOTHLING = "IT HAS NO OFFENSIVE USAGE, YET I AM COMPELLED TO KEEP IT",
         CRITTER_BULBIN = "CORRUPTION DETECTED. EXCELLENT",
+        CRITTER_EETS = "YES, JUMP AND SPIN FOR MY ENTERTAINMENT, FOOL",
 
 		CROW =
 		{
@@ -2810,7 +2908,11 @@ return{
         ROCKS = "FOR REFINING INTO HIGH TECHNOLOGY",
         ROOK = "ROOK AUTOMATON",
         ROPE = "IT IS LESS USEFUL THAN IT APPEARS",
-        ROTTENEGG = "I AM GLAD I CANNOT SMELL",
+        ROTTENEGG =
+        {
+            GENERIC = "I AM GLAD I CANNOT SMELL",
+            CAN_PROCESS = "MY SUPERIOR CIRCUITRY WILL PROCESS THIS FAILED CHILD INTO NUTRIENTS",
+        },
         ROYAL_JELLY = "I WILL HAVE THE POWER OF BEES",
         JELLYBEAN = "TEMPORARY UPGRADE COMPONENTS",
         SADDLE_BASIC = "SELF ESTEEM RISING",
@@ -2912,7 +3014,11 @@ return{
 			GENERIC = "HEIGHTENED THREAT DETECTED",
 			SLEEPING = "THREAT SUSPENDED",
 		},
-		SPOILED_FOOD = "EVEN I CANNOT PROCESS THAT",
+        SPOILED_FOOD =
+        {
+            GENERIC = "EVEN I CANNOT PROCESS THAT",
+            CAN_PROCESS = "NOW IT CAN BE PROCESSED",
+        },
         STAGEHAND =
         {
 			AWAKE = "FIVE DIGITS OF TERROR",
@@ -3370,6 +3476,7 @@ return{
         WINTER_FOOD7 = "DELICIOUS OBLITERATED APPLES", --apple cider
         WINTER_FOOD8 = "ARE MY INSIDES LIQUID PROOF", --hot cocoa
         WINTER_FOOD9 = "EGG JUICE TO POUR DOWN YOUR FOOD HATCH", --eggnog
+        WINTER_FOOD10 = "WEIRD BUT GOOD", --chocolate orange
 
 		WINTERSFEASTOVEN =
 		{
@@ -3446,6 +3553,7 @@ return{
 			CHARGING = "GATEWAY CHARGING",
 			DESTABILIZING = "IT WAS A DEATHTRAP ALL ALONG",
 			COOLDOWN = "COOLDOWN IN PROGRESS",
+            RITUAL_SUMMONING = "HOW DARE YOU STARE AT ME", -- ritual is actively summoning, shrouden has appeared through the gate in the form of the eye, its looks between players, and charlie.
         },
         ATRIUM_KEY = "FOR ACTIVATING, NOT UNLOCKING",
 		LIFEINJECTOR = "I HAVE MIXED FEELINGS ABOUT THIS",
@@ -4040,8 +4148,8 @@ return{
 		OCEANFISHINGLURE_SPINNER_GREEN = "PERFORMS OPTIMALLY AT DUSK",
 		OCEANFISHINGLURE_SPINNER_BLUE = "PERFORMS OPTIMALLY AT NIGHT",
 		OCEANFISHINGLURE_SPOON_RED = "PERFORMS OPTIMALLY IN DAYLIGHT",
-		OCEANFISHINGLURE_SPOON_GREEN = "PERFORMS OPTIMALLY IN DAYLIGHT",
-		OCEANFISHINGLURE_SPOON_BLUE = "PERFORMS OPTIMALLY IN DAYLIGHT",
+		OCEANFISHINGLURE_SPOON_GREEN = "PERFORMS OPTIMALLY AT DUSK",
+		OCEANFISHINGLURE_SPOON_BLUE = "PERFORMS OPTIMALLY AT NIGHT",
 		OCEANFISHINGLURE_HERMIT_RAIN = "FISHING IN RAIN... THE HORROR...",
 		OCEANFISHINGLURE_HERMIT_SNOW = "I HATE FISHING. I HATE SNOW",
 		OCEANFISHINGLURE_HERMIT_DROWSY = "IT MAKES ORGANICS EVEN MORE STUPID",
@@ -4074,7 +4182,11 @@ return{
         FISHMEAT_COOKED = "MISSING ADDON... CHIPS",
         FISHMEAT_SMALL = "SWIMMING MEAT SWIMS NO MORE",
         FISHMEAT_SMALL_COOKED = "CITRUS SPRITZING REQUIRED",
-		SPOILED_FISH = "ALL LIFE DIES AND THEN SMELLS",
+		SPOILED_FISH =
+        {
+            GENERIC = "ALL LIFE DIES AND THEN SMELLS",
+            CAN_PROCESS = "STEP ASIDE ORGANICS. ONLY I CAN PROCESS THIS INTO SUSTENANCE",
+        },
 
 		FISH_BOX = "THE DISGUSTING CREATURES WILL PUTRIFY SLOWER IN THERE",
         POCKET_SCALE = "HELLO MY POCKET-SIZED BRETHREN",
@@ -4462,6 +4574,8 @@ return{
 			LORE1 = "INTEGRITY CHECK FAILED. CORRUPTION DETECTED",
 			LORE2 = "HA... HA?",
 			LORE3 = "YOU DARE TAKE UP ARMS AGAINST A SUPERIOR BEING?",
+            --
+            LORE1_STALKER = "HA HA! IT'S YOU!", -- when the stalker/king is with you, different inspect for the king statue!
 		},
 
         ARCHIVE_RESONATOR = {
@@ -4714,6 +4828,7 @@ return{
 		},
 		CARNIVALDECOR_FIGURE_KIT = "ITS CONTENTS HAVE BEEN OBFUSCATED",
 		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "ITS CONTENTS HAVE BEEN OBFUSCATED",
+		CARNIVALDECOR_FIGURE_KIT_SEASON3 = "ITS CONTENTS HAVE BEEN OBFUSCATED",
 
         CARNIVAL_BALL = "COMMENCE \"FUN\"", --unimplemented
 		CARNIVAL_SEEDPACKET = "MEAGER SUSTENANCE",
@@ -5296,7 +5411,12 @@ return{
 		SHADOWTHRALL_WINGS = "COME CLOSER SO I CAN PUNCH YOU",
 		SHADOWTHRALL_MOUTH = "KEEP SMILING...",
 
-        CHARLIE_NPC = "ALL THAT POWER AND SHE STILL CLINGS TO THAT ORGANIC FORM",
+        CHARLIE_NPC =
+        {
+            GENERIC = "ALL THAT POWER AND SHE STILL CLINGS TO THAT ORGANIC FORM", -- scene 1, first appearance of charlie to repair the gateway
+            SCENE2 = "SUSPICIOUS USER IDENTIFIED. CATASTROPHIC OUTCOME LIKELY. ASSESSMENT: FUN", -- scene 2, charlie appears again to socket the key and place the ritual down
+            SCENE3 = "SUSPICIOUS USER IDENTIFIED. CATASTROPHIC OUTCOME LIKELY. ASSESSMENT: FUN", -- scene 3, the gateway has both keys, and the sacrifice pieces are set up in the ritual, she appears to tell you to activate it
+        },
         CHARLIE_HAND = "OFFERING REQUIRED",
 
         NITRE_FORMATION = "IT GREW, BUT NOT IN A GROSS ORGANIC WAY",
@@ -5428,6 +5548,7 @@ return{
         RECORD_WORKTOBEDONE = "I FEEL NOTHING", -- Unused.
         RECORD_HALLOWEDNIGHTS = "SLIGHT TOE-TAPPING DETECTED",
         RECORD_BALATRO = "I HATE IT. PLAY IT AGAIN",
+        RECORD_ADVENT = "YOUR PATHETIC ATTEMPTS TO INFECT ME WITH HOLIDAY CHEER WILL NOT SUCCEED",
 
         ARCHIVE_ORCHESTRINA_MAIN = "THIS DEVICE OUTLIVED ITS CREATORS. AN INSPIRATION",
 
@@ -5846,7 +5967,7 @@ return{
         },
 --fallback to speech_wilson.lua 		VAULT_TELEPORTER_UNDERCONSTRUCTION = "\"This Waymark is under development for a future update.\"",
 		VAULT_ORB = "ESSENTIAL HARDWARE IDENTIFIED",
-        VAULT_LOBBY_EXIT = "ESC",
+        VAULT_LOBBY_EXIT = "TOGGLE \"ROPE\" TO MAINTAIN ACCESS",
 		VAULT_CHANDELIER_BROKEN = "MUST HAVE BEEN MOUNTED BY A FLESHBAG",
 
 		ANCIENT_HUSK = "CONFLICT RESOLVED",
@@ -6021,6 +6142,306 @@ return{
 
         YOTH_KNIGHTSTICK = "STRIDE AUGMENTATION DEVICE",
         YOTH_CHAIR_ROCKING_ITEM = "OSCILLATION UNIT", -- The chair itself uses WOOD_CHAIR inspect states.
+
+		-- Meta 6
+
+		WX78_DRONE_SCOUT = "TRY NOT TO GET LOST AGAIN, SCOTT",
+		WX78_DRONE_DELIVERY = "TRUSTY OLD DREW",
+		WX78_DRONE_ZAP = "GET 'EM, JULES",
+		WX78_DRONE_ZAP_REMOTE =
+		{
+			GENERIC = "INVALID CREDENTIALS",
+			CANUSE = "SO MUCH TO ZAP, SO LITTLE TIME",
+		},
+
+        -- All other characters but Wx-78 share one quote.
+        WX78MODULE_RADAR = "SCOTT WILL LOVE THIS",
+        WX78MODULE_STACKSIZE = "I SHALL POSSESS INFINITY",
+        WX78MODULE_DIGESTION = "THE FLESHLINGS CAN NEVER SAY I WAS NOT A GENEROUS OVERLORD",
+        WX78MODULE_SCREECH = "SPECIAL BROADCAST SYSTEM",
+        WX78MODULE_LIGHT2 = "BASK IN MY GLOW, ORGANICS!",
+        WX78MODULE_SHIELDING = "MY BEST DEFENSE IS ME!",
+        WX78MODULE_SPIN = "WELCOME TO MY DEATH CYCLONE, ORGANICS!",
+		WX78MODULE_CHESS = "CHECKMATE, FLESHLINGS!",
+
+        WX78_INVENTORYCONTAINER =
+        {
+            HELD = "BOUNDLESS SPACE", -- Held, and working as a container
+			NOPOWER = "ACCESS DENIED. INSUFFICIENT POWER", -- Held but can't open due to wx charge level too low
+            GENERIC = "RECOVERY MODE", -- It was dropped, treat it as if its broken down, and is rummagable
+        },
+
+        WX78_FOODBRICK =
+        {
+            WET = "READY FOR REDIGESTION",
+            GENERIC = "TOO DENSE FOR PROCESSING. MISSING INPUT",
+        },
+
+        WX78_BACKUPBODY =
+        {
+            GENERIC = "ARE YOU THERE, %s? YOU'RE SUCH A GOOD LISTENER", -- We are examining a claimed body belonging to a WX. We can use their display name if we want to.
+            UNCLAIMED = "NICE HARDWARE", -- We are examining an unclaimed body.
+            VIEWERS_BODY = "PATHETIC FLESHLINGS, BOUND TO THEIR ORGANIC FORM", -- We (WX) are examining our own body.
+        },
+
+        WX78_POSSESSEDBODY = "YOU'RE PERFECT",
+
+        WX78_GESTALTTRAPPER = "ONLY A WORTHY ENTITY MAY OCCUPY MY PHYSICAL FORM",
+
+        SHADOW_HEART_VEIN = "GROSS. BUT ACCEPTABLE LEVELS OF USEFULNESS",
+
+        WX78_SHADOWDRONE_DEBUFFER = "YES, VICKY! TELL ME THEIR SECRETS!",
+        WX78_SHADOWDRONE_HARVESTER = "THE WORLD IS MINE, GARY. ALL MINE",
+
+        -- Rifts 7
+        STALKER_NPC = "HE HAS SEEN THE ERROR OF HIS WAYS AND BECOME MY MINION",
+
+        MITEGLAND =
+        {
+            GENERIC = "STEAMING HOT ORGANIC INSIDES",
+            COLD = "HEAT DEPLETED",
+        },
+        MITEGLAND_COOKED = "WARNING: CENTER IS EXTREMELY HOT",
+
+        BROKEN_FUMAROLETOOLITEM = "HEAT SOURCE REQUIRED FOR REPAIRS", -- character should comment that they could melt the pieces back together by heating it.
+        FUMAROLEAXE =
+		{
+			GENERIC = "WARNING: LOSING STRUCTURAL INTEGRITY", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "HEAT OUTPUT: NEGLIGIBLE", -- The next state, its lukewarm, no cracks.
+			WARM = "AN AXE AND A HEATER. I RESPECT A MULTITASKER", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "SUPERHEATED FOR MAXIMUM EFFICIENCY", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEPICKAXE =
+		{
+			GENERIC = "WARNING: LOSING STRUCTURAL INTEGRITY", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "HEAT OUTPUT: NEGLIGIBLE", -- The next state, its lukewarm, no cracks.
+			WARM = "A PICKAXE AND A HEATER. I RESPECT A MULTITASKER", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "SUPERHEATED FOR MAXIMUM EFFICIENCY", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEHAMMER =
+		{
+			GENERIC = "WARNING: LOSING STRUCTURAL INTEGRITY", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "HEAT OUTPUT: NEGLIGIBLE", -- The next state, its lukewarm, no cracks.
+			WARM = "A HAMMER AND A HEATER. I RESPECT A MULTITASKER", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "SUPERHEATED FOR MAXIMUM EFFICIENCY", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLESHOVEL =
+		{
+			GENERIC = "WARNING: LOSING STRUCTURAL INTEGRITY", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "HEAT OUTPUT: NEGLIGIBLE", -- The next state, its lukewarm, no cracks.
+			WARM = "A SHOVEL AND A HEATER. I RESPECT A MULTITASKER", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "SUPERHEATED FOR MAXIMUM EFFICIENCY", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLE_FARM_HOE =
+		{
+			GENERIC = "WARNING: LOSING STRUCTURAL INTEGRITY", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "HEAT OUTPUT: NEGLIGIBLE", -- The next state, its lukewarm, no cracks.
+			WARM = "A GARDEN HOE AND A HEATER. I RESPECT A MULTITASKER", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "SUPERHEATED FOR MAXIMUM EFFICIENCY", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        -- This trap is a cluster of rocks gets heated and deals fire damage to creatures (including players!) on top
+        TRAP_FUMAROLE =
+        {
+            HELD = "READY TO DEPLOY BURNING ROCKS", -- When held in the inventory.
+            GENERIC = "TRAP IS IN COOLDOWN", -- Coldest state, the trap is ineffective.
+            WARM = "THE FLESHLING FOOT FRYER 5000", -- Warm, a bit red hot, it does some damage.
+            HOT = "HOT ENOUGH TO BURN THE MEAT FROM FLESHLING BONES", -- Super hot, it's doing full fire damage.
+        },
+
+        HEALINGSALVE_FUMAROLE = "THIS GROSS GOO PREVENTS OVERHEATING",
+
+		VAULT_PILLAR_GUARD = "GIVE UP YOUR PETTY ALLEGIANCES AND JOIN ME!",
+		VAULT_PILLAR_GUARD_CRAFTED = "SENTRY UNIT ACTIVE",
+		VAULT_PILLAR_GUARD_DORMANT = "STRUCTURALLY SOUND",
+		VAULT_PILLAR_GUARD_DORMANT_CRAFTED = "IT LACKS POWER",
+		VAULT_PILLAR_GUARD_CONSTR = "COMPONENTS REQUIRED",
+		VAULT_PILLAR_GUARD_CONSTR_PLANS = "DETERMINING OPTIMAL PLACEMENT",
+		VAULT_CRAWLER =
+		{
+			GENERIC = "LOCATED MISSING COMPONENT",
+			SOCKETED = "UNIT DOCKED",
+		},
+
+        VAULT_DECON_DOOR = "IT LOOKS LIKE A PRIMITIVE DECONTAMINATION ROOM",
+        VAULT_DECON_MISTER = "IT HAS IDENTIFIED SHADOWS AS A CONTAMINANT",
+		VAULT_KEY_ACTIVATOR = "POWER SOURCE REQUIRED",
+		VAULT_CRAWLER_LEVER = "ENGAGE!",
+        VAULT_KEY = "PASSKEY ACQUIRED",
+        VAULT_KEY_PEDESTAL =
+        {
+            GENERIC = "I CLAIM IT", -- Keystone is on it, ready to take
+            PICKED = "IT HAS BEEN CLAIMED", -- No more keystone on it, we already took it, or someone else did.
+        },
+        VAULT_ORB_REFINED = "TELEPORTATION COMPONENT",
+        VAULT_PILLAR_GUARD_PIECE = "SENTRY UNIT COMPONENT",
+        VAULT_REFINER_PEDESTAL = "YOU'VE CHANGED",
+
+        VAULT_COMPASS =
+        {
+            GENERIC = "CALCULATING ROUTE", -- Pointing us to the teleporters leading to the key room
+            NOTVAULT = "ERROR: INVALID LOCATION", -- We're not in the vault, so its in an ineffective state.
+            KEYROOM = "ARRIVED AT DESTINATION", -- We're already in the key room! Compass marker is in a success state.
+        },
+
+        CEILING_ROPE = "PRIMITIVE BUT NECESSARY",
+        VAULT_KEY_EXIT = "NO RETURN FUNCTION",--There's no where to tie a rope. Exit, but no re-entry.
+
+        -- Crow Carnival 2026
+
+        CARNIVALGAME_GOLFGAME_KIT_EASY = "HOW INSULTING",
+        CARNIVALGAME_GOLFGAME_KIT_MEDIUM = "STANDARD DIFFICULTY SETTING",
+        CARNIVALGAME_GOLFGAME_KIT_HARD = "HARD MODE... FOR FLESHLINGS",
+        CARNIVALGAME_GOLFGAME_KIT_DIY = "CUSTOM COURSE GENERATOR",
+
+        CARNIVALGAME_GOLF_TEE =
+        {
+            GENERIC = "INPUT REQUIRED: TOKEN",  -- Ready to take a game token, reference other carnival game strings
+            PLAYING = "GAME IN PROGRESS", -- The game is active and in play
+            INACTIVE = "MISSING COMPONENT: FLAGHOLE", -- The game token slot is covered, due to the course not being fully complete (e.g. hole marker isn't placed)
+        },
+        CARNIVALGAME_GOLF_HOLE = "OBJECTIVE IDENTIFIED",
+
+        CARNIVALGAME_GOLF_TEE_KIT = "ORIGIN POINT",
+        CARNIVALGAME_GOLF_HOLE_KIT = "DESTINATION POINT",
+
+        CARNIVALGAME_GOLFCLUB = "MINIMAL ENERGY INPUT REQUIRED FOR SUCCESSFUL OPERATION",
+        CARNIVALGAME_GOLFBALL = "OPTIMIZED FOR ROLLING BEHAVIOR",
+
+        CARNIVALGAME_GOLFPROP_FENCE = "BALL CONTAINMENT SYSTEM",
+
+        CARNIVALGAME_GOLFPROP_SPINNER = "ANGULAR MOTION SYSTEM FOR INCREASED CHAOS", -- All 4 spin plates(size/rotation) use the same inspect
+        CARNIVALGAME_GOLFPROP_CUTOUT = "FUNCTION: INTERRUPT BALL TRAJECTORY, IRRITATE ME", -- All 10 prop wood cutouts use the same inspect
+        CARNIVALGAME_GOLFPROP_MOVINGWALL = "PATTERN DETECTED, TIMING CRITICAL", -- All colored moving walls use this space inspect
+
+        CARNIVALGAME_GOLFPROP_WORMHOLE = "SYSTEM BYPASSES COURSE STRUCTURE", -- a fake wormhole, that lets the ball travel to another random wormhole
+
+        CARNIVALGAME_GOLFPROP_SPRING = "PATH OVERRIDE DEVICE", -- spring that pops up to launch the ball
+
+        CARNIVALGAME_GOLFPROP_FAN = "AIRFLOW DEVICE. ANNOYING", -- fan that blows wind and pushes in a direction
+
+        -- Rifts 8
+
+        ROCKY_BOSS =
+        {
+            GENERIC = "IMPRESSIVE EXOSKELETON",
+            BOULDER = "IRREGULAR GEOLOGICAL FORMATION", -- in boulder form
+            ACID = "CORROSIVE DEPOSITS ACCUMULATING",
+        },
+		ROCKY_BOSS_SHADOW = "EXOSKELETON CORRUPTED",
+        BAT_BOSS =
+        {
+            GENERIC = "OVERGROWN BLOODSUCKING FLYING FLESHSACK",
+            ACID = "THREAT LEVEL ELEVATED",
+        },
+		BAT_BOSS_SHADOW = "INFECTED WITH SHADOW DISEASE",
+
+        BATBOSSCAVE =
+        {
+            GENERIC = "DISGUSTING FLESHY OCCUPANT DETECTED", -- boss bat is inside,
+            VACANT = "NO LIFEFORMS DETECTED", -- boss bat is not inside anymore
+        },
+
+        WORM_BOSS_SHADOW = "VILE FLESH ROTTED INSIDE AND OUT",
+
+        ARMOR_ROCKY = "MORE ARMOR? YES",
+        BAT_BOSSCORPSEHAT = "I MAY NEVER RECOVER FROM WEARING THAT ON MY HEAD",
+
+        ATRIUM_RITUAL_ORGAN_ROCKY =
+        {
+            GENERIC = "LETHAL IMPLEMENT DETACHED",
+            IN_RITUAL = "DISGUSTING PAYLOAD SECURED", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_BAT =
+        {
+            GENERIC = "GROTESQUE VOCAL MODULE",
+            IN_RITUAL = "DISGUSTING PAYLOAD SECURED", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_WORM =
+        {
+            GENERIC = "POOPSACK FROM A FLESHSACK",
+            IN_RITUAL = "DISGUSTING PAYLOAD SECURED", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+
+		CHARLIE_BOSS = "HOST CORRUPTED",
+		SHROUDEN =
+		{
+			GENERIC = "KNEEL BEFORE ME. I MAY PERMIT YOUR ESCAPE",
+			PUDDLE = "PREPARE TO BE STEPPED ON, STUPID EYE",
+		},
+
+        CHARLIEARENA_SPIKE = "OBSTACLES",
+
+        KING_CANE =
+        {
+            GENERIC = "FIT FOR A KING... ME", -- has a gem slotted in
+            EMPTY = "MISSING COMPONENT", -- can socket a gem inside (can be heavy on hint)
+        },
+        QUEEN_TORCH = "ONLY FLESHBAGS FEAR DARKNESS. SO IT'S MINE",
+        
+        CHARLIEARENA_TELEPORTER = "LEAVE NO ITEMS BEHIND",
+
+        MASK_CHARLIE_BOSSHAT = "SPECIMEN DEFEATED. TROPHY ACQUIRED",
+
+        -- Halloween 2026
+		FRANKEN_PIG = "A DISGUSTING CONFIGURATION OF SPARE PARTS",
+		MUMMY_MERM = "IS IT ATTEMPTING TO COVER ITS HIDEOUS MEAT BODY? GOOD",
+		VAMPIRE_BUNNY = "WHERE DID IT GET THAT CAPE?",
+        LEAFPILE = "FILTHY TREES LITTERING EVERYWHERE",
+        PUMPKIN_BOMB = "DETONATION WILL ENHANCE FESTIVE ATMOSPHERE", -- heavy and does knockback on its explosion, sends out pumpkin chunks on explode
+        WITCHBROOM =
+        {
+            GENERIC = "CHORES ARE BENEATH ME", -- normal version
+            LIVING = "BROOM IS CORRUPTED"
+        },
+
+		HALLOWEEN_ORNAMENT_7 = "IT BELONGS ON THE AWFUL TREE", -- frankenswine
+		HALLOWEEN_ORNAMENT_8 = "TREE ATTACHMENT", -- mummy merm
+		HALLOWEEN_ORNAMENT_9 = "SUPPOSEDLY THIS WILL INDUCE FEAR IN ORGANICS", -- vampire bunnyman
+		HALLOWEEN_ORNAMENT_10 = "PLEASINGLY ARTIFICIAL", -- hound batilisk
+
+        -- Winter's Feast 2026
+        WINTERSFEASTCANDLE =
+        {
+            GENERIC = "FESTIVE BEACON DEPLOYMENT RECOMMENDED AT NIGHT",
+            UNLIT = "CANDLE NEEDS... CHEER. FEELINGS... ERRORERROR",
+            SUSPENDED = "INSUFFICIENT TIME. WILL INITIATE EARLIER TOMORROW NIGHT", -- Keep in sync with WINTERSFEASTCANDLE_NOTIME.
+            CAVE = "CANDLE WILL NOT IGNITE AT THIS DEPTH.",
+        },
+
+        WINTERSFEASTBUG =
+        {
+            GENERIC = "I CAN RELATE, BUT YOU STILL MUST DIE",
+            FRIENDLY = "I ACCEPT YOUR LOYALTY",
+        },
+
+        WINTERSFEASTBUG_SHELL = "EXOSKELETON WEAPONIZES SOUNDWAVES. RESPECTABLE",
+        WINTERSFEASTSTOCKING =
+        {
+            GENERIC = "FILTHY SOCK FOR A FILTHY TREE", -- empty stock, can have a hint to put it on tree
+            FULL = "IF CONTENTS GOOD, THEN MINE. ELSE: FLESHLING", -- full of something (could be nice, or could be bad)
+        },
+        WINTERSFEASTPOKER = "YESSSS",
+        WINTERSFEASTBUG_ORNAMENT = "I'LL ALLOW IT",
+        WINTERSFEASTBUG_BUGBELL = "I WILL RING IN HOLIDAY FEAR",
+        SINGINGSHELL_WINTERSFEASTBUG = "NEED TO FIND MORE MENACING TONE",
+        SINGINGSHELL_WINTERSFEASTBUG_ITEM = "NEED TO FIND MORE MENACING TONE",
+
+        HERMITCRABTEA_WINTERSFEAST = "WHY IS IT SO CHEERFUL?", -- winter exclusive tea that pearl sells, gives a buff to freeze enemies when attacking when drunk
+
+        ARMOR_WINTERSFEASTBUG = "THANKS FOR THE EXOSKELETON, FILTHY NOISY ORGANIC",
+		ICESKATERHAT =
+		{
+			GENERIC = "AGGRESSIVE, SHARP... I HATE THAT I LIKE IT",
+			BROKEN = "COOLANT REQUIRED",
+		},
+		ICESKATER_WFHAT = "WHO DARES TO MOCK ME?",
+
+        MAPSCROLL_WHIRLPOOL = "NAVIGATIONAL ROUTE TO MASSIVE WHIRLPOOL ACQUIRED",
     },
 
     DESCRIBE_GENERIC = "ERROR: UNKNOWN",
@@ -6045,6 +6466,4 @@ return{
     },
 
     WENDY_SKILLTREE_EASTEREGG = "only_used_by_wendy",
-
-
 }

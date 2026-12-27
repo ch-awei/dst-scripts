@@ -175,12 +175,7 @@ local function OverrideUnreelRateFn(inst, rod)
 end
 
 local function OnSetRod(inst, rod)
-	if rod ~= nil then
-		inst:AddTag("scarytooceanprey")
-	else
-		inst:RemoveTag("scarytooceanprey")
-	end
-
+	inst:AddOrRemoveTag("scarytooceanprey", rod ~= nil)
 	SpawnPrefab("splash").Transform:SetPosition(inst.Transform:GetWorldPosition())
 end
 
@@ -191,8 +186,10 @@ local function OnPicked(inst, picker)
 		local loot = weighted_random_choice(weighted_loot)
 		SpawnPrefab(loot).Transform:SetPosition(x, y, z)
 	end
-	if IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS) and TryLuckRoll(picker, TUNING.HALLOWEEN_ORNAMENT_FLOTSAM_CHANCE, LuckFormulas.LootDropperChance) then
-		SpawnPrefab("halloween_ornament_"..tostring(math.random(NUM_HALLOWEEN_ORNAMENTS))).Transform:SetPosition(x, y, z)
+	if IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS) then
+		if TryLuckRoll(picker, TUNING.HALLOWEEN_ORNAMENT_FLOTSAM_CHANCE, LuckFormulas.LootDropperChance) then
+			SpawnPrefab("halloween_ornament_"..tostring(math.random(NUM_HALLOWEEN_ORNAMENTS))).Transform:SetPosition(x, y, z)
+		end
 	end
 
     SpawnPrefab("flotsam_break").Transform:SetPosition(x, y, z)

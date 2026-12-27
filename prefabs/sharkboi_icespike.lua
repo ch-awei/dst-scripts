@@ -20,7 +20,7 @@ SetSharedLootTable("sharkboi_icespike", {
 })
 
 SetSharedLootTable("sharkboi_icespike_low", {
-	{ "ice", 0.25 },
+	{ "ice", 0.15 },
 })
 
 --------------------------------------------------------------------------
@@ -77,8 +77,13 @@ local function SpikeLaunch(inst, launcher, basespeed, startheight, startradius)
 	end
 	local sina, cosa = math.sin(angle), math.cos(angle)
 	local speed = basespeed + math.random()
-	inst.Physics:Teleport(x0 + startradius * cosa, startheight, z0 + startradius * sina)
+	if not TryTeleportToLaunchPos(inst, x0 + startradius * cosa, startheight, z0 + startradius * sina) then
+		inst.Physics:Teleport(x1, math.max(y1, startheight), z1)
+	end
 	inst.Physics:SetVel(cosa * speed, speed * 5 + math.random() * 2, sina * speed)
+	if inst.components.inventoryitem then
+		inst.components.inventoryitem:SetLanded(false, true)
+	end
 end
 
 local COLLAPSIBLE_WORK_ACTIONS =
@@ -142,9 +147,7 @@ local function DoDamage(inst)
 		if v.prefab == "ice" then
 			v:Remove()
 		else
-			if v.components.mine then
-				v.components.mine:Deactivate()
-			end
+			DeactivateInventoryItemBeforeLaunch(v)
 			if not v.components.inventoryitem.nobounce and v.Physics and v.Physics:IsActive() then
 				SpikeLaunch(v, inst, .8 + radius, radius * .4, radius + v:GetPhysicsRadius(0))
 			end
@@ -169,7 +172,7 @@ end
 
 local function OnWork(inst, worker, workleft)
 	if workleft <= 0 then
-		if worker and (worker:HasTag("groundspike") or worker:HasTag("shark")) then
+		if worker and worker:HasAnyTag("groundspike", "shark") then
 			inst.components.lootdropper:SetChanceLootTable("sharkboi_icespike_low")
 			inst.SoundEmitter:PlaySound("meta3/sharkboi/ice_spike_break")
 		else
@@ -189,6 +192,7 @@ local function OnWork(inst, worker, workleft)
 		if math.random() < 0.5 then
 			inst.AnimState:SetScale(-1, 1)
 		end
+		inst.OnEntitySleep = inst.Remove
 		inst:ListenForEvent("animqueueover", inst.Remove)
 	else
 		RefreshWorkLevel(inst, workleft)
@@ -373,7 +377,11 @@ local function EndTask(inst, flip)
 	inst[taskname]:Cancel()
 	inst[taskname] = nil
 	if not (inst.task_R or inst.task_L) then
-		inst:Remove()
+		if inst.pool then
+			inst.pool:Recycle(inst)
+		else
+			inst:Remove()
+		end
 	end
 end
 
@@ -453,15 +461,7 @@ local function DoSpawnSpike(inst, data, variations, targets, flip)
 	end
 end
 
-local function tunnelfn()
-	local inst = CreateEntity()
-
-	inst:AddTag("CLASSIFIED")
-	--[[Non-networked entity]]
-	inst.persists = false
-
-	inst.entity:AddTransform()
-
+local function tunnel_RestartFx(inst)
 	local targets = {}
 
 	inst.task_R = inst:DoPeriodicTask(SPAWN_PERIOD, DoSpawnSpike, 0, {
@@ -479,6 +479,32 @@ local function tunnelfn()
 		next_drift_change = math.random(2, 3),
 		next_sfx = math.floor(SFX_PERIOD / 2),
 	}, GenerateVariationsPool(), targets, true)
+end
+
+local function tunnel_StopFx(inst)
+	if inst.task_R then
+		inst.task_R:Cancel()
+		inst.task_R = nil
+	end
+	if inst.task_L then
+		inst.task_L:Cancel()
+		inst.task_L = nil
+	end
+end
+
+local function tunnelfn()
+	local inst = CreateEntity()
+
+	inst:AddTag("CLASSIFIED")
+	--[[Non-networked entity]]
+	inst.persists = false
+
+	inst.entity:AddTransform()
+
+	inst.RestartFx = tunnel_RestartFx
+	inst.StopFx = tunnel_StopFx
+
+	inst:RestartFx()
 
 	return inst
 end

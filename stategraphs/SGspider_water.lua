@@ -23,7 +23,9 @@ local events =
     CommonHandlers.OnWakeEx(),
     CommonHandlers.OnFreeze(),
 	CommonHandlers.OnElectrocute(),
+	CommonHandlers.OnKnockback(),
     CommonHandlers.OnHop(),
+	CommonHandlers.OnFallInVoid(),
     CommonHandlers.OnDeath(),
 
 	EventHandler("attacked", function(inst, data)
@@ -31,7 +33,7 @@ local events =
 		if inst.components.health and not inst.components.health:IsDead() then
 			if CommonHandlers.TryElectrocuteOnAttacked(inst, data) then
 				return
-			elseif not inst.sg:HasStateTag("electrocute") then
+			elseif not inst.sg:HasAnyStateTag("electrocute", "knockback") or inst.sg:HasStateTag("caninterrupt") then
 				inst.sg:GoToState("hit") -- can still attack
 			end
         end
@@ -235,16 +237,7 @@ local states =
                     inst.SoundEmitter:PlaySound("turnoftides/common/together/water/swim/walk_water_med")
 
                     -- Spawn a wake opposite of our movement direction
-                    local wake = SpawnPrefab("boat_water_fx")
-                    local rotation = inst.Transform:GetRotation() - 180
-                    local reverse_rot = rotation - math.floor(rotation/360)*360
-
-                    local theta = reverse_rot * DEGREES
-                    local pos = inst:GetPosition() + (Vector3(math.cos(theta), 0, -math.sin(theta)) * 0.5)
-
-                    wake.Transform:SetPosition(pos:Get())
-                    wake.Transform:SetRotation(reverse_rot - 90)
-                    wake.AnimState:SetScale(0.7, 0.7)
+					inst:PushWaterFx()
                 end
             end),
         },
@@ -466,7 +459,7 @@ local states =
 
     State {
         name = "trapped",
-		tags = { "busy", "trapped", "noelectrocute" },
+		tags = { "busy", "trapped", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
             inst.Physics:Stop()
@@ -484,7 +477,7 @@ local states =
 
     State {
         name = "mutate",
-		tags = { "busy", "mutating", "noelectrocute" },
+		tags = { "busy", "mutating", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
             inst.Physics:Stop()
@@ -507,7 +500,7 @@ local states =
 
     State {
         name = "mutate_pst",
-		tags = { "busy", "mutating", "noelectrocute" },
+		tags = { "busy", "mutating", "noelectrocute", "noknockback" },
 
         onenter = function(inst)
             inst.Physics:Stop()
@@ -536,6 +529,7 @@ CommonStates.AddSleepExStates(states,
 })
 CommonStates.AddFrozenStates(states)
 CommonStates.AddElectrocuteStates(states)
+CommonStates.AddKnockbackStates(states)
 CommonStates.AddAmphibiousCreatureHopStates(states,
 { -- config
     swimming_clear_collision_frame = 5*FRAMES,
@@ -564,6 +558,7 @@ nil,
         end),
     }
 })
+CommonStates.AddVoidFallStates(states)
 
 CommonStates.AddWalkStates(states)
 

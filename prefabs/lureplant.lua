@@ -343,10 +343,11 @@ local function fn()
     inst:AddTag("lureplant")
     inst:AddTag("hostile")
     inst:AddTag("veggie")
-	inst:AddTag("lifedrainable")
     inst:AddTag("wildfirepriority")
     inst:AddTag("NPCcanaggro")
 	inst:AddTag("NPC_workable")
+    inst:AddTag("plantcreature")
+    inst:AddTag("nolife") -- doesn't really die or get hurt, just reduced to a lesser form(the bulb)
 
     inst.MiniMapEntity:SetIcon("eyeplant.png")
 
@@ -409,8 +410,10 @@ local function fn()
 
     MakeLargeBurnable(inst)
     MakeMediumPropagator(inst)
+    inst.components.burnable:SetBurnTime(30 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
-    MakeHauntableIgnite(inst, TUNING.HAUNT_CHANCE_OCCASIONAL)
+    MakeHauntableIgnite(inst)
     AddHauntableCustomReaction(inst, OnHaunt, false, false, true)
 
     inst.OnLoad = OnLoad

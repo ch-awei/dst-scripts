@@ -106,6 +106,7 @@ function Tune(overrides)
         DARK_SPAWNCUTOFF = 0.1,
 
 		DEFAULT_ATTACK_RANGE = 2,
+		DEFAULT_HIT_ARC = 180, --legacy content does not have hit arc by default; but use this as default value when adding one.
 		DEFAULT_HIT_RECOVERY = .75,
 		DEFAULT_PROJECTILE_HIT_RECOVERY_MULTIPLIER = 2,
 		DEFAULT_PROJECTILE_MAX_HITREACTS_MULTIPLIER = 0,
@@ -147,9 +148,9 @@ function Tune(overrides)
         WX78_MAX_HUNGER = 200,
         WX78_MAX_SANITY = 300,
 
-        WX78_HEALTH = 125,
-        WX78_HUNGER = 125,
-        WX78_SANITY = 150,
+        WX78_HEALTH = 100,
+        WX78_HUNGER = 100,
+        WX78_SANITY = 100,
 
         HAMMER_LOOT_PERCENT = .5,
         BURNT_HAMMER_LOOT_PERCENT = .25,
@@ -201,7 +202,7 @@ function Tune(overrides)
         BLUEAMULET_FUEL = total_day_time * 0.75,
         BLUEGEM_COOLER = -20,
 
-        PURPLEAMULET_FUEL = total_day_time * 0.4,
+        PURPLEAMULET_FUEL = seg_time * 8,
 
         YELLOWAMULET_FUEL = total_day_time,
         YELLOWSTAFF_USES = 20,
@@ -631,6 +632,7 @@ function Tune(overrides)
         SLURTLE_TARGET_DIST = 10,
         SLURTLE_SHELL_ABSORB = 0.95,
         SLURTLE_DAMAGE_UNTIL_SHIELD = 150,
+        SLURTLE_HIT_ARC = 120,
 
         SLURTLE_EXPLODE_DAMAGE = 300,
         SLURTLESLIME_EXPLODE_DAMAGE = 50,
@@ -668,6 +670,7 @@ function Tune(overrides)
         LIGHTNING_GOAT_FOLLOW_TIME = 30,
         LIGHTNING_GOAT_MATING_SEASON_BABYDELAY = total_day_time*1.5,
         LIGHTNING_GOAT_MATING_SEASON_BABYDELAY_VARIANCE = 0.5*total_day_time,
+        LIGHTNING_GOAT_ENABLED = true,
 
 		LIGHTNINGGOATHERD_MAX_SIZE = 6,
 
@@ -747,6 +750,8 @@ function Tune(overrides)
         BUZZARD_REGEN_PERIOD = total_day_time*3*multiplayer_wildlife_respawn_modifier,
         BUZZARD_SPAWN_PERIOD = seg_time*1.5,
         BUZZARD_SPAWN_VARIANCE = seg_time*0.5,
+        BUZZARDSPAWNER_ENABLED = true,
+        BUZZARDSPAWNER_MAX_CHILDREN = { 1, 2 },
 
         FREEZING_KILL_TIME = 120,
         STARVE_KILL_TIME = 120,
@@ -773,6 +778,9 @@ function Tune(overrides)
         GHOST_GRAVESTONE_CHANCE = 0.05,
         GHOST_FOLLOW_DSQ = 30 * 30, -- Used in ghost.lua and ghostbrain.lua
         GHOST_SISTURN_CHANCE_PER_DECOR = 0.05,
+        GHOST_MOUND_DIG_CHANCE = 0.1,
+        GHOST_MOUND_MAXCHILDREN = 1,
+        GHOST_ENABLED = true,
 
         COOKINGRECIPECARD_GRAVESTONE_CHANCE = 0.1,
         SCRAPBOOK_PAGE_GRAVESTONE_CHANCE = 0.1,
@@ -980,6 +988,7 @@ function Tune(overrides)
         BAT_HEALTH = 50,
         BAT_ATTACK_PERIOD = 1,
         BAT_ATTACK_DIST = 1.5,
+		BAT_HIT_DIST = 1,
         BAT_WALK_SPEED = 8,
         BAT_TARGET_DIST = 8,
         BAT_ESCAPE_TIME = 60,
@@ -1223,6 +1232,10 @@ function Tune(overrides)
         TEENBIRD_TARGET_DIST = 8,
 		TALLBIRD_LAY_EGG_TIME_MIN = 3 * total_day_time,
 		TALLBIRD_LAY_EGG_TIME_VAR = 2 * total_day_time,
+        TALLBIRDNEST_REGEN_PERIOD = 5 * total_day_time,
+        TALLBIRDNEST_SPAWN_PERIOD = 0,
+        TALLBIRDNEST_MAX_CHILDREN = 1,
+        TALLBIRDNEST_ENABLED = true,
 
         SMALLBIRD_HEALTH = 50,
         SMALLBIRD_DAMAGE = 10,
@@ -1455,6 +1468,14 @@ function Tune(overrides)
 
             CARPENTRY_STATION_STONE = TechTree.Create({
                 CARPENTRY = 3,
+            }),
+
+            VAULT_REFINER_PEDESTAL = TechTree.Create({
+                VAULT_REFINE = 1,
+            }),
+
+            CARNIVALGAME_GOLFGAME = TechTree.Create({
+                CARNIVAL_GOLFPROPS = 1,
             }),
 		},
 
@@ -1717,6 +1738,7 @@ function Tune(overrides)
         SPIDERHAT_RANGE = 12,
         ONEMANBAND_PERISHTIME = 6*seg_time,
         ONEMANBAND_RANGE = 12,
+        ONEMANBAND_MAXFOLLOWERS = 10,
         HEATROCK_NUMUSES = 8,
 
         GRASS_UMBRELLA_PERISHTIME = 2*total_day_time*perish_warp,
@@ -1899,6 +1921,11 @@ function Tune(overrides)
         ARMOR_VOIDCLOTH_SETBONUS_PLANARDAMAGE_MAX = 24,
         ARMOR_VOIDCLOTH_SETBONUS_PLANARDAMAGE_MAX_HITS = 6,
         ARMOR_VOIDCLOTH_SETBONUS_PLANARDAMAGE_DECAY_TIME = 3,
+
+        ARMOR_ROCKY = wilson_health*10*multiplayer_armor_durability_modifier,
+        ARMOR_ROCKY_ABSORPTION = .95*multiplayer_armor_absorption_modifier,
+        ARMOR_ROCKY_SLOW = 0.7,
+        ARMOR_ROCKY_KNOCKBACK_BLOCKED_DAMAGE = (wilson_health*10*multiplayer_armor_durability_modifier) / 20,
 
         PANFLUTE_SLEEPTIME = 20,
         PANFLUTE_SLEEPRANGE = 15,
@@ -2202,6 +2229,7 @@ function Tune(overrides)
 
         MOISTURE_SANITY_PENALTY_MAX = -100/(day_time*6), -- Was originally 10 days
 
+        CRAZINESS_TINY = -100/(day_time*4),
         CRAZINESS_SMALL = -100/(day_time*2),
         CRAZINESS_MED = -100/(day_time),
 
@@ -2368,18 +2396,21 @@ function Tune(overrides)
         ROCKY_SPAWN_DELAY = 4*total_day_time,
         ROCKY_SPAWN_VAR = 0,
 
-        ROCKY_DAMAGE = 75,
+		ROCKY_DAMAGE = 75, -- scaled with size
+		ROCKY_ATTACK_RANGE = 2, -- scaled with size
+		ROCKY_HIT_RANGE = 3, -- scaled with size
         ROCKY_HEALTH = 1500 * 2, -- harder for multiplayer
-        ROCKY_WALK_SPEED = 2,
+		ROCKY_WALK_SPEED = 2.7, -- scaled with size
         ROCKY_MAX_SCALE = 1.2,
         ROCKY_MIN_SCALE = .75,
-        ROCKY_GROW_RATE = (1.2-.75) / (total_day_time*40),
+		ROCKY_GROW_RATE = (1.2 - 0.75) / (total_day_time * 4.8),
         ROCKY_ACIDRAIN_SHRINK_RATE = (1.2-0.75) / total_day_time,
         ROCKY_LOYALTY = seg_time*6,
         ROCKY_POLITENESS_LOYALTY_BONUS = seg_time * 2,
         ROCKY_ABSORB = 0.95,
         ROCKY_REGEN_AMOUNT = 10,
         ROCKY_REGEN_PERIOD = 1,
+		ROCKY_STAGGER_TIME = 4,
         ROCKYHERD_RANGE = 40,
         ROCKYHERD_MAX_IN_RANGE = 12,
 
@@ -2862,6 +2893,7 @@ function Tune(overrides)
 		VOIDCLOTH_BOOMERANG_SHADOW_LEVEL = 3,
 		--T4
 		THURIBLE_SHADOW_LEVEL = 4,
+        KING_CANE_SHADOW_LEVEL = 4,
 
         LIVINGTREE_CHANCE = 0.55,
         LIVINGTREE_YOUNG_WORK = 15,
@@ -3600,6 +3632,13 @@ function Tune(overrides)
             ALTERGUARDIAN_PHASE1_LUNARRIFT  = {basic=1, special="winter_ornament_boss_celestialrevenant"},
             WAGBOSS_ROBOT                   = {basic=2, special="winter_ornament_boss_warbot"},
             ALTERGUARDIAN_PHASE4_LUNARRIFT  = {basic=2, special="winter_ornament_boss_celestialscion"},
+
+            VAULT_PILLAR_GUARD  = {basic=1}, -- special ornament is only dropped by last pillar guard
+            WORM_BOSS_SHADOW    = {basic=1, special="winter_ornament_boss_shadow_worm"},
+            ROCKY_BOSS_SHADOW   = {basic=1, special="winter_ornament_boss_shadow_rocky"},
+            BAT_BOSS_SHADOW     = {basic=1, special="winter_ornament_boss_shadow_houndbat"},
+            CHARLIE_BOSS        = {basic=2, special="winter_ornament_boss_charlie"},
+            SHROUDEN            = {basic=2, special="winter_ornament_boss_shrouden"},
         },
 
         WINTERS_FEAST_LOOT_EXCLUSION =
@@ -3610,6 +3649,7 @@ function Tune(overrides)
             KLAUS = true,
             STALKER = true,
             STALKER_FOREST = true,
+            BAT_BOSS = true,
         },
 
 		WINTERS_FEAST_OVEN_BASE_COOK_TIME = night_time*.3333,
@@ -3695,6 +3735,8 @@ function Tune(overrides)
 		WINONA_STORAGE_ROBOT_FOOTPRINT = 1,
 		WINONA_STORAGE_ROBOT_POWER_LOAD_CHARGING = 0.1,
 		WINONA_STORAGE_ROBOT_LOW_FUEL_PCT = 0.02,
+
+		WINONA_WXBATTERY_COST = { fuel = total_day_time / 3 + 0.00001, shard = 1 },
 
         WINONA_BATTERY_LOW_MAX_FUEL_TIME = seg_time * 6,
         WINONA_BATTERY_LOW_FUEL_RATE_MULT = .375, --changes max fuel to last 1 full day, while still only costing 2 nitre
@@ -4260,7 +4302,7 @@ function Tune(overrides)
             {
                 RANGE = 20,
                 PROJECTILE_INITIAL_HEIGHT = 1.1,
-                AIM_ANGLE_WIDTH = 90 / RADIANS, -- must be in radians
+				AIM_ANGLE_WIDTH = 90 * DEGREES, -- must be in radians
             },
 
             BOAT_MAGNET =
@@ -5850,6 +5892,8 @@ function Tune(overrides)
 
         TREEGROWTH_NUTRIENTS            = {  8, 32,  8 },
 
+        WX78_FOODBRICK_NUTRIENTS        = {  0, 32,  0 },
+
 		WORMWOOD_MANURE_HEAL_VALUES = { 2, 3, 8, 12 },
 
 		WORMWOOD_COMPOST_HEAL_VALUES = { 4, 6, 8, 32 },
@@ -6069,6 +6113,7 @@ function Tune(overrides)
 
         SQUID_TEST_RADIUS = 80,
         SQUID_MAX_FISH = 10,
+        SQUID_MIN_COUNT = 2,
         SQUID_MAX_NUMBERS = {
             ["new"] = 6,
             ["quarter"] = 3,
@@ -6553,7 +6598,7 @@ function Tune(overrides)
         RUINS_CAVEIN_OBSTACLE_FALL_DAMAGE = 40,
 
         -- WX78 Refresh
-        WX78_MAXELECTRICCHARGE = 6,
+        WX78_MAXELECTRICCHARGE = 6, -- Deprecated, use WX78_INITIAL_MAXCHARGELEVEL
         WX78_MINACCEPTABLEMOISTURE = 15,
         WX78_HUNGRYCHARGEDRAIN_TICKTIME = 300 * FRAMES,
         WX78_CHARGE_REGENTIME = 3*seg_time,
@@ -6569,7 +6614,7 @@ function Tune(overrides)
         WX78_MIN_MOISTURE_DAMAGE = -0.60,     -- Damage per second
         WX78_PERCENT_MOISTURE_DAMAGE = -1.2,
 
-        WX78_MAXHEALTH_BOOST = 50,
+        WX78_MAXHEALTH_BOOST = 40,
 
         WX78_MAXSANITY1_BOOST = 40,
 
@@ -6589,14 +6634,17 @@ function Tune(overrides)
         WX78_COLD_ICEMOISTURE = 94, -- Kind of 95; the moisture badge presentation makes this work better.
         WX78_COLD_ICECOUNT = 2,
 
-        WX78_PERISH_COLDRATE = 0.75,
-        WX78_PERISH_HOTRATE = 1.25,
+        WX78_PERISH_COLDRATE = 0.75, -- Deprecated for WX78_PERISH_RATE_MODULELEAN.
+        WX78_PERISH_HOTRATE = 1.25, -- Deprecated for WX78_PERISH_RATE_MODULELEAN.
 
-        WX78_TASERDAMAGE = 20,
+        WX78_PERISH_RATE_MODULELEAN = 0.25,
 
-        WX78_LIGHT_BASERADIUS = 3.5,
-        WX78_LIGHT_EXTRARADIUS = 1.5,
+        WX78_TASERDAMAGE = 20, -- This causes a chain stun to nearby targets when the primary target is damaged.
 
+        WX78_LIGHT_BASERADIUS = 3.5, -- Deprecated.
+        WX78_LIGHT_EXTRARADIUS = 1.5, -- Deprecated.
+
+        -- Depracated ranges, these were used inconsistently together...
         WX78_MUSIC_TENDRANGE = 12,
         WX78_MUSIC_AURADSQ = 256,
         WX78_MUSIC_UPDATERATE = 144*FRAMES,
@@ -6606,9 +6654,9 @@ function Tune(overrides)
         WX78_BEE_TICKPERIOD = seg_time,
         WX78_BEE_HEALTHPERTICK = 5.0,
 
-        WX78_MAXHEALTH2_MULT = 3.0, -- A multiplier on WX78_MAXHEALTH_BOOST
+        WX78_MAXHEALTH2_MULT = 2.5, -- A multiplier on WX78_MAXHEALTH_BOOST
 
-        WX78_CHARGING_FOODS = {
+        WX78_CHARGING_FOODS = { -- Deprecated. Set edible.chargevalue instead.
             voltgoatjelly = 1,
             voltgoatjelly_spice_chili = 1,
             voltgoatjelly_spice_garlic = 1,
@@ -7434,6 +7482,150 @@ function Tune(overrides)
                 ALLEGIANCE_VS_LUNAR_BONUS = 1.1,
                 VOIDCLOTHSCYTHE_AOE_RANGE = 2.5,
             },
+
+            WX78 = {
+                -- wx78_circuitry_betterunplug
+                HALF_MODULE_CONSUMPTION = .5,
+                -- wx78_circuitry_bettercharge
+                FASTER_CHARGE_MULTIPLIER = 2.5,
+                SAVE_CHARGE_ON_UNPLUG = 1,
+                -- wx78_circuitry_alphabuffs_1
+                MAXHUNGER_SLOWPERCENT_ALPHABUFF = 0.75,
+                MAXHUNGER1_SLOWPERCENT_ALPHABUFF = 0.95,
+                MAXSANITY1_SANITY_MOD_ALPHABUFF = 0.8,
+                MAXSANITY_SANITY_MOD_ALPHABUFF = 0.5,
+                -- wx78_circuitry_alphabuffs_2
+                MAXHEALTH_ARMOR_ALPHABUFF_2 = 0.025,
+                MAXHEALTH2_ARMOR_MULT = 2,
+                MAXHUNGER_SLOWPERCENT_ALPHABUFF_2 = 0.70,
+                MAXHUNGER1_SLOWPERCENT_ALPHABUFF_2 = 0.90,
+                MAXSANITY1_DAPPERNESS_MULT = 0.10,
+                MAXSANITY_DAPPERNESS_MULT = 0.30,
+                BEE_SHIELD_REGEN_PER_SECOND = 0.25,
+                BEE_SHIELDPERCENT = 0.2, -- how much shield dependant on max health.
+
+                -- wx78_circuitry_betabuffs_1
+                COLD_FIRE_DAMAGE_SCALE = 0.5, -- 50% per module
+                HEAT_FREEZE_RESISTANCE = 2, -- 2x per module resistance to freezing (immune to freezing at 2 fire circuits)
+                MUSIC_MAXFOLLOWERS = 10, -- 10 max followers per module
+
+                RADAR_ZAPDRONERANGE = 5,
+                RADAR_SCOUTDRONERANGE = 100,
+                RADAR_WX78_SCANNER_SCANDIST = .65, -- how close the scanner needs to be
+                RADAR_WX78_SCANNER_PLAYER_PROX = .8, -- how close the player needs to be.
+                RADAR_WAGPUNKRANGE = 6,
+                SHADOWDRONE_HARVESTER_FINDITEM_RADIUS_RADAR = 1,
+				RADAR_SHADOWDRONE_DEBUFFER_SCAN_RANGE = 0.15,
+
+                -- wx78_circuitry_betabuffs_2
+                TASER_MAXBUILDUP = 100,
+                TASER_BUILDUP_GAIN_RATE = 5,
+                TASER_BUILDUP_DRAIN_RATE_BASE = -6,
+                TASER_BUILDUP_DRAIN_BUFFER_TIME = 4,
+                TASER_BUILDUP_DAMAGE = 50, -- Remember that electric damage and wetness mult apply to this.
+                TASER_BUILDUP_RADIUS = 2,
+                TASER_EFFECT_BASE_TIME = 14,
+                TASER_EFFECT_VAR_TIME = 2,
+                TASER_EFFECT_DURATION_BASE_TIME = 1.5,
+                TASER_EFFECT_DURATION_VAR_TIME = 0.5,
+
+                TASER_BUILDUP_GAIN_RATE_MULT_PER_MODULE = 1/3,
+                TASER_BUILDUP_DRAIN_RATE_ADD_PER_MODULE = 1, -- lower base drain rate with each taser module
+                TASER_BUILDUP_RADIUS_PER_MODULE = 1,
+                -- wx78_circuitry_gammabuffs_1
+                -- wx78_circuitry_gammabuffs_2
+                -- wx78_extrabody_1
+                BACKUPBODY_WORK_REQUIRED = 3,
+                -- wx78_extrabody_2
+                -- wx78_extrabody_3
+                -- wx78_remotebodyswap
+                REMOTEBODYSWAP_DETECTION_RADIUS = 20,
+				MAPSCOUTSELECT_DETECTION_RADIUS = 10,
+                -- wx78_scoutdrone_1
+                SCOUTDRONE_MAX_COUNT = 2,
+                SCOUTDRONE_SPEED = 3,
+                SCOUTDRONE_RANGE = 200,
+                -- wx78_extradronerange
+                WX78_SCANNER_RANGE_BONUS = 3, -- This is equivalent to 3 radar boosters.
+                SCOUTDRONE_RANGE_BONUS = 300,
+                ZAPDRONE_RANGE_2 = 30,
+                SHADOWDRONE_HARVESTER_FINDITEM_RADIUS_SKILLBOOST = 3, -- 3 radar boosts
+				SHADOWDRONE_DEBUFFER_SCAN_RANGE_SKILLBOOST = 0.45, -- 3 radar boosts
+                -- wx78_deliverydrone_1
+                DELIVERYDRONE_SPEED = 30,
+                -- wx78_deliverydrone_2
+                -- wx78_zapdrone_1
+                ZAPDRONE_SPEED = 7,
+				ZAPDRONE_DAMAGE = 30,
+				ZAPDRONE_INSULATED_DAMAGE_MULT = 0.5,
+				ZAPDRONE_AGGRO_RANGE = 15,
+				ZAPDRONE_SHARE_TARGET_RANGE = 20, --share target to possessed bodies if target was within this range to me
+				ZAPDRONE_USES = 100,
+				ZAPDRONE_USE_PER_ATTACK_1 = 2,
+				ZAPDRONE_RANGE_1 = 15,
+                -- wx78_zapdrone_2
+				ZAPDRONE_USE_PER_ATTACK_2 = 1,
+
+                -- wx78_allegiance_lunar
+                ALLEGIANCE_LUNAR_RESIST = 0.9,
+                ALLEGIANCE_VS_SHADOW_BONUS = 1.1,
+                POSSESSEDBODY_TARGET_DIST = 10,
+
+                POSSESSEDBODY_LUNAR_RESIST = 0.9,
+                POSSESSEDBODY_VS_SHADOW_BONUS = 1.1,
+                POSSESSEDBODY_NEGATIVE_SANITY_AURA_MODIFIER = 2 / 3,
+                POSSESSEDBODY_DAMAGE_MULT = 0.5,
+                POSSESSEDBODY_PLANAR_DAMAGE_MULT = 0.5,
+                POSSESSEDBODY_PLANAR_SHADOW_DAMAGE_MULT = 0.25,
+
+                PLANARPOSSESSEDBODY_NEGATIVE_SANITY_AURA_MODIFIER = 1 / 3,
+                PLANARPOSSESSEDBODY_DAMAGE_MULT = 0.5,
+                PLANARPOSSESSEDBODY_PLANAR_DAMAGE_MULT = 1,
+                PLANARPOSSESSEDBODY_PLANAR_SHADOW_DAMAGE_MULT = 0.5,
+
+                -- wx78_allegiance_shadow
+                ALLEGIANCE_SHADOW_RESIST = 0.9,
+                ALLEGIANCE_VS_LUNAR_BONUS = 1.1,
+                -- SOCKETQUALITY.LOW == nightmarefuel
+                -- drones
+                SHADOWDRONE_FOLLOW_RADIUS = 4,
+                SHADOWDRONE_HARVESTER_PASSIVE_TICK_PERIOD = 1.5,
+                --
+                SHADOWDRONE_HARVESTER_LIMIT = 2,
+                SHADOWDRONE_HARVESTER_SPEED = 6,
+                SHADOWDRONE_HARVESTER_FINDITEM_RADIUS = 6,
+                --
+                SHADOWDRONE_HARVESTER_SPEED_BOOSTED = 8,
+                SHADOWDRONE_HARVESTER_LIMIT_BOOSTED = 4,
+                SHADOWDRONE_HARVESTER_FINDITEM_RADIUS_BOOSTED = 10,
+                --
+                SHADOWFUEL_DEBUFF_TIME = 20,
+                HORRORFUEL_DEBUFF_TIME = 60,
+                -- SOCKETQUALITY.MEDIUM == purehorror
+                -- SOCKETQUALITY.HIGH == shadowheart
+                -- drones
+                SHADOWDRONE_DEBUFFER_LIMIT = 3,
+				SHADOWDRONE_DEBUFFER_WALKSPEED = 6,
+				SHADOWDRONE_DEBUFFER_RUNSPEED = 7.5,
+				SHADOWDRONE_DEBUFFER_SCAN_RANGE = 3,
+				SHADOWDRONE_DEBUFFER_SCAN_RANGE_MAX = 4.5,
+                --
+                SHADOWDRONE_DEBUFFER_LIMIT_BOOSTED = 4,
+				SHADOWDRONE_DEBUFFER_RUNSPEED_BOOSTED = 9,
+                --
+                SHADOWDRONE_DAMAGEMULT_PER_DRONE = 0.06,
+                -- vein harvests
+                SHADOWHEART_WORK_NEEDED = 2,
+                SHADOWHEART_SPAWN_PERIOD = seg_time * 4,
+                SHADOWHEART_SPAWN_VARIANCE = seg_time,
+                SHADOWHEART_SPAWN_DENSITY_RANGE = 6,
+                SHADOWHEART_SPAWN_DENSITY_MAX = 4,
+                -- SOCKETQUALITY.PERFECT == mimicheart
+                MIMICHEART_SPAWN_PERIOD = total_day_time,
+                MIMICHEART_SPAWN_VARIANCE = seg_time * 2,
+                MIMICHEART_SPAWN_DENSITY_RANGE = 8,
+                MIMICHEART_SPAWN_DENSITY_MAX = 2,
+            }
         },
 
         WILSON_BEARD_BITS ={
@@ -7491,6 +7683,18 @@ function Tune(overrides)
         LUNARTHRALL_PLANT_VINE_LIMIT = 1,
         LUNARTHRALL_PLANT_REST_TIME = 5,
         LUNARTHRALL_PLANT_WAKE_TIME = 4,
+
+        -- 4 to 6 brightshade waves
+        -- 8 to 12 days of max lunar rift
+        LUNARTHRALL_PLANT_WAVES_TO_RELEASE_BASE = 3,
+        LUNARTHRALL_PLANT_WAVES_TO_RELEASE_VAR = 3,
+        LUNARTHRALL_PLANT_WAVES_PERIOD = 2 * total_day_time,
+        LUNARTHRALL_PLANT_WAVES_SPAWN_RANDOMVAR = 8 * seg_time,
+        LUNARTHRALL_PLANT_WAVES_PLANT_COUNT = 3,
+        LUNARTHRALL_PLANT_WAVES_ENABLED = true,
+        LUNARTHRALL_PLANT_WAVES_CANSPAWNTOOTHERPLANT = false,
+        LUNARTHRALL_PLANT_MIN_SPACE = 2.5,
+        LUNARTHRALL_PLANT_MAX_SPACE = 8,
 
         -- Rifts 2
         FUSED_SHADELING_DAMAGE = 40,
@@ -7597,6 +7801,7 @@ function Tune(overrides)
         FISSURE_TIME_THRALLS_OUT_OF_COMBAT = 15.0, -- Seconds from last hit until a thrall is considered out of combat.
         FISSURE_DREADSTONE_WORK = 6,
         FISSURE_DREADSTONE_COOLDOWN = total_day_time * 1,
+        FISSURE_SHADOWTHRALLS_ENABLED = true,
 
         RIFT_SHADOW1_QUAKER_ODDS = 0.1, -- Odds for interfering with quaker drops on players.
         RIFT_SHADOW1_QUAKER_RADIUS = 4.0, -- Radius for interfered quaker drops on players.
@@ -8095,6 +8300,7 @@ function Tune(overrides)
         SALTLICK_IMPROVED_MAX_LICKS = 480, -- 30 days @ 8 beefalo licks per day (self / (SALTLICK_DURATION * SALTLICK_BEEFALO_USES))
 
         BOATLEAK_PLUG_WETNESS = 1,
+        BOATLEAK_PLUG_WETNESS_INVENTORYITEM = 5,
 
         BOAT_LEAK_PLUGGED_TIME = 20,
         BOAT_LEAK_PLUGGED_TIME_VARIANCE = 5,
@@ -8172,14 +8378,17 @@ function Tune(overrides)
 
         -- Rifts 4
         WORM_BOSS_HEALTH = 5000,
-        WORM_BOSS_DAMAGE = 14,
-        WORM_BOSS_SPINES = 14,
+        WORM_BOSS_DAMAGE = 20, -- affected by playerdamagepercent
+        WORM_BOSS_SPINES = 20, -- affected by playerdamagepercent
         WORM_BOSS_MELEE_RANGE = 6,
         WORM_BOSS_TARGET_DIST = 40,
         WORM_BOSS_EAT_CREATURE_RANGE = 1.5,
         WORM_BOSS_EAT_RANGE = 2,
         WORM_BOSS_KNOCKBACK_RANGE = 2,
         WORM_BOSS_DAYS = 25,
+        WORM_BOSS_PLAYERDAMAGEPERCENT = 0.5,
+        WORM_BOSS_STAGGER_TIME = 6,
+        WORM_BOSS_EXPLOSIVE_MULT = 1.5, -- 50% more damage from explosives when SWALLOWED
 
         SPAWN_GELBLOBS = true, -- For world settings.
         MIN_GELBLOBS_PER_SPAWNER = 5,
@@ -8189,7 +8398,7 @@ function Tune(overrides)
         MAX_GELBLOB_DIST_FROM_SPAWNER = 12,
         MIN_GELBLOB_SPAWN_DELAY = 0.25,
         VARIANCE_GELBLOB_SPAWN_DELAY = 1,
-        COOLDOWN_GELBLOB_SPAWNER_TIME = 5 * day_time,
+        COOLDOWN_GELBLOB_SPAWNER_TIME = 5 * total_day_time,
 		GELBLOB_HEALTH = 600,
 		GELBLOB_DAMAGE = 20,
 		GELBLOB_PLANAR_DAMAGE = 20,
@@ -8300,6 +8509,7 @@ function Tune(overrides)
         RABBITKING_NAUGHTINESS_NEEDED_VARIANCE = 10,
         RABBITKING_LUCKY_ODDS = 0.01, -- Percentage of a regular rabbit upgrading to a lucky one.
         RABBITKING_LUCKY_ODDS_QUAKER = 0.1, -- Same but for quaker which is more infrequent to happen.
+        RABBITKING_ENABLED = true,
 
         -- rabbitking
         RABBITKING_RUN_SPEED = 7,
@@ -8353,7 +8563,7 @@ function Tune(overrides)
         SHADOWHEART_HOP_SPEED = 7.0,
 
         -- HallowedNights2024
-        HALLOWEEN_PUMPKINCARVER_PIGKING_TRADE_CHANCE = .15,
+        HALLOWEEN_PUMPKINCARVER_PIGKING_TRADE_CHANCE = .15, -- also from merm king
         HALLOWEEN_PUMPKINCARVER_GRAVESTONE_CHANCE = .15,
 		HALLOWEEN_PUMPKINCARVER_MAX_CUTS = 15,
 
@@ -8371,10 +8581,12 @@ function Tune(overrides)
 
         SHADOWTHRALL_PARASITE_TIMEOUT = total_day_time*5,
 
-        SHADOWTHRALL_PARASITE_WAVE_MIN = 6,
+        SHADOWTHRALL_PARASITE_WAVE_MIN = 6, -- these are number of floaters
         SHADOWTHRALL_PARASITE_WAVE_VAR = 6, --6 + 6 = 12
-
+        SHADOWTHRALL_PARASITE_WAVE_CREATURE_MIN = 5,
+        SHADOWTHRALL_PARASITE_WAVE_CREATURE_VAR = 3,
         SHADOWTHRALL_PARASITE_WAVE_ENABLED = true,
+        SHADOWTHRALL_PARASITE_WAVES_PER_RIFT = 1,
 
 		-- Winter's Feast 2024
 		SNOWMAN_MAX_DECOR = { 5, 15, 20 },
@@ -8714,6 +8926,7 @@ function Tune(overrides)
 
             ANGLE_INTERACT_WIDTH = 180 / RADIANS, -- must be in radians
         },
+        SHADOWTHRALL_CENTIPEDE_ENABLED = true,
 
         TREE_ROCK = {
             MINE = 6,
@@ -8939,6 +9152,9 @@ function Tune(overrides)
         NONSLIPGRITBOOSTED_NUMBER_OF_POOLS = 25,
         NONSLIPGRITBOOSTED_POOL_TIME = seg_time * 2,
 
+        DESICCANT_HELD_TEMPERATURE = 15, -- if owner isnt dry, this applies
+        DESSICANT_MIN_TEMPERATURE = 20,
+        DESSICANT_THRESHOLD_TEMPERATURE = 55,
         DESICCANT_DRY_RATE = 0.5,
         DESICCANTBOOSTED_DRY_RATE = 0.75,
         MOISTUREABSORBER_RAINED_ON_EFFICIENCY_MULT = 0.07,
@@ -9059,8 +9275,6 @@ function Tune(overrides)
 		HERMITCRAB_HOTSPRING_HAPPY_SOAK_TIME = 60,
 
         MOONSTORM_SPARKCHARGE_DEFAULT = 0.1,
-        NIGHTSTICK_SPARKCHARGE = 0.25,
-        NIGHTSTICK_BATTERYCHARGE = 1.0,
 
         WINTERSURPRISE_SPAWN_DELAY = total_day_time * 2,
         WINTERSURPRISE_SPAWN_DELAY_VARIANCE = total_day_time * 1,
@@ -9222,6 +9436,490 @@ function Tune(overrides)
         MONKEY_FOLLOW_PLAYER_CHANCE = 0.15,
         MONKEY_FOLLOW_PLAYER_WITH_BANANA_CHANCE = 0.6,
         --
+
+        -- Meta 6
+
+        WX78_INITIAL_MAXCHARGELEVEL = 6,
+        WX78_MAXCHARGELEVEL_SKILL = 7,
+
+        WX78_CHARGE_SMALL = 1,
+        WX78_CHARGE_MED = 3,
+        WX78_CHARGE_LARGE = 6,
+
+        WX78_MODULE_CONSUMPTION = 1,
+
+        WX78_MUSIC_RANGE = 12,
+
+        WX78_LIGHT_RADIUS_PER_MODULE = 1.25,
+
+        WX78_WATER_THRESHOLD_ADD = 5,
+
+        WX78_RADAR_EXTRA_VIEW_DIST = 5,
+
+        WX78_SCREECH_RANGE = 12,
+        WX78_SCREECH_PANIC_TIME = 8,
+        WX78_SCREECH_TIME = 2,
+        WX78_SCREECH_TIME_VAR = FRAMES * 10,
+        WX78_SCREECH_COOLDOWN = 20,
+
+        WX78_DIGESTION_SPOILED_NEEDED = 5, -- number needed to produce the brick.
+
+        WX78_SHIELDING_ARMOR = 0.2, -- 80%
+        WX78_SHIELDING_COOLDOWN = 20,
+        WX78_SHIELDING_TOTAL_DAMAGE = 100, -- we can take 100 damage before getting knocked out the state.
+        WX78_SHIELDING_MIN_TIME_COOLDOWN = 5, -- Minimum number of time we can be in the state before going off cooldown.
+
+		WX78_SPIN_AOE_DIMINISHING = 0.5,
+		WX78_SPIN_EFFICIENCY_DECAY = 0.5,
+		WX78_SPIN_EFFICIENCY_DECAY_2 = 0, --0 mult means only 1 target costs usage per swing
+		WX78_SPIN_PICK_EFFICIENCY = 0.2, --base mult for picking
+		WX78_SPIN_RUNSPEED_MULT = 0.6, --mult of current runspeed (including any speed boosts)
+		WX78_SPIN_SLIPPERY = 6,
+		WX78_SPIN_RADIUS = 2.1,
+		WX78_SPIN_START_RANGE = 3, --for attacks, start wind-up a bit early
+		WX78_SPIN_TIME_TO_DIZZY = 8,
+		WX78_SPIN_TIME_TO_DIZZY_2 = 12,
+		WX78_SPIN_DIZZY_RECOVER_TIME = 4,
+
+        WX78_FOODBRICK_FERTILIZE = day_time*0.75,
+        WX78_FOODBRICK_SOILCYCLES = 8,
+        WX78_FOODBRICK_WITHEREDCYCLES = 0.5,
+
+		CLOCKWORK_MAX_FOLLOWING = 2, --per type
+		CLOCKWORK_MAX_FOLLOWING_CHESSFRIEND = 3,
+
+        -- Rifts 7
+
+        VAULT_ORB_REFINED_DETECTION_RADIUS = 16,
+
+        PLANTMOB_BURNTIME_MULT = 4/3,
+        PLANTMOB_FIRE_DAMAGE_SCALE = 1.25,
+
+        OCEAN_AMBIENT_TEMPERATURE_PENALTY = -50,
+        OCEAN_TEMPERATURE_PENALTY_PERCENT = 1/3, -- initial temperature level(percent between min and maxtemp) when things enter ocean
+        FLOATER_HOT_SIZZLE_THRESHOLD = .25,
+
+        FUMAROLETOOL_NUMUSES = 4,
+        FUMAROLETOOL_STARTING_TEMP = 90,
+        FUMAROLETOOL_STARTING_MOISTURE_PENALTY = 60,
+        FUMAROLETOOL_MINTEMP = 0,
+        FUMAROLETOOL_MAXTEMP = 90,
+        FUMAROLETOOL_TEMP_MODIFIER = -30,
+        FUMAROLETOOL_TEMPS = { 0, 20, 40, 60 },
+        FUMAROLETOOL_LIGHTOVERRIDES = { 0, 0, .15, .35 },
+        FUMAROLETOOL_FREEZING_DAMAGE_MULTS = { 1, 1, 1.25, 2 }, -- partially frozen
+        FUMAROLETOOL_FROZEN_DAMAGE_MULTS = { 1, 1, 1.5, 3 },
+        FUMAROLETOOL_HEATING_THRESHOLD = 5,
+        FUMAROLETOOL_HEATING_MINTHRESHOLD = 2,
+
+        -- NOTES:
+        -- AXE_USES = 100,
+        -- HAMMER_USES = 75, -- 25% less than axe
+        -- SHOVEL_USES = 25, -- quarter of axe
+        -- PITCHFORK_USES = 25, -- quarter of axe
+        -- FARM_HOE_USES = 25, -- quarter of axe
+        -- PICKAXE_USES = 33, -- third of axe
+
+        FUMAROLEAXE_HEAT_ON_USE = -0.2, -- base
+        FUMAROLEPICKAXE_HEAT_ON_USE = -0.2 * 3, -- 3x more
+        FUMAROLESHOVEL_HEAT_ON_USE = -0.2 * 4, -- 4x more
+        FUMAROLEHAMMER_HEAT_ON_USE = -0.2 * (4/3), -- 1.33x more
+        FUMAROLEHOE_HEAT_ON_USE = -0.2 * 4, -- 4x more
+        FUMAROELWEAPON_HEAT_ON_USE = -0.2,
+
+        FUMAROLEAXE_EFFECTIVENESS = { 1, 1, 1.25, 1.5 },
+        FUMAROLEPICKAXE_EFFECTIVENESS = { 1, 1, 1.25, 1.5 },
+        FUMAROLESHOVEL_EFFECTIVENESS = { 1, 1, 1.25, 1.5 }, -- We have nothing that takes more than 1 work dig, so who knows how this should be balanced :shrug:
+        FUMAROLEHAMMER_EFFECTIVENESS = { 1, 1, 1.25, 1.5 },
+        -- no effectiveness for garden hoe!
+
+        TRAP_FUMAROLE_DAMAGE = 25, -- 25 fire damage every second
+        TRAP_FUMAROLE_MINTEMP = 0,
+        TRAP_FUMAROLE_MAXTEMP = 90,
+        TRAP_FUMAROLE_MAXTEMP_HELD = 25, -- a little under the threshold so we have time to be placed before changing threshold.
+        TRAP_FUMAROLE_TEMP_MODIFIER = -20,
+        TRAP_FUMAROLE_TEMPS = { 0, 30, 60 },
+        TRAP_FUMAROLE_LIGHTOVERRIDES = { 0, .125, .35 },
+        TRAP_FUMAROLE_IGNITE_TIME = seg_time * 0.5, -- multiplied by mult below depending on temperature stage, this also cooks stuff.
+        TRAP_FUMAROLE_IGNITE_MULTS = { 0, 0.5, 1 },
+        TRAP_FUMAROLE_MAX_IGNITE_ITEMS = 2, -- max items we can cook/ignite per tile
+        TRAP_FUMAROLE_TEMPERATURE_RATE = 3,
+        TRAP_FUMAROLE_PROPAGATOR_RATE = 25,
+
+        HEALINGSALVE_FUMAROLEBUFF_DURATION = seg_time * 4,
+
+		VAULT_PILLAR_GUARD_HEALTH = 6000,
+		VAULT_PILLAR_GUARD_DAMAGE = 150,
+		VAULT_PILLAR_GUARD_ATTACK_PERIOD = 3,
+		VAULT_PILLAR_GUARD_ATTACK_RANGE = 5,
+        VAULT_PILLAR_GUARD_HIT_RECOVERY = 2,
+		VAULT_PILLAR_GUARD_SPEED = 2.85,
+		VAULT_PILLAR_GUARD_MIN_STAGGER_TIME = 6,
+		VAULT_PILLAR_GUARD_MAX_STAGGER_TIME = 15,
+		VAULT_PILLAR_GUARD_STAGGER_DAMAGE_MULT = 1.5,
+		VAULT_PILLAR_GUARD_SPIN_CD = 16,
+		VAULT_PILLAR_GUARD_QUICKJUMP_CD = 12,
+		--for crafted ones (distances from home pt)
+		VAULT_PILLAR_GUARD_COMBAT_RANGE = 20,
+		VAULT_PILLAR_GUARD_DEAGGRO_DIST = 35,
+
+		VAULT_CRAWLER_HEALTH = 1000,
+		VAULT_CRALWER_DAMAGE = 40,
+		VAULT_CRAWLER_SPEED = 3,
+		VAULT_CRAWLER_ATTACK_PERIOD = 2,
+		VAULT_CRAWLER_ATTACK_RANGE = 1.2,
+		VAULT_CRAWLER_HIT_RANGE = 1.9,
+		VAULT_CRAWLER_HIT_ARC = 120,
+		VAULT_CRAWLER_ROLLING_SPEED = 2.5,
+
+		VAULT_SHADOW_SUPPRESSION_MULT = 0.025, --dmg mult for combat btwn guards/crawlers vs shadowcreatures
+
+        MAX_SECURITY_PULSE_FOLLOWING = 4,
+
+        VAULT_PILLAR_GUARD_PIECE_GOLD_VALUE = 15,
+        VAULT_PILLAR_GUARD_PIECE_ROCK_VALUE = 18, -- appease value for antlion, 6 days
+
+        -- Crow Carnival 2026
+        CARNIVALGAME_GOLFGAME_CAMERA_FOCUS_MIN = 11,
+		CARNIVALGAME_GOLFGAME_CAMERA_FOCUS_MAX = 11,
+
+        CARNIVALGAME_GOLFGAME_ARENA_RADIUS = 8,
+        CARNIVALGAME_GOLFGAME_DURATION = seg_time * 1.5,
+
+        CARNIVALGAME_GOLF_GAME_DIFFICULTY_SCORES =
+        {
+            ["easy"] = 5,
+            ["medium"] = 10,
+            ["hard"] = 15,
+        },
+        -- go up to a 2x mult when scoring under par
+        CARNIVALGAME_GOLFGAME_SCORE_MINMULT_UNDER_PAR = 1,
+        CARNIVALGAME_GOLFGAME_SCORE_MAXMULT_UNDER_PAR = 1.75,
+        CARNIVALGAME_GOLFGAME_SCORE_MULT_HOLE_IN_ONE = 2.5, -- 2.5x minigame score for a hole in one!
+
+		GOLF_AIM_ARC = 90 * DEGREES, --radians
+		GOLF_MAX_CHARGE_TICKS = 1.5 * 30,
+		GOLF_MIN_SPEED = 0,
+		GOLF_MAX_PUTT_SPEED = 10,
+		GOLF_MAX_SWING_SPEED = 11.99, -- NOTES(JBK): Bullet physics calculates at worst case 30 times a second and the golf ball diameter is 0.4 units meaning ball velocity should be less than 30 * 0.4 = 12 to avoid ball vs triangle mesh being able to teleport inside the mesh.
+		GOLFHOLE_SCORE_RANGE_SQ = 0.05 * 0.05, --ball will fully drop in at this dist
+		GOLFHOLE_MAX_SCORE_SPEED_SQ = 0.75 * 0.75, --ball can't score if faster than this
+		GOLFHOLE_MIN_ACCEL = 0.4, --drop force toward center of hole at outer lip
+		GOLFHOLE_MAX_ACCEL = 0.7, --max drop force toward center of hole
+
+        -- Rifts 8
+
+        FUMAROLEWEAPON_DAMAGE = wilson_attack, -- wilson_attack*.8
+        FUMAROLEWEAPON_SEARINGDAMAGE = { 0, 0, wilson_attack * 0.5, wilson_attack }, -- added on top of regular damage
+
+		ROCKY_BOSS_SCALE = 1.4,
+		ROCKY_BOSS_DASH_RANGE = 9, -- scaled with size
+        ROCKY_BOSS_DASH_RANGE_ACID = 6, -- scaled with size
+		ROCKY_BOSS_DAMAGE = 100,
+		ROCKY_BOSS_HEALTH = 4000,
+		ROCKY_TARGETRANGE = 10,
+		ROCKY_BOSS_DASH_CD = 4,
+
+		ROCKY_BOSS_SHADOW_HEALTH = 5000,
+		ROCKY_BOSS_SHADOW_PLANAR_DAMAGE = 20,
+
+        ROCKY_BOSS_ACIDINFUSED_MULTS =
+        {
+            DAMAGE = 0.75,
+            DAMAGE_TAKEN = 1.25,
+            SPEED = 0.75,
+        },
+
+        ROCKY_ACIDRAIN_NITRE_STARTS_PERCENT = 0.5, -- What percentage of the acid level of the rocky should it be for nitre to grow.
+        -- natural shielding, not combat shielding
+        ROCKY_SHIELD_TIME = seg_time * 2,
+        ROCKY_SHIELD_TIME_VARIANCE = seg_time * 0.5,
+
+        ROCKY_SHIELD_COOLDOWN = seg_time * 2,
+        ROCKY_SHIELD_COOLDOWN_VARIANCE = seg_time * 4,
+
+        ROCKYHERD_MAX_SIZE = 6,
+
+		BAT_BOSS_HEALTH = 1500,
+		BAT_BOSS_WALK_SPEED = 7, --Bat is 8, but scaled by 0.75
+		BAT_BOSS_DAMAGE = 50,
+		BAT_BOSS_ATTACK_PERIOD = 2,
+		BAT_BOSS_ATTACK_DIST = 2.1,
+		BAT_BOSS_HIT_DIST = 1.4,
+		BAT_BOSS_CHOMP_RANGE = 4,
+		BAT_BOSS_CHOMP_CD = 5,
+		BAT_BOSS_CHOMP_DAMAGE = 5,
+		BAT_BOSS_CHOMP_INITIAL_MULT = 2,
+		BAT_BOSS_MANNEQUINTIME = 1,
+		BAT_BOSS_NPCTIME = { 5, 8 },
+		BAT_BOSS_DRAIN_MULT = 3,
+		BAT_BOSS_STAGGER_TIME = 3,
+		BAT_BOSS_FAST_UNEQUIP_TIME = 2.5,
+		BAT_BOSS_SUMMON_PERIOD = 15,
+        BAT_BOSS_NEARBY_PLAYERS_DIST = 30,
+        BAT_BOSS_SEE_BATS_DIST = 20, -- distance of 20 to see other bats and batcaves
+        BAT_BOSS_MIN_SPAWN_TO_HOWL = 2, -- howl if we're going to at least spawn two or more
+        BAT_BOSS_BASE_NUM_SPAWN = 3,
+        BAT_BOSS_NUM_SPAWN_PER_PLAYER = 2,
+        BAT_BOSS_ACID_PERISH_INVENTORY_RATE = 8,
+
+		BAT_BOSS_SHADOW_HEALTH = 3000,
+		BAT_BOSS_SHADOW_PLANAR_DAMAGE = 20,
+		BAT_BOSS_SHADOW_CHOMP_PLANAR_DAMAGE = 2,
+		BAT_BOSS_SHADOW_CHOMP_CD = 6,
+		BAT_BOSS_SHADOW_CLONE_THRESHOLD = 0.5, --hp below this %
+		BAT_BOSS_SHADOW_CLONE_DELAY = 3, --min seconds after previous clone dies
+		BAT_BOSS_SHADOW_PERISH_PERCENT = 0.01,
+
+        ROCKY_BOSS_SPAWNDELAY_BASE = total_day_time * 15,
+        ROCKY_BOSS_SPAWNDELAY_RANDOM = total_day_time * 5,
+
+        ROCKY_BOSS_SPAWNDELAY_RETRY_BASE = total_day_time * 1.5,
+        ROCKY_BOSS_SPAWNDELAY_RETRY_RANDOM = total_day_time * 0.5,
+        SPAWN_ROCKY_BOSS = true,
+
+        BAT_BOSS_CORPSEHAT_TICK_RATE = 0.6,
+        BAT_BOSS_CORPSEHAT_TICK_VALUE = -3,
+        BAT_BOSS_CORPSEHAT_LIFESTEAL = wilson_attack * 0.2, -- same as bat bat
+        BAT_BOSS_CORPSEHAT_DAMAGE_ON_EQUIP = 10,
+        BAT_BOSS_CORPSEHAT_REGEN_PERISH_MULT = 0.0006, -- regen 0.1% per second. (0.06% per tick)
+
+        BATBOSSCAVE_REGEN_PERIOD = total_day_time * 10,
+        BATBOSSCAVE_SPAWN_PERIOD = 20,
+        BATBOSSCAVE_MAX_CHILDREN = 1,
+        BATBOSSCAVE_ENABLED = true,
+
+        BATBAT_SANITY_DRAIN_MULT = 0.5,
+        BATBAT_SETBONUS_SANITY_DRAIN_MULT = 0.25,
+
+        ACIDBATWAVE_BATBOSS_BATCOUNT = 5, -- 5 or above in a wave will also spawn the bat boss
+
+        WORM_BOSS_SHADOW_HEALTH = 6000,
+        WORM_BOSS_SHADOW_PLANAR_DAMAGE = 10,
+        WORM_BOSS_SHADOW_ENRAGED_THRESHOLD = 0.5, -- when below 50% health
+        WORM_BOSS_SHADOW_ENRAGED_STAGGER_TIME = 2,
+
+        WORM_BOSS_MAX_SPEED = 1,
+        WORM_BOSS_SHADOW_ENRAGED_MAX_SPEED = 1.5,
+
+        WORM_BOSS_RITUAL_WAVE_TIME_MULT = 0.75, -- worm boss comes in 3 quarters of the usual time
+        SHROUDEN_RITUAL_TIME = 14,
+        SHROUDEN_RITUAL_NOCHARLIE_TIME = 6,
+
+        -- tile width * SQRT2 * TILE_SCALE / 2
+        -- .5 to account for overhang
+        CHARLIE_ARENA_RADIUS = 9.5 * math.sqrt(2) * 4 / 2, -- used for temperatureoverrider
+        CHARLIE_ARENA_TEMPERATURE_OVERRIDE = 35, -- STARTING_TEMP
+
+		CHARLIE_BOSS_HEALTH = 18500,
+		CHARLIE_BOSS_WALKSPEED = 5,
+		CHARLIE_BOSS_HIT_RECOVERY = 1,
+		CHARLIE_BOSS_ATTACK_PERIOD = 3,
+		CHARLIE_BOSS_ATTACK_PERIOD2 = 2,
+		CHARLIE_BOSS_ATTACK_RANGE = 4.5,
+		CHARLIE_BOSS_COUNTERATTACK_RANGE = 14,
+		CHARLIE_BOSS_PLAYERDAMAGEPERCENT = 0.75,
+		CHARLIE_BOSS_DAMAGE = 150,
+		CHARLIE_BOSS_PLANAR_DAMAGE = 30,
+		CHARLIE_BOSS_VINE_DAMAGE = 75, --NOTE: weapons unaffected by PLAYERDAMAGEPERCENT
+		CHARLIE_BOSS_VINE_SPEED = { 9, 6 },
+		CHARLIE_BOSS_MINION_DAMAGE = 90, --NOTE: weapons unaffected by PLAYERDAMAGEPERCENT
+		CHARLIE_BOSS_PROJECTILE_DAMAGE = 25, --NOTE: weapons unaffected by PLAYERDAMAGEPERCENT
+		CHARLIE_BOSS_PROJECTILE_SPEED = { 6, 12 },
+		CHARLIE_BOSS_PROJECTILE_LIFETIME = { 16, 20 }, --seconds
+		CHARLIE_BOSS_AGGRO_DIST = 15,
+		CHARLIE_BOSS_KEEP_AGGRO_DIST = 12,
+		CHARLIE_BOSS_DEAGGRO_DIST = 30, --backup value; only used if c_spawned outside of arena
+		CHARLIE_BOSS_MODE_SWITCH_HP = 0.1, --min hp loss between mode switches
+		CHARLIE_BOSS_MODE_SWITCH_MINTIME = { 4, 6 }, --min time btwn mode switches
+		CHARLIE_BOSS_TAUNT_INTERVAL = 13, --if you take too long to trigger mode switch
+
+        SHADOWHAND_SPEED = 2,
+        SHADOWHAND_SHROUDED_SPEED = 3,
+        SHADOWHAND_SHROUDED_MAX_OUTATONCE = 3,
+        SHADOWHAND_SHROUDED_FINDLIGHT_RADIUS = 16,
+
+        CHARLIE_BOSS_RUNNER_MAXCOUNT = 12,
+        CHARLIE_BOSS_RUNNER_BASE_AMOUNT = 2, -- per tick
+        CHARLIE_BOSS_RUNNER_AMOUNT_PER_PLAYER = 0.5,
+        CHARLIE_BOSS_RUNNER_WALKSPEED = 0.8,
+        CHARLIE_BOSS_RUNNER_RUNSPEED = 9,
+        CHARLIE_BOSS_RUNNER_HEALTH = 1,
+        CHARLIE_BOSS_RUNNER_DAMAGE = 50,
+		CHARLIE_BOSS_RUNNER_TARGET_RANGE = 8,
+		CHARLIE_BOSS_RUNNER_POUNCE_RANGE = 2.5,
+
+		SHROUDEN_HEALTH = 16000,
+		SHROUDEN_WALKSPEED = 3,
+		SHROUDEN_OPTIC_BLAST_SPEED = { 9, 12 },
+		SHROUDEN_TELEPORT_SPEED = 12,
+		SHROUDEN_HIT_RECOVERY = 1.5,
+		SHROUDEN_ATTACK_PERIOD = { 3, 2.75, 2.5 }, --threat levels
+		SHROUDEN_ATTACK_RANGE = 11,
+		SHROUDEN_COUNTERATTACK_RANGE = 20,
+		SHROUDEN_DAMAGE = 225,
+		SHROUDEN_PLANAR_DAMAGE = 35,
+		SHROUDEN_SUMMONS_BONUS_PLANAR_DAMAGE = 5,
+		SHROUDEN_OPTIC_BLAST_PLANAR_DAMAGE = 40,
+		SHROUDEN_PLAYERDAMAGEPERCENT = 0.75,
+		SHROUDEN_AGGRO_DIST = 15,
+		SHROUDEN_KEEP_AGGRO_DIST = 12,
+		SHROUDEN_DEAGGRO_DIST = 30, --backup value; only used if c_spawned outside of arena
+		SHROUDEN_PORTAL_CD = { 5, 4, 3 }, --threat levels
+		SHROUDEN_OPTIC_BLAST_CD = 29,
+		SHROUDEN_TELEPORT_CD = 19,
+		SHROUDEN_TAUNT_INTERVAL = 15, --affects portal ex-summons frequency
+
+        KING_CANE_SPEED_MULT = 1.3,
+        KING_CANE_DAMAGE = wilson_attack*.5,
+        KING_CANE_MAX_CORRUPTION = 100,
+        KING_CANE_CORRUPTION_LOW = 33,
+        KING_CANE_CORRUPTION_MED = 67,
+        KING_CANE_CORRUPTION_HIGH = 100,
+        KING_CANE_CORRUPTION_DECAY_PERIOD = 12,
+        KING_CANE_CORRUPTION_DECAY_AMOUNT = -1,
+
+        KING_CANE_CORRUPTION =
+        {
+            ["redgem"] = 3,
+            ["bluegem"] = 3,
+            ["purplegem"] = 15,
+            ["orangegem"] = 5,
+            ["yellowgem"] = 15,
+            ["greengem"] = 20,
+        },
+
+        -- red and blue values aren't used, just here to say that these don't have any cooldown.
+        KING_CANE_RED_COOLDOWN = 0,
+        KING_CANE_BLUE_COOLDOWN = 0,
+        KING_CANE_PURPLE_COOLDOWN = seg_time*3,
+        KING_CANE_ORANGE_COOLDOWN = 10,
+        KING_CANE_YELLOW_COOLDOWN = seg_time*3,
+        KING_CANE_GREEN_COOLDOWN = seg_time*4,
+
+        KING_CANE_CORRUPT_NIGHTMARE_COOLDOWN = 3,
+        KING_CANE_CORRUPT_BLIGHTED_COOLDOWN = seg_time * 1,
+        KING_CANE_CORRUPT_CHESSPIECE_COOLDOWN = seg_time * 1,
+        KING_CANE_CORRUPT_FISSURE_COOLDOWN = seg_time * 4,
+
+        CHARLIEARENA_SPIKE_WORK = 4,
+        CHARLIEARENA_SPIKE_DAMAGE = 100, -- affected by playerdamagepercent
+        CHARLIEARENA_SPIKE_EXPLOSION_PLANAR_DAMAGE = 40, -- PLANAR
+		CHARLIEARENA_SPIKE_SANITY_CD = { 4, 13 },
+		CHARLIEARENA_SPIKE_LUNACY_CD = { 13, 8 },
+
+        QUEEN_TORCH_RADIUS = 16,
+        QUEEN_TORCH_RADIUS_SQ = 16*16,
+
+        SANITYMONSTERS_CHARLIEARENA_MAXPOP = 3,
+        SANITYMONSTERS_CHARLIEARENA_CHANCES = {
+            inc = 0.75,
+            dec = 0.2,
+        },
+        SANITYMONSTERS_CHARLIEARENA_POP_CHANGE_INTERVAL = 7,
+        SANITYMONSTERS_CHARLIEARENA_POP_CHANGE_VARIANCE = 7,
+
+        -- Halloween 2026
+        LEAFPILEMANAGER_SPACING = 10, -- In tiles for each world partition.
+        LEAFPILEMANAGER_DENSITY = 1, -- Max number of created leafpile prefabs to create per partition.
+        LEAFPILEMANAGER_SECONDS_PER_SPAWN = 10,
+        LEAFPILEMANAGER_SECONDS_PER_DESPAWN = 0.5,
+        LEAFPILE_TIME_TO_GROW = seg_time * 8,
+        LEAFPILE_TIME_TO_GROW_VARIANCE = seg_time * 2,
+        LEAFPILE_ADDITIONAL_LOOT_PER_STAGE_CHANCE = 0.5,
+        LEAFPILE_TRICK_SPOOK_CHANCE = 0.25, -- Chance of any trick being a spook.
+        LEAFPILE_TRICK_CHANCE = 0.25,
+        LEAFPILE_TREAT_CHANCE = 0.6,
+        LEAFPILE_SIZE_ODDS_BIAS_PER_STAGE = 0.1, -- Shifting the odds away from tricks if the pile is left to grow bigger allowing for debris to take its place.
+
+        WITCHBROOM_USES = 125,
+        WITCHBROOM_WEAPON_ATTACKWEAR = 5,
+        WITCHBROOM_LIVING_SPEED_MULT = 1.1,
+        WITCHBROOM_LOCOMOTE_WEAR = 125 / (10 * total_day_time), -- ticks every second, lasts 10 days
+
+        PUMPKIN_BOMB_RANGE = 3.5,
+		PUMPKIN_BOMB_DAMAGE = 50,
+        PUMPKIN_BOMB_SEED_CHANCE = 0.1,
+        PUMPKIN_BOMB_BUILDING_DAMAGE = 4,
+        PUMPKIN_BOMB_PIGKING_TRADE_CHANCE = 0.2, -- also from merm king
+
+		--used by: franken_pig, mummy_merm, vampire_bunny
+		HN_MONSTER_CHANCE = 0.3, -- 30% chance for monster version (during hallowed nights)
+		HN_MONSTER_HEALTH = 600,
+		HN_MONSTER_HEALTH_REGEN_PERIOD = 5,
+		HN_MONSTER_HEALTH_REGEN_AMOUNT = 5 * 600 / (total_day_time * 0.5),
+		HN_MONSTER_DAMAGE = 40,
+		HN_MONSTER_ATTACK_PERIOD = 2,
+		HN_MONSTER_TARGET_DISTSQ = 8 * 8,
+		HN_MONSTER_WALKSPEED = 0.8,
+		HN_MONSTER_RUNSPEED = 9,
+
+        -- Winter's Feast 2026
+        WINTERSFEASTCANDLE = {
+            MAX_NIGHTSBURNT = 6,
+            BUGS_MAX_SPAWNED_PER_CANDLE = 6,
+            BUGS_SIMULTANEOUSLY_RINGING_TO_BREAK_FLAME = 3,
+            BUGS_SECONDS_INITIAL_WAVE_DELAY = 4,
+            BUGS_SECONDS_INITIAL_WAVE_DELAY_VARIANCE = 1,
+            BUGS_SECONDS_PER_WAVE = 14,
+            BUGS_SECONDS_PER_WAVE_VARIANCE = 1,
+            BUGS_PER_WAVE = 2,
+            BUGS_SPAWN_RADIUS_MAX = 6 * 4, -- 4 == TILE_SCALE
+            MIN_TIME_NEEDED_TO_START_EVENT = seg_time * 2 - 5, -- The 5 seconds is a tiny bit of leeway for the player during the shortest night cycles of 2 segments.
+            EVENT_TIME = seg_time * 2.5, -- 75 seconds of defending the candle
+
+            -- these multiply per burnt night
+            EXTRA_BUGS_COUNT = 1, -- past night 3
+            BUGS_MAX_SPAWNED_INCREASE_NIGHT = 1,
+            SUBTRACT_BUG_SECONDS_PER_WAVE = -0.80, -- 0.75 * 6 = 4.5, 15 - 4.5 = 11.5
+        },
+
+        WINTERSFEASTBUG_HEALTH = 250,
+        WINTERSFEASTBUG_WALKSPEED = 1.75,
+        WINTERSFEASTBUG_RUNSPEED = 6.25,
+        WINTERSFEASTBUG_RUN_COOLDOWNTIME = 2, -- seconds to "run"(fly) again
+        WINTERSFEASTBUG_RUN_COOLDOWNTIME_ONATTACKED = 6, -- seconds to "run"(fly) again\
+        WINTERSFEASTBUG_RUN_COOLDOWNTIME_CREEPMULT = 3, -- initally it was preventing them from flying, but then you could just cheese event with creep, so at least they take a while to get back up.
+        WINTERSFEASTBUG_RUN_REDUCECOOLDOWN_ONATTACKED = 1, -- reduce flying cooldown when attacked on ground by 1
+        WINTERSFEASTBUG_DAMAGE = 40, -- 25 against players
+        WINTERSFEASTBUG_DAMAGE_PLAYER_PERCENT = .625,
+        WINTERSFEASTBUG_ATTACK_RANGE = 10,
+        WINTERSFEASTBUG_HIT_RANGE = 2,
+        WINTERSFEASTBUG_ATTACK_PERIOD = 2, -- matches regular run cooldown time (this could probably be zero since its so dependant on the run state?)
+        WINTERSFEASTBUG_ATTACK_MAXLOOPS = 14,
+        WINTERSFEASTBUG_TRACKING_ARC = 120,
+        WINTERSFEASTBUG_TRACKING_ARC_LOSS = -4, -- 4 * WINTERSFEASTBUG_ATTACK_MAXLOOPS
+        WINTERSFEASTBUG_FLY_ATTACK_MOVESPEED_BASE = 8,
+        WINTERSFEASTBUG_FLY_ATTACK_MOVESPEED_GAIN = 0.3, -- per loop, max 12 speed
+
+        WINTERSFEASTPOKER_DAMAGE = wilson_attack*.8,
+        WINTERSFEASTPOKER_USES = 150,
+        WINTERSFEASTPOKER_RANGE = 1.25, -- this is ADDED on to player attack range
+
+        HERMITCRAB_WINTERSFEASTTEA_DURATION = seg_time * 2,
+        HERMITCRAB_WINTERSFEASTTEA_COLDNESSONATTACK = 0.5, -- coldness/freezable on target attack
+        HERMITCRAB_WINTERSFEASTTEA_TEMPERATUREONATTACK = -0.75, -- temperature loss on attacker
+        HERMITCRAB_WINTERSFEASTTEA_FREEZETIME = 5, -- from the usual 10 seconds
+        HERMITCRAB_WINTERSFEASTTEA_BONUS_TEMP = -15,
+
+        WINTERSFEASTBUG_BUGBELL_USES = 6,
+        WINTERSFEASTBUG_BUGBELL_RANGE = 25,
+        WINTERSFEASTBUG_BUGBELL_MAXCOUNT = 6,
+        WINTERSFEASTBUG_BUGBELL_SUMMONCOUNT = 3,
+
+        ARMORWINTERSFEASTBUG = wilson_health*5*multiplayer_armor_durability_modifier,
+        ARMORWINTERSFEASTBUG_ABSORPTION = .8*multiplayer_armor_absorption_modifier,
+        ARMORWINTERSFEASTBUG_PANICTIME = 8,
+        ARMORWINTERSFEASTBUG_SCARERADIUS = 5.5, -- also added to owners physics radius
+
+		ICESKATER_HUNGER_RATE_MULT = 1.33,
+		ICESKATERHAT_SKATING_PERISH_RATE = 1 / total_day_time,
+		ICESKATER_WFHAT_SKATING_PERISH_RATE = 2 / total_day_time,
+		ICESKATERHAT_SKATING_PERISH_COLD_MULT = 0.5,
+
+        SUNKENCHEST_WHIRLPOOL_SCROLL_CHANCE = 0.06,
+
+        SHARKBOI_ARENA_SHADOW_WORK = 3,
     }
 
     TUNING_MODIFIERS = {}

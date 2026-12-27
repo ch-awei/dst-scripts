@@ -89,6 +89,7 @@ local assets =
 
     Asset("SOUNDPACKAGE", "sound/WX_rework.fev"),
     Asset("FILE", "sound/WX_rework.fsb"),
+    Asset("FILE", "sound/WX_rework_music.fsb"),
 
     Asset("SOUNDPACKAGE", "sound/monkeyisland.fev"),
     Asset("FILE", "sound/monkeyisland.fsb"),
@@ -173,6 +174,15 @@ local assets =
 
     Asset("SOUNDPACKAGE", "sound/yoth_2026.fev"),
     Asset("FILE", "sound/yoth_2026.fsb"),
+
+    Asset("SOUNDPACKAGE", "sound/rifts7.fev"),
+    Asset("FILE", "sound/rifts7.fsb"),
+
+    Asset("SOUNDPACKAGE", "sound/rifts8.fev"),
+    Asset("FILE", "sound/rifts8.fsb"),
+
+	Asset("SOUNDPACKAGE", "sound/wintersfeast2026.fev"),
+	Asset("FILE", "sound/wintersfeast2026.fsb"),
 
     Asset("FILE", "sound/wilton.fsb"),         -- Legacy sound that can be used in mods
     Asset("FILE", "sound/winnie.fsb"),         -- Legacy sound that can be used in mods
@@ -418,6 +428,8 @@ local assets =
     Asset("SHADER", "shaders/postprocess_none.ksh"),
     Asset("SHADER", "shaders/postprocess_bloom.ksh"),
     Asset("SHADER", "shaders/postprocess_colourcube.ksh"),
+    Asset("SHADER", "shaders/postprocess_colourcube_ringdistort.ksh"),
+    Asset("SHADER", "shaders/postprocess_colourcube_linedistort.ksh"),
     Asset("SHADER", "shaders/postprocess_distort.ksh"),
     Asset("SHADER", "shaders/postprocess_lunacy.ksh"),
     Asset("SHADER", "shaders/postprocess_moonpulse.ksh"),
@@ -438,6 +450,8 @@ local assets =
     Asset("SHADER", "shaders/anim_fade_haunted.ksh"),
     Asset("SHADER", "shaders/anim_bloom_haunted.ksh"),
     Asset("SHADER", "shaders/minimapblend.ksh"),
+
+    Asset("SHADER", "shaders/ui_ctransform.ksh"),
 
     --common UI elements that we will always need
     Asset("ATLAS", "images/ui.xml"),
@@ -490,6 +504,9 @@ local assets =
 
     Asset("ATLAS", "images/skilltree5.xml"),
     Asset("IMAGE", "images/skilltree5.tex"),
+
+    Asset("ATLAS", "images/skilltree6.xml"),
+    Asset("IMAGE", "images/skilltree6.tex"),
 
     Asset("ATLAS", "images/skilltree_icons.xml"),
     Asset("IMAGE", "images/skilltree_icons.tex"),    
@@ -571,6 +588,14 @@ local assets =
     Asset("PKGREF", "anim/dynamic/previous_skin.dyn"),
     Asset("DYNAMIC_ANIM", "anim/dynamic/random_skin.zip"),
     Asset("PKGREF", "anim/dynamic/random_skin.dyn"),
+
+    -- nineslices
+    Asset("ATLAS", "images/9slice.xml"),
+    Asset("IMAGE", "images/9slice.tex"),
+
+    -- placeholder for screengrab texture
+    Asset("ATLAS", "images/screen_capture.xml"),
+    Asset("IMAGE", "images/screen_capture.tex"),
 }
 
 require "fonts"

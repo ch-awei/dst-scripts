@@ -45,8 +45,9 @@ local function PlayAction(inst)
 					or "catfood"
 
 		if cattoyairborne and not (target.sg and (target.sg:HasStateTag("landing") or target.sg:HasStateTag("landed"))) then
-			if inst.last_play_air_time and (GetTime() - inst.last_play_air_time) < 15 then
-				return 
+			if (not target.components.cattoy or not target.components.cattoy:ShouldBypassLastAirTime())
+                and inst.last_play_air_time and (GetTime() - inst.last_play_air_time) < 15 then
+				return
 			end
 			action = BufferedAction(inst, target, ACTIONS.CATPLAYAIR)
 		else
@@ -130,6 +131,14 @@ local function WhineAction(inst)
     end
 end
 
+local RUNAWAY_FROM_PLAYER_PARAMS =
+{
+	getfn = function(inst)
+		local x, y, z = inst.Transform:GetWorldPosition()
+		return FindClosestPlayer(x, y, z)
+	end,
+}
+
 function CatcoonBrain:OnStart()
     local root =
     PriorityNode(
@@ -150,7 +159,7 @@ function CatcoonBrain:OnStart()
         IfNode(function() return GetLeader(self.inst) end, "has leader",
             FaceEntity(self.inst, GetFaceTargetFn, KeepFaceTargetFn )),
         Leash(self.inst, GetNoLeaderHomePos, LEASH_MAX_DIST, LEASH_RETURN_DIST),
-        RunAway(self.inst, "player", AVOID_DIST, AVOID_STOP, nil, nil, NO_TAGS),
+        RunAway(self.inst, RUNAWAY_FROM_PLAYER_PARAMS, AVOID_DIST, AVOID_STOP),
         Wander(self.inst, function() return self.inst:GetPosition() end, MAX_WANDER_DIST),
     }, .25)
     self.bt = BT(self.inst, root)

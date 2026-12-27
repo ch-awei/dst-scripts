@@ -60,6 +60,7 @@ local assets =
     Asset("ANIM", "anim/hunger_health_pulse.zip"),
     Asset("ANIM", "anim/spoiled_meter.zip"),
     Asset("ANIM", "anim/recharge_meter.zip"),
+    Asset("ANIM", "anim/temperature_meter.zip"),
     Asset("ANIM", "anim/inventory_fx_shadow.zip"),
     Asset("ANIM", "anim/inventory_fx_acidsizzle.zip"),
     Asset("ANIM", "anim/inventory_fx_buff_panflute.zip"),
@@ -137,6 +138,8 @@ local assets =
     Asset("ANIM", "anim/status_wx.zip"),
     Asset("ANIM", "anim/status_wet_wx.zip"),
 
+    Asset("ANIM", "anim/shrouden_overlay.zip"),
+
     -- Skill trees.
     Asset("ANIM", "anim/skills_activate.zip"),
     Asset("ANIM", "anim/skills_shadow.zip"),
@@ -153,7 +156,13 @@ local assets =
     Asset("ANIM", "anim/winona_inspectacles_fx.zip"),
     Asset("ANIM", "anim/inspectacles.zip"),
     Asset("ANIM", "anim/roseglasseshat_over.zip"),
+	Asset("ANIM", "anim/wx78_drone_zap_overlay.zip"),
     Asset("ANIM", "anim/ui_balatro.zip"),
+
+    Asset("ANIM", "anim/status_wx_chest.zip"),
+	Asset("ANIM", "anim/status_wx_chest_shadow.zip"),
+    Asset("ANIM", "anim/ui_wx78moduleremover.zip"),
+    Asset("ANIM", "anim/status_meter_wx_shield.zip"),
 
     Asset("ATLAS", "images/command_wheel.xml"),
     Asset("IMAGE", "images/command_wheel.tex"),

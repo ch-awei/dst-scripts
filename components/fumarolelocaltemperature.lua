@@ -20,8 +20,8 @@ local TILE_SEARCH_HALF_SIZE = 4
 
 local TEMPERATURE_NOISE_SCALE = .05
 local TEMPERATURE_NOISE_MAG = 16
--- 70
-local MIN_TEMPERATURE = 80
+
+local MIN_TEMPERATURE = 70
 local MAX_TEMPERATURE = 125
 local WINTER_CROSSOVER_TEMPERATURE = 75
 local SUMMER_CROSSOVER_TEMPERATURE = 90
@@ -85,10 +85,10 @@ local ForceResync = _ismastersim and function(netvar)
     netvar:set(netvar:value())
 end or nil
 
-local function CalculateVentingTemperature()
+--[[local function CalculateVentingTemperature()
     return _venting:value() and 100
         or 0
-end
+end]]
 
 local function CalculateSeasonTemperature(season, progress)
     return (season == "winter" and math.sin(PI * progress) * (MIN_TEMPERATURE - WINTER_CROSSOVER_TEMPERATURE) + WINTER_CROSSOVER_TEMPERATURE)

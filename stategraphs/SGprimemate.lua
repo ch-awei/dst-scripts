@@ -20,6 +20,7 @@ local events=
     CommonHandlers.OnLocomote(false, true),
     CommonHandlers.OnFreeze(),
 	CommonHandlers.OnElectrocute(),
+	CommonHandlers.OnKnockback(),
     CommonHandlers.OnAttacked(1),
     CommonHandlers.OnDeath(),
     CommonHandlers.OnSleep(),
@@ -71,7 +72,6 @@ local states =
             else
                 inst.AnimState:PlayAnimation("idle_loop", true)
             end
-            inst.SoundEmitter:PlaySound("monkeyisland/primemate/idle")
         end,
 
         events=
@@ -295,21 +295,11 @@ local states =
 
 CommonStates.AddWalkStates(states,
 {
-    starttimeline =
-    {
-
-    },
-
 	walktimeline =
     {
         TimeEvent(0, PlayFootstep),
         TimeEvent(12 * FRAMES, PlayFootstep),
 	},
-
-    endtimeline =
-    {
-
-    },
 })
 
 
@@ -326,13 +316,6 @@ CommonStates.AddSleepStates(states,
     {
         TimeEvent(1*FRAMES, function(inst)
             inst.SoundEmitter:PlaySound("monkeyisland/powdermonkey/sleep_lp", "sleep_lp")
-        end),
-    },
-
-    endtimeline =
-    {
-        TimeEvent(1*FRAMES, function(inst)
-            inst.SoundEmitter:PlaySound("monkeyisland/powdermonkey/sleep_pst")
         end),
     },
 },{
@@ -375,6 +358,7 @@ end},
 
 CommonStates.AddFrozenStates(states)
 CommonStates.AddElectrocuteStates(states)
+CommonStates.AddKnockbackStates(states, nil, { knockback = "smacked" })
 
 CommonStates.AddInitState(states, "idle")
 CommonStates.AddCorpseStates(states, nil, nil, "prime_matecorpse")

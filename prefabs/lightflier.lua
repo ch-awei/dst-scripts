@@ -56,7 +56,7 @@ local function LeaderOnUpdate(inst)
 
         local r = -(leader.target.Transform:GetRotation() / RADIANS)
 
-        local targetoffsetdistance = leader.target.components.locomotor.walkspeed * (leader.target.components.locomotor.wantstomoveforward and FORMATION_MAX_OFFSET or 0)
+        local targetoffsetdistance = leader.target.components.locomotor.walkspeed * (leader.target.components.locomotor:WantsToMoveForward() and FORMATION_MAX_OFFSET or 0)
         local targetoffset_x = tx + math.cos(r) * targetoffsetdistance
         local targetoffset_z = tz + math.sin(r) * targetoffsetdistance
 
@@ -391,6 +391,21 @@ local function OnEntityWake(inst)
     end
 end
 
+local function OnEntity_Init(inst)
+    -- Called once after the inst is initialized.
+    inst.SoundEmitter:PlaySound("grotto/creatures/light_bug/fly_LP", "loop")
+    inst.OnEntitySleep = OnEntitySleep
+    inst.OnEntityWake = OnEntityWake
+end
+local function OnEntitySleep_Init(inst)
+    OnEntity_Init(inst)
+    inst:OnEntitySleep()
+end
+local function OnEntityWake_Init(inst)
+    OnEntity_Init(inst)
+    inst:OnEntityWake()
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -428,6 +443,7 @@ local function fn()
     inst:AddTag("smallcreature")
     inst:AddTag("lightbattery")
     inst:AddTag("lunar_aligned")
+    inst:AddTag("plantcreature")
 
     MakeInventoryFloatable(inst)
 
@@ -489,6 +505,8 @@ local function fn()
 
     MakeSmallBurnableCharacter(inst, "lightbulb")
     MakeSmallFreezableCharacter(inst, "lightbulb")
+    inst.components.burnable:SetBurnTime(6 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     inst:AddComponent("follower")
 
@@ -509,13 +527,11 @@ local function fn()
     MakeFeedableSmallLivestock(inst, TUNING.LIGHTFLIER.STARVE_TIME, OnPutInInventory, OnDropped)
 
     inst.incineratesound = "grotto/creatures/light_bug/death"
-    
-    inst.SoundEmitter:PlaySound("grotto/creatures/light_bug/fly_LP", "loop")
 
     inst.EnableBuzz = EnableBuzz
 
-    inst.OnEntitySleep = OnEntitySleep
-    inst.OnEntityWake = OnEntityWake
+    inst.OnEntitySleep = OnEntitySleep_Init
+    inst.OnEntityWake = OnEntityWake_Init
 
     return inst
 end

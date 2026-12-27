@@ -49,6 +49,11 @@ local function FindLandNextToWater( playerpos, waterpos )
     local test = function(offset)
         local run_point = waterpos + offset
 
+        local tileid = ground.Map:GetTileAtPoint(run_point.x, 0, run_point.z)
+        if (TileGroupManager:IsTemporaryTile(tileid) and tileid ~= WORLD_TILES.FARMING_SOIL) then
+            return false
+        end
+
         -- TODO: Also test for suitability - trees or too many objects
         return ground.Map:IsAboveGroundAtPoint(run_point:Get()) and
             ground.Pathfinder:IsClear(
@@ -458,7 +463,6 @@ end
 
 inst:ListenForEvent("ms_playerjoined", function(src, player) OnPlayerJoined(src, player) end, TheWorld)
 inst:ListenForEvent("ms_playerleft", function(src, player) OnPlayerLeft(src,player) end, TheWorld)
-inst:ListenForEvent("ms_setpenguinnumboulders", function(src, val) OnSetNumBoulders(val) end, TheWorld)
 inst:ListenForEvent("seasontick", OnSeasonTick)
 
 if _spawnInterval > 0 then
@@ -490,23 +494,23 @@ function self:AddToColony(colonyNum,pengu)
 end
 
 function self:SpawnModeNever()
-    --depreciated
+    --deprecated
 end
 
 function self:SpawnModeLight()
-    --depreciated
+    --deprecated
 end
 
 function self:SpawnModeNormal()
-    --depreciated
+    --deprecated
 end
 
 function self:SpawnModeMed()
-    --depreciated
+    --deprecated
 end
 
 function self:SpawnModeHeavy()
-    --depreciated
+    --deprecated
 end
 
 --------------------------------------------------------------------------

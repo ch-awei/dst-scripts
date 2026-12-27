@@ -10,6 +10,7 @@ local events=
     CommonHandlers.OnSleep(),
     CommonHandlers.OnFreeze(),
 	CommonHandlers.OnElectrocute(),
+	CommonHandlers.OnKnockback(),
     CommonHandlers.OnAttack(),
     CommonHandlers.OnAttacked(),
     CommonHandlers.OnDeath(),
@@ -183,18 +184,14 @@ local states=
         events =
         {
             EventHandler("unfreeze", function(inst)
-                if inst.sg.sg.states.hit then
-                    inst.sg:GoToState("hit")
-                else
-                    inst.sg:GoToState("idle")
-                end
+				inst.sg:GoToState(inst.sg:HasState("hit") and "hit" or "idle")
             end ),
         },
     },
 
     State{
         name = "flyaway",
-		tags = { "flight", "busy", "noelectrocute" },
+		tags = { "flight", "busy", "noelectrocute", "noknockback" },
         onenter = function(inst)
             inst.Physics:Stop()
 	        inst.DynamicShadow:Enable(false)
@@ -261,6 +258,7 @@ CommonStates.AddSleepStates(states,
     onwake = RaiseFlyingCreature,
 })
 CommonStates.AddElectrocuteStates(states)
+CommonStates.AddKnockbackStates(states)
 
 CommonStates.AddInitState(states, "idle")
 CommonStates.AddCorpseStates(states)

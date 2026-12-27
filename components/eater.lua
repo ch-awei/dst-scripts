@@ -82,46 +82,10 @@ function Eater:OnLoad(data)
     end
 end
 
-function Eater:SetCanEatHorrible()
-    table.insert(self.preferseating, FOODTYPE.HORRIBLE)
-    table.insert(self.caneat, FOODTYPE.HORRIBLE)
-    self.inst:AddTag(FOODTYPE.HORRIBLE.."_eater")
-end
-
-function Eater:SetCanEatGears()
-    table.insert(self.preferseating, FOODTYPE.GEARS)
-    table.insert(self.caneat, FOODTYPE.GEARS)
-    self.inst:AddTag(FOODTYPE.GEARS.."_eater")
-end
-
-function Eater:SetCanEatNitre(can_eat)
-    local tag = FOODTYPE.NITRE .. "_eater"
-    local hastag = self.inst:HasTag(tag)
-    if can_eat then
-        if not hastag then
-            table.insert(self.preferseating, FOODTYPE.NITRE)
-            table.insert(self.caneat, FOODTYPE.NITRE)
-            self.inst:AddTag(tag)
-        end
-    else
-        if hastag then
-            table.removearrayvalue(self.preferseating, FOODTYPE.NITRE)
-            table.removearrayvalue(self.caneat, FOODTYPE.NITRE)
-            self.inst:RemoveTag(tag)
-        end
-    end
-end
-
-function Eater:SetCanEatRaw()
-    table.insert(self.preferseating, FOODTYPE.RAW)
-    table.insert(self.caneat, FOODTYPE.RAW)
-    self.inst:AddTag(FOODTYPE.RAW.."_eater")
-end
-
 function Eater:SetPrefersEatingTag(tag)
     if self.preferseatingtags == nil then
         self.preferseatingtags = { tag }
-    else
+    elseif not table.contains(self.preferseatingtags, tag) then
         table.insert(self.preferseatingtags, tag)
     end
 end
@@ -130,11 +94,8 @@ function Eater:SetStrongStomach(is_strong)
     if is_strong then
         self.inst:AddTag("strongstomach")
         self.strongstomach = true
-    else
-        if self.inst:HasTag("strongstomach") then
-            self.inst:RemoveTag("strongstomach")
-        end
-
+    elseif self.strongstomach then
+        self.inst:RemoveTag("strongstomach")
         self.strongstomach = false
     end
 end
@@ -143,11 +104,8 @@ function Eater:SetCanEatRawMeat(can_eat)
     if can_eat then
         self.inst:AddTag("eatsrawmeat")
         self.eatsrawmeat = true
-    else
-        if self.inst:HasTag("eatsrawmeat") then
-            self.inst:RemoveTag("eatsrawmeat")
-        end
-
+    elseif self.eatsrawmeat then
+        self.inst:RemoveTag("eatsrawmeat")
         self.eatsrawmeat = false
     end
 end
@@ -156,11 +114,8 @@ function Eater:SetIgnoresSpoilage(ignores)
     if ignores then
         self.inst:AddTag("ignoresspoilage")
         self.ignoresspoilage = true
-    else
-        if self.inst:HasTag("ignoresspoilage") then
-            self.inst:RemoveTag("ignoresspoilage")
-        end
-
+    elseif self.ignoresspoilage then
+        self.inst:RemoveTag("ignoresspoilage")
         self.ignoresspoilage = false
     end
 end
@@ -169,13 +124,39 @@ function Eater:SetRefusesSpoiledFood(refuses)
     if refuses then
         self.inst:AddTag("nospoiledfood")
         self.nospoiledfood = true
-    else
-        if self.inst:HasTag("nospoiledfood") then
-            self.inst:RemoveTag("nospoiledfood")
-        end
-        
+    elseif self.nospoiledfood then
+        self.inst:RemoveTag("nospoiledfood")
         self.nospoiledfood = false
     end
+end
+
+function Eater:SetSpoiledProcessor(processor, allspoiled)
+    if processor then
+        self.inst:AddTag("spoiledprocessor")
+        self.spoiledprocessor = true
+        if allspoiled then -- perishables in spoiled state, instead of just rot.
+            self.inst:AddTag("allspoiledprocessor")
+            self.allspoiledprocessor = true
+        else
+            self.inst:RemoveTag("allspoiledprocessor")
+            self.allspoiledprocessor = false
+        end
+    elseif self.spoiledprocessor then
+        self.inst:RemoveTag("spoiledprocessor")
+        self.spoiledprocessor = false
+        self.inst:RemoveTag("allspoiledprocessor")
+        self.allspoiledprocessor = false
+    end
+end
+
+function Eater:IsSpoiledProcessor()
+    return self.spoiledprocessor
+end
+
+function Eater:CanProcessSpoiledItem(food)
+    return self:IsSpoiledProcessor() and
+        (food.components.edible:IsSpoiledFood() or
+        (self.allspoiledprocessor and food.components.perishable and food.components.perishable:IsSpoiled()))
 end
 
 function Eater:SetOnEatFn(fn)
@@ -184,7 +165,7 @@ end
 
 function Eater:DoFoodEffects(food)
     return not ((self.strongstomach and food:HasTag("monstermeat")) or
-                (self.eatsrawmeat and food:HasTag("rawmeat")) or 
+                (self.eatsrawmeat and food:HasTag("rawmeat")) or
                 (self.inst.components.foodaffinity and self.inst.components.foodaffinity:HasPrefabAffinity(food)))
 end
 
@@ -208,6 +189,10 @@ function Eater:GetEdibleTags()
         self.cacheedibletags = tags
     end
     return tags
+end
+
+function Eater:ResetEdibleTagsCache()
+    self.cacheedibletags = nil
 end
 
 function Eater:Eat(food, feeder)
@@ -334,6 +319,73 @@ end
 
 function Eater:CanEat(food)
     return self:TestFood(food, self.caneat)
+end
+
+function Eater:IsTryingToFeedMe(inst)
+	local target
+    local act = inst:GetBufferedAction()
+	if act then
+		target = act.target
+		act = act.action
+	elseif inst.components.playercontroller then
+		act, target = inst.components.playercontroller:GetRemoteInteraction()
+	end
+	return target == self.inst
+		and (	act == ACTIONS.FEED or
+				act == ACTIONS.FEEDPLAYER
+			)
+end
+
+function Eater:SetCanEatHorrible() -- Deprecated, do not use, just add HORRIBLE to SetDiet
+    if not table.contains(self.preferseating, FOODTYPE.HORRIBLE) then
+        table.insert(self.preferseating, FOODTYPE.HORRIBLE)
+    end
+    if not table.contains(self.caneat, FOODTYPE.HORRIBLE) then
+        table.insert(self.caneat, FOODTYPE.HORRIBLE)
+    end
+    self.inst:AddTag(FOODTYPE.HORRIBLE.."_eater")
+end
+
+function Eater:SetCanEatGears() -- Deprecated, do not use, just add GEARS to SetDiet
+    if not table.contains(self.preferseating, FOODTYPE.GEARS) then
+        table.insert(self.preferseating, FOODTYPE.GEARS)
+    end
+    if not table.contains(self.caneat, FOODTYPE.GEARS) then
+        table.insert(self.caneat, FOODTYPE.GEARS)
+    end
+    self.inst:AddTag(FOODTYPE.GEARS.."_eater")
+end
+
+function Eater:SetCanEatNitre(can_eat) -- Deprecated, do not use, just add NITRE to SetDiet
+    local tag = FOODTYPE.NITRE .. "_eater"
+    local hastag = self.inst:HasTag(tag)
+    if can_eat then
+        if not hastag then
+            if not table.contains(self.preferseating, FOODTYPE.NITRE) then
+                table.insert(self.preferseating, FOODTYPE.NITRE)
+            end
+            if not table.contains(self.caneat, FOODTYPE.NITRE) then
+                table.insert(self.caneat, FOODTYPE.NITRE)
+            end
+            self.inst:AddTag(tag)
+        end
+    else
+        if hastag then
+            table.removearrayvalue(self.preferseating, FOODTYPE.NITRE)
+            table.removearrayvalue(self.caneat, FOODTYPE.NITRE)
+            self.inst:RemoveTag(tag)
+        end
+    end
+end
+
+function Eater:SetCanEatRaw() -- Deprecated, do not use, just add RAW to SetDiet
+    if not table.contains(self.preferseating, FOODTYPE.RAW) then
+        table.insert(self.preferseating, FOODTYPE.RAW)
+    end
+    if not table.contains(self.caneat, FOODTYPE.RAW) then
+        table.insert(self.caneat, FOODTYPE.RAW)
+    end
+    self.inst:AddTag(FOODTYPE.RAW.."_eater")
 end
 
 return Eater

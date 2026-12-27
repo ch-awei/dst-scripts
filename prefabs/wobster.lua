@@ -258,7 +258,7 @@ local function on_ground_wobster_landed(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     if TheWorld.Map:IsPassableAtPoint(x, y, z) then
         inst.sg:GoToState("stunned", false)
-    else
+	elseif TheWorld.has_ocean then
         local ocean_wobster = SpawnPrefab(inst.fish_def.prefab)
         ocean_wobster.Transform:SetPosition(x, y, z)
         ocean_wobster.Transform:SetRotation(inst.Transform:GetRotation())
@@ -269,8 +269,9 @@ local function on_ground_wobster_landed(inst)
         end
 
         SpawnPrefab("splash").Transform:SetPosition(x, y, z)
-
         inst:Remove()
+	else
+		SinkEntity(inst)
     end
 end
 
@@ -293,6 +294,12 @@ local function enter_water(inst)
     end
 
     inst:Remove()
+end
+
+local function display_adjective_fn(inst)
+	return inst:HasTag("stale") and STRINGS.UI.HUD.STALE_WATER
+        or inst:HasTag("spoiled") and STRINGS.UI.HUD.SPOILED_WATER
+        or nil
 end
 
 local function base_land_wobster(build_name, nameoverride, fish_def, fadeout, cook_product)
@@ -340,6 +347,8 @@ local function base_land_wobster(build_name, nameoverride, fish_def, fadeout, co
     inst:SetPrefabNameOverride(nameoverride)
 
     MakeSmallPerishableCreaturePristine(inst)
+
+    inst.displayadjectivefn = display_adjective_fn
 
     inst.entity:SetPristine()
 

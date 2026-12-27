@@ -111,6 +111,7 @@ local function common_fn(build)
     inst:AddTag("tree")
     inst:AddTag("evergreens")
     inst:AddTag("largecreature")
+    inst:AddTag("plantcreature")
 
     inst.AnimState:SetBank("leif")
     inst.AnimState:SetBuild(build)
@@ -159,6 +160,8 @@ local function common_fn(build)
     inst:AddComponent("health")
     inst.components.health:SetMaxHealth(TUNING.LEIF_HEALTH)
 
+    inst.components.burnable:SetBurnTime(10 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
     ------------------
 
     inst:AddComponent("combat")

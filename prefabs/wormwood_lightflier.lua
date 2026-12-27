@@ -85,6 +85,13 @@ local function OnAttacked(inst, data)
     end
 end
 
+local function OnEntity_Init(inst)
+    -- Called once after the inst is initialized.
+    inst.SoundEmitter:PlaySound("grotto/creatures/light_bug/fly_LP", "loop")
+    inst.OnEntitySleep = nil
+    inst.OnEntityWake = nil
+end
+
 
 local function fn()
     local inst = CreateEntity()
@@ -130,6 +137,7 @@ local function fn()
     inst:AddTag("wormwood_pet")
     inst:AddTag("noauradamage")
     inst:AddTag("soulless")
+    inst:AddTag("plantcreature")
 
     MakeInventoryFloatable(inst)
 
@@ -170,15 +178,18 @@ local function fn()
 
     MakeSmallBurnableCharacter(inst, "lightbulb")
     MakeSmallFreezableCharacter(inst, "lightbulb")
+    inst.components.burnable:SetBurnTime(6 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     local follower = inst:AddComponent("follower")
     follower:KeepLeaderOnAttacked()
     follower.keepdeadleader = true
     follower.keepleaderduringminigame = true
 
-    inst.SoundEmitter:PlaySound("grotto/creatures/light_bug/fly_LP", "loop")
-
     inst.EnableBuzz = EnableBuzz
+
+    inst.OnEntitySleep = OnEntity_Init
+    inst.OnEntityWake = OnEntity_Init
 
     local timer = inst:AddComponent("timer")
 	timer:StartTimer("finish_transformed_life", TUNING.WORMWOOD_PET_LIGHTFLIER_LIFETIME)

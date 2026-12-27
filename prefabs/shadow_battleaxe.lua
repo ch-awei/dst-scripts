@@ -295,9 +295,10 @@ end
 local function DoLifeSteal(inst, owner, target)
     if owner.components.health ~= nil and
         owner.components.health:IsHurt() and
-        not target:HasOneOfTags(NON_LIFEFORM_TARGET_TAGS)
+        IsLifeDrainable(target)
     then
-        owner.components.health:DoDelta(inst._lifesteal, false, "shadow_battleaxe")
+		local mult = owner.components.aoediminishingreturns and owner.components.aoediminishingreturns.mult:Get() or 1
+		owner.components.health:DoDelta(inst._lifesteal * mult, false, "shadow_battleaxe")
 
         if owner.components.sanity ~= nil then
             owner.components.sanity:DoDelta(-inst._lifesteal * TUNING.SHADOW_BATTLEAXE.LIFE_STEAL_SANITY_LOSS_SCALE)
@@ -310,6 +311,12 @@ local function OnAttack(inst, owner, target)
         inst:DoAttackEffects(owner, target)
     end
 
+    if inst:IsEpicCreature(target) and
+        inst.epic_kill_count < TUNING.SHADOW_BATTLEAXE.LEVEL_THRESHOLDS[#TUNING.SHADOW_BATTLEAXE.LEVEL_THRESHOLDS]
+    then
+        inst:TrackTarget(target)
+    end
+
     if target.components.health ~= nil and target.components.health:IsDead() then
         inst.components.hunger:DoDelta(TUNING.SHADOW_BATTLEAXE.HUNGER_GAIN_ONKILL, false)
 
@@ -320,11 +327,6 @@ local function OnAttack(inst, owner, target)
                 inst:SayRegularChatLine("creature_killed", owner)
             end
         end
-
-    elseif inst:IsEpicCreature(target) and
-        inst.epic_kill_count < TUNING.SHADOW_BATTLEAXE.LEVEL_THRESHOLDS[#TUNING.SHADOW_BATTLEAXE.LEVEL_THRESHOLDS]
-    then
-        inst:TrackTarget(target)
     end
 
     if inst._lifesteal == nil or inst._lifesteal <= 0 then
@@ -349,6 +351,9 @@ local function TrackTarget(inst, target)
 
     inst:ListenForEvent("death", inst._ontargetdeath, target)
     inst:ListenForEvent("onremove", inst._ontargetremoved, target)
+    if target.components.health:IsDead() then
+        inst._ontargetdeath(target)
+    end
 end
 
 local function ForgetTarget(inst, target)
@@ -912,9 +917,13 @@ end
 local function FxOnEquipToggle(inst)
     local owner = inst.equiptoggle:value() and inst.entity:GetParent() or nil
     if owner ~= nil then
-        if inst.fx == nil then
+        -- We might have switched owners (e.g. wx backup <-> possessed chassis transition)
+        if inst.fx ~= nil then
+            FxRemoveAll(inst)
+        else
             inst.fx = {}
         end
+
         local frame = inst.AnimState:GetCurrentAnimationFrame()
         for i, v in ipairs(FX_DEFS) do
             local fx = inst.fx[i]

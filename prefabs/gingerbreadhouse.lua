@@ -80,10 +80,16 @@ end
 local function OnSave(inst, data)
     data.build = inst.build
     data.bank = inst.bank
+    if inst:HasTag("burnt") or (inst.components.burnable ~= nil and inst.components.burnable:IsBurning()) then
+        data.burnt = true
+    end
 end
 
 local function OnLoad(inst, data)
 	sethousetype(inst, data ~= nil and data.bank or nil, data ~= nil and data.build or nil)
+    if data ~= nil and data.burnt then
+        inst.components.burnable.onburnt(inst)
+    end
 end
 
 local function fn()
@@ -110,10 +116,10 @@ local function fn()
         return inst
     end
 
-    inst.scrapbook_bank  = "gingerbread_house2"
-    inst.scrapbook_build = "gingerbread_house2"
-
-	if not POPULATING then
+    if CREATING_SCRAPBOOK_DATA then
+        inst.scrapbook_bank  = "gingerbread_house2"
+        inst.scrapbook_build = "gingerbread_house2"
+	elseif not POPULATING then
 		sethousetype(inst)
 	end
 

@@ -41,6 +41,7 @@ function FindEntity(inst, radius, fn, musttags, canttags, mustoneoftags)
     end
 end
 
+--V2C: why does this exist? TheSim:FindEntities already returns sorted by distance
 function FindClosestEntity(inst, radius, ignoreheight, musttags, canttags, mustoneoftags, fn)
     if inst ~= nil and inst:IsValid() then
         local x, y, z = inst.Transform:GetWorldPosition()
@@ -326,14 +327,17 @@ end
 -- This function fans out a search from a starting position/direction and looks for a walkable
 -- position, and returns the valid offset, valid angle and whether the original angle was obstructed.
 -- start_angle is in radians
-function FindWalkableOffset(position, start_angle, radius, attempts, check_los, ignore_walls, customcheckfn, allow_water, allow_boats)
+function FindWalkableOffset(position, start_angle, radius, attempts, check_los, ignore_walls, customcheckfn, allow_water, allow_boats, ignore_teleportchecks)
+    if ignore_teleportchecks == nil then
+        ignore_teleportchecks = (radius == 0)
+    end
     return FindValidPositionByFan(start_angle, radius, attempts,
             function(offset)
                 local x = position.x + offset.x
                 local y = position.y + offset.y
                 local z = position.z + offset.z
                 return (TheWorld.Map:IsAboveGroundAtPoint(x, y, z, allow_water) or (allow_boats and TheWorld.Map:GetPlatformAtPoint(x,z) ~= nil))
-                    and (IsTeleportingPermittedFromPointToPoint(position.x, position.y, position.z, x, y, z))
+                    and (ignore_teleportchecks or IsTeleportingPermittedFromPointToPoint(position.x, position.y, position.z, x, y, z))
                     and (not check_los or
                         TheWorld.Pathfinder:IsClear(
                             position.x, position.y, position.z,
@@ -365,13 +369,18 @@ end
 local function NoHoles(pt)
     return not TheWorld.Map:IsPointNearHole(pt)
 end
+local function Filter_TeleportingPermitted(inst, nightlight)
+    local fx, fy, fz = inst.Transform:GetWorldPosition()
+    local tx, ty, tz = nightlight.Transform:GetWorldPosition()
+    return IsTeleportingPermittedFromPointToPoint(fx, fy, fz, tx, ty, tz)
+end
 local NO_CHARLIE_TAGS = {"lunacyarea"}
 function FindCharlieRezSpotFor(inst)
     local x, y, z
     local nightlightmanager = TheWorld.components.nightlightmanager
     if nightlightmanager ~= nil then
         local nightlights = nightlightmanager:GetNightLightsWithFilter(nightlightmanager.Filter_OnlyOutTags, NO_CHARLIE_TAGS)
-        local nightlight = nightlightmanager:FindClosestNightLightFromListToInst(nightlights, inst)
+        local nightlight = nightlightmanager:FindClosestNightLightFromListToInst(nightlights, inst, Filter_TeleportingPermitted)
         if nightlight ~= nil then
             x, y, z = nightlight.Transform:GetWorldPosition()
         end
@@ -497,7 +506,8 @@ local function _CanEntitySeeInDark(inst)
         return inst.components.playervision:HasNightVision()
     end
     local inventory = inst.replica.inventory
-    return inventory ~= nil and inventory:EquipHasTag("nightvision")
+    return inst:HasTag("canseeindark")
+        or (inventory ~= nil and inventory:EquipHasTag("nightvision"))
 end
 
 function CanEntitySeeInDark(inst)
@@ -556,7 +566,7 @@ end
 
 function TemporarilyRemovePhysics(obj, time)
     local origmask = obj.Physics:GetCollisionMask()
-	obj.Physics:SetCollisionMask(COLLISION.WORLD)
+    RemovePhysicsColliders(obj)
     obj:DoTaskInTime(time, function(obj)
 		obj.Physics:SetCollisionMask(origmask)
     end)
@@ -697,8 +707,10 @@ end
 function GetMinimapAtlas_Internal(imagename)
     local images1 = "minimap/minimap_data1.xml"
     local images2 = "minimap/minimap_data2.xml"
+    local images3 = "minimap/minimap_data3.xml"
     return TheSim:AtlasContains(images1, imagename) and images1
             or TheSim:AtlasContains(images2, imagename) and images2
+            or TheSim:AtlasContains(images3, imagename) and images3
             or nil
 end
 
@@ -780,10 +792,12 @@ function GetSkilltreeBG_Internal(imagename)
     local images2 = "images/skilltree3.xml"
     local images3 = "images/skilltree4.xml"
     local images4 = "images/skilltree5.xml"
+    local images5 = "images/skilltree6.xml"
     return TheSim:AtlasContains(images1, imagename) and images1
             or TheSim:AtlasContains(images2, imagename) and images2
             or TheSim:AtlasContains(images3, imagename) and images3
             or TheSim:AtlasContains(images4, imagename) and images4
+            or TheSim:AtlasContains(images5, imagename) and images5
             or nil
 end
 
@@ -856,24 +870,78 @@ function UnregisterGlobalMapIcon(inst)
         return
     end
     GlobalMapIconsDB.insts[inst] = nil
-    if GlobalMapIconsDB.prefabs[inst.prefab] then
-        GlobalMapIconsDB.prefabs[inst.prefab][inst] = nil
-        if next(GlobalMapIconsDB.prefabs[inst.prefab]) == nil then
-            GlobalMapIconsDB.prefabs[inst.prefab] = nil
+	local name = inst._GlobalMapIconsDB_Name or inst.prefab
+	if GlobalMapIconsDB.prefabs[name] then
+		GlobalMapIconsDB.prefabs[name][inst] = nil
+		if next(GlobalMapIconsDB.prefabs[name]) == nil then
+			GlobalMapIconsDB.prefabs[name] = nil
         end
     end
     inst:RemoveEventCallback("onremove", UnregisterGlobalMapIcon)
 end
-function RegisterGlobalMapIcon(inst)
+function RegisterGlobalMapIcon(inst, name)
     if GlobalMapIconsDB.insts[inst] ~= nil then
         print("RegisterGlobalMapIcon called for a second time for inst", inst)
         print(_TRACEBACK())
         return
     end
+	name = name or inst.prefab
+	inst._GlobalMapIconsDB_Name = name ~= inst.prefab and name or nil
     GlobalMapIconsDB.insts[inst] = true
-    GlobalMapIconsDB.prefabs[inst.prefab] = GlobalMapIconsDB.prefabs[inst.prefab] or {}
-    GlobalMapIconsDB.prefabs[inst.prefab][inst] = true
+	GlobalMapIconsDB.prefabs[name] = GlobalMapIconsDB.prefabs[name] or {}
+	GlobalMapIconsDB.prefabs[name][inst] = true
     inst:ListenForEvent("onremove", UnregisterGlobalMapIcon)
+end
+
+function FindClosestMapIconInRangeSq(name, x, y, z, rangesq, restricted_doer)
+	local mapent
+	local ents_bin = GlobalMapIconsDB.prefabs[name]
+	if ents_bin then
+		local ismastersim = TheWorld.ismastersim
+		for ent in pairs(ents_bin) do
+			local isrestricted
+			if restricted_doer then
+                local alwaysoutsidevrs
+				if ent.MiniMapEntity then
+					--old style global icons use MiniMapEntity:SetRestriction(...)
+					if not ent.MiniMapEntity:EntityHasRestriction(restricted_doer.GUID) then
+						isrestricted = true
+                    else
+                        alwaysoutsidevrs = ent.MiniMapEntity:GetAlwaysOutsideVRS()
+					end
+				else
+                    if ismastersim and ent.owner ~= restricted_doer then
+                        --see global tracking icons (host needs to validate this way, clients don't because the icon should be classified.)
+                        isrestricted = true
+                    else
+                        alwaysoutsidevrs = ent.icondata and ent.icondata.alwaysoutsidevrs
+                    end
+                end
+                if not isrestricted then
+                    local fx, fy, fz = restricted_doer.Transform:GetWorldPosition()
+                    local tx, ty, tz = ent.Transform:GetWorldPosition()
+                    isrestricted = not IsVisibleRespectingVRSFromPointToPoint(alwaysoutsidevrs, fx, fy, fz, tx, ty, tz)
+                end
+			end
+			if not isrestricted then
+				local x1, _, z1 = ent.Transform:GetWorldPosition()
+				local dsq = math2d.DistSq(x, z, x1, z1)
+				if dsq < rangesq then
+					rangesq = dsq
+					mapent = ent
+				end
+			end
+		end
+	end
+	return mapent
+end
+
+function FindClosestMapIconInRange(name, x, y, z, range, restricted_doer)
+	return FindClosestMapIconInRangeSq(name, x, y, z, range * range, restricted_doer)
+end
+
+function FindClosestMapIcon(name, x, y, z, restricted_doer)
+	return FindClosestMapIconInRangeSq(name, x, y, z, math.huge, restricted_doer)
 end
 
 ----------------------------------------------------------------------------------------------

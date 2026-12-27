@@ -8,6 +8,7 @@ local assets =
 local prefabs =
 {
     "tentacle_pillar",
+    "globalmapiconseeable",
 }
 
 local function DoEmerge(inst)
@@ -120,7 +121,7 @@ end
 
 local function CreateHiddenGlobalIcon(inst)
 	inst.hiddenglobalicon = SpawnPrefab("globalmapiconseeable")
-	inst.hiddenglobalicon.MiniMapEntity:SetPriority(50) -- NOTES(JBK): This could be put to a constant for map actions that should go over everything as a reserved flag.
+	inst.hiddenglobalicon.MiniMapEntity:SetPriority(MINIMAP_DECORATION_PRIORITY)
 	inst.hiddenglobalicon.MiniMapEntity:SetRestriction("wormholetracker")
 	inst.hiddenglobalicon:AddTag("wormholetrackericon")
 	inst.hiddenglobalicon:TrackEntity(inst)
@@ -142,7 +143,6 @@ local function fn()
     inst.entity:SetAABB(60, 20)
 
     inst:AddTag("tentacle_pillar")
-    inst:AddTag("rocky")
     inst:AddTag("wet")
 
     --trader, alltrader (from trader component) added to pristine state for optimization

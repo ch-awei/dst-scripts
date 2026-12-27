@@ -15,6 +15,32 @@ SimTearingDown = false
 SimShuttingDown = false
 PerformingRestart = false
 
+known_error_key = nil
+global_error_widget = nil
+ScriptErrorWidget = require "widgets/scripterrorwidget"
+local pending_global_error = nil
+
+-- Moved so failed on mod parse can show the error screen
+function SetGlobalErrorWidget(...)
+    if global_error_widget ~= nil then -- only first error!
+        return
+    elseif TheFrontEnd == nil then
+        if pending_global_error == nil then
+            pending_global_error = { n = select("#", ...), ... }
+        end
+        return
+    end
+    global_error_widget = ScriptErrorWidget(...)
+end
+
+function ShowPendingGlobalError()
+    local err = pending_global_error
+    pending_global_error = nil
+    if err ~= nil then
+        SetGlobalErrorWidget(unpack(err, 1, err.n))
+    end
+end
+
 function SavePersistentString(name, data, encode, callback)
     if TheFrontEnd then
         TheFrontEnd:ShowSavingIndicator()
@@ -406,8 +432,8 @@ function SpawnPrefab(name, skin, skin_id, creator, skin_custom)
         print("Unknown skin", skin)
 		skin = nil
     end
-    local guid = TheSim:SpawnPrefab(name, skin, skin_id, creator, skin_custom)
-    return Ents[guid]
+	return TrySpawnServerPooledFx(name)
+		or Ents[TheSim:SpawnPrefab(name, skin, skin_id, creator, skin_custom)]
 end
 
 function ReplacePrefab(original_inst, name, skin, skin_id, creator)
@@ -809,6 +835,10 @@ function OnServerPauseDirty(pause, autopause, gameautopause, source)
     end
 
     TheHaptics:PauseEffects(IsNormalPaused)
+end
+
+function AddFollowerComponentFromSim(guid)
+	Ents[guid].entity:AddFollower()
 end
 
 function ReplicateEntity(guid)
@@ -1414,6 +1444,7 @@ function Start()
 
     ---The screen manager
     TheFrontEnd = FrontEnd()
+    ShowPendingGlobalError()
     require("gamelogic")
 
     known_assert(TheSim:CanWriteConfigurationDirectory(), "CONFIG_DIR_WRITE_PERMISSION")
@@ -1467,6 +1498,10 @@ function DoLoadingPortal(cb)
 	TheFrontEnd:Fade(FADE_OUT, SCREEN_FADE_TIME, cb, nil, nil, "white")
 end
 
+-- The map load waiting on the loading fade; OnNetworkDisconnect cancels it, because loading a
+-- joined world after the connection dropped builds its network state on a destroyed peer.
+local pending_map_load = nil
+
 -- This is for joining a game: once we're done downloading the map, we load it and simreset
 function LoadMapFile(map_name)
     local function do_load_file()
@@ -1478,7 +1513,14 @@ function LoadMapFile(map_name)
         -- Must be a synchronous load if we're in any game play state (including lobby screen)
         do_load_file()
     else
-        DoLoadingPortal(do_load_file)
+        pending_map_load = do_load_file
+        DoLoadingPortal(function()
+            local load = pending_map_load
+            pending_map_load = nil
+            if load ~= nil then
+                load()
+            end
+        end)
     end
 end
 
@@ -1808,6 +1850,8 @@ end
 
 -- Receive a disconnect notification
 function OnNetworkDisconnect( message, should_reset, force_immediate_reset, details, miscdata)
+    pending_map_load = nil
+
     -- The client has requested we immediately close this connection
     if force_immediate_reset == true then
         DoRestart(true)
@@ -1895,8 +1939,10 @@ function OnNetworkDisconnect( message, should_reset, force_immediate_reset, deta
         end
     end
 
-    if TheFrontEnd:GetFadeLevel() > 0 then --we're already fading
-        if TheFrontEnd.fadedir == false then
+    -- A fade-out that started this frame (the loading portal) is still at level 0; without the
+    -- fadedir test the popup would sit under the finished white fade with controls disabled.
+    if TheFrontEnd:GetFadeLevel() > 0 or TheFrontEnd.fadedir == FADE_OUT then --we're already fading
+        if TheFrontEnd.fadedir == FADE_OUT then
             local cb = TheFrontEnd.fadecb
             TheFrontEnd.fadecb = function()
                 if cb then cb() end
@@ -2018,7 +2064,13 @@ local function OnUserPickedCharacter(char, skin_base, clothing_body, clothing_ha
             selection = nil
         end
 
-        TheNet:SendSpawnRequestToServer(char, skin_base, clothing_body, clothing_hand, clothing_legs, clothing_feet, starting_skins, selection)
+        -- FIXME(JBK): skinoverrides: Player selections from UI.
+        local skinoverrides = {}
+        if char == "wx78" and TheInventory:CheckOwnership("idleanimations_wx78_headadjust") then -- FIXME(JBK): skinoverrides: HACK
+            table.insert(skinoverrides, "idleanimations_wx78_headadjust")
+        end
+
+        TheNet:SendSpawnRequestToServer(char, skin_base, clothing_body, clothing_hand, clothing_legs, clothing_feet, starting_skins, selection, skinoverrides)
     end
 
     TheFrontEnd:Fade(FADE_OUT, 1, doSpawn, nil, nil, "white")
@@ -2074,11 +2126,15 @@ function ResumeExistingUserSession(data, guid)
 
             -- Spawn the player to last known location
 			local x, y, z, platform = ResolveSaveRecordPosition(data)
-            if TheWorld.Map:IsPointInVaultRoom(x, y, z) then
-                local vault_lobby_center = TheWorld.components.vaultroommanager:GetVaultLobbyCenterMarker()
-                if vault_lobby_center then
-                    x, y, z = vault_lobby_center.Transform:GetWorldPosition()
-                end
+            local virtualroommanager = TheWorld.components.virtualroommanager
+            if virtualroommanager then
+                local map = TheWorld.Map
+                virtualroommanager:ForEachVirtualRoomSet(function(virtualroomset)
+                    if map:IsPointInVirtualRoomSet(virtualroomset.roomsetname, x, y, z) then
+                        x, y, z = virtualroomset:FindSafePlayerPointFrom(x, y, z)
+                        return true
+                    end
+                end)
             end
 			TheWorld.components.playerspawner:SpawnAtLocation(TheWorld, player, x, y, z, true)
 			if platform ~= nil then
@@ -2357,6 +2413,7 @@ WORLDSTATETAGS.DeclareTag("ATRIUM_KEY_FOUND")
 --WORLDSTATETAGS.DeclareTag("") -- FIXME(JBK): It would be nice for a CELESTIAL_PORTAL_BUILT thing here for caves.
 WORLDSTATETAGS.DeclareTag("ARCHIVES_ENERGIZED")
 WORLDSTATETAGS.DeclareTag("SHADOW_RIFTS_ACTIVE")
+WORLDSTATETAGS.DeclareTag("VAULT_KEY_FOUND")
 WORLDSTATETAGS.Lock()
 
 
@@ -2451,6 +2508,7 @@ end
 
 ClickMouseoverSoundReduction = CreateRepeatedSoundVolumeReduction(0.25, 0.75) --if fired in the last 0.25 seconds, reduce the volume to 75%
 LuckSoundReduction = CreateRepeatedSoundVolumeReduction(0.75, 0.50) --if fired in the last 0.5 seconds, reduce the volume to 50%
+UpgradeModuleMouseoverSoundReduction = CreateRepeatedSoundVolumeReduction(1.0, 0.65) --if fired in the last 1.0 seconds, reduce the volume to 65%
 
 local currently_displaying = nil
 function DisplayAntiAddictionNotification( notification )

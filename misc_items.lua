@@ -1410,6 +1410,16 @@ MISC_ITEMS =
 		rarity_modifier = "Woven",
 		release_group = 166,
 	},
+	mysterybox_beach =
+	{
+		type = "mysterybox",
+		skin_tags = { "MYSTERYBOX", },
+		build_name_override = "mysterybox_classic_4",
+		box_build = "box_mystery_classic",
+		rarity = "Classy",
+		rarity_modifier = "Woven",
+		release_group = 184,
+	},
 	mysterybox_beards =
 	{
 		type = "mysterybox",
@@ -1466,7 +1476,7 @@ MISC_ITEMS =
 		box_build = "box_mystery_ice",
 		rarity = "Classy",
 		rarity_modifier = "Woven",
-		release_group = 176,
+		release_group = 189,
 	},
 	mysterybox_invisible_5 =
 	{
@@ -1477,6 +1487,15 @@ MISC_ITEMS =
 		rarity = "Classy",
 		rarity_modifier = "Woven",
 		release_group = 117,
+	},
+	mysterybox_kleifest =
+	{
+		type = "mysterybox",
+		skin_tags = { "MYSTERYBOX", },
+		build_name_override = "mysterybox_klei",
+		box_build = "box_mystery_klei",
+		rarity = "Loyal",
+		release_group = 182,
 	},
 	mysterybox_lava_4 =
 	{
@@ -1543,6 +1562,15 @@ MISC_ITEMS =
 		rarity_modifier = "Woven",
 		release_group = 173,
 	},
+	mysterybox_trickortreat_2026 =
+	{
+		type = "mysterybox",
+		skin_tags = { "MYSTERYBOX", },
+		build_name_override = "pack_hallowed",
+		box_build = "box_shop_hallowed",
+		rarity = "Loyal",
+		release_group = 187,
+	},
 	mysterybox_trickortreat_alt =
 	{
 		type = "mysterybox",
@@ -1591,6 +1619,20 @@ MISC_ITEMS =
 		rarity = "Common",
 		rarity_modifier = "Woven",
 		release_group = 115,
+	},
+	pack_20s_1 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 5,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_20s1.xml",
+		display_tex = "20s1.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "walter_20s", "walterhat_20s", "winona_20s", },
+		output_items = {  "walter_20s", "body_walter_20s", "walterhat_20s", "winona_20s", "body_winona_20s", "hand_winona_20s", "feet_winona_20s", },
+		release_group = 182,
 	},
 	pack_adventure_1 =
 	{
@@ -1894,6 +1936,20 @@ MISC_ITEMS =
 		output_items = {  "mushroom_light2_cawnival", "reflectivevest_cawnival", "siestahut_cawnival", "walrushat_cawnival", "bundle_cawnival", "bushhat_cawnival", "hivehat_cawnival", },
 		release_group = 132,
 	},
+	pack_cawnival_items2 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 1,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_pack_cawnival_items2.xml",
+		display_tex = "pack_cawnival_items2.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "tophat_minigolf_red", "tophat_minigolf_green", "tophat_minigolf_purple", "body_minigolf_black", "body_minigolf_blacktie", "body_minigolf_red", "body_minigolf_redtie", "body_minigolf_mint", "body_minigolf_minttie", "legs_minigolf_skirt_black", "legs_minigolf_skirt_red", "legs_minigolf_skirt_mint", "legs_minigolf_pants_black", "legs_minigolf_pants_red", "legs_minigolf_pants_purple", "backpack_minigolf", "torch_cawnival", "minisign_cawnival", "mushroom_light_cawnival", },
+		output_items = {  "tophat_minigolf_red", "tophat_minigolf_green", "tophat_minigolf_purple", "body_minigolf_black", "body_minigolf_blacktie", "body_minigolf_red", "body_minigolf_redtie", "body_minigolf_mint", "body_minigolf_minttie", "legs_minigolf_skirt_black", "legs_minigolf_skirt_red", "legs_minigolf_skirt_mint", "legs_minigolf_pants_black", "legs_minigolf_pants_red", "legs_minigolf_pants_purple", "backpack_minigolf", "torch_cawnival", "minisign_cawnival", "mushroom_light_cawnival", },
+		release_group = 183,
+	},
 	pack_character_wanda =
 	{
 		type = "purchase",
@@ -1949,6 +2005,34 @@ MISC_ITEMS =
 		display_items = {  "wurt_none", "wurt_formal", "body_wurt_formal", "hand_wurt_formal", "legs_wurt_formal", },
 		output_items = {  "wurt_none", "wurt_formal", "body_wurt_formal", "hand_wurt_formal", "legs_wurt_formal", },
 		release_group = 78,
+	},
+	pack_chess_items =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 7,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_chess_items.xml",
+		display_tex = "chess_items.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "armor_ruins_chess", "cane_chess", "coldfirepit_chess", "dock_woodposts_chessblack", "dock_woodposts_chessblack2", "dock_woodposts_chessblack3", "dock_woodposts_chesswhite", "dock_woodposts_chesswhite2", "dock_woodposts_chesswhite3", "endtable_chess", "firepit_chess", "greenstaff_chess", "researchlab2_chess", "researchlab_chess", "ruins_bat_chess", "ruinshat_chess", "sculptingtable_chess", "spear_chess", "starstaff_chess", "telebase_chess", "telestaff_chess", "tent_chess", "thurible_chess", },
+		output_items = {  "armor_ruins_chess", "cane_chess", "coldfirepit_chess", "dock_woodposts_chessblack", "dock_woodposts_chessblack2", "dock_woodposts_chessblack3", "dock_woodposts_chesswhite", "dock_woodposts_chesswhite2", "dock_woodposts_chesswhite3", "endtable_chess", "firepit_chess", "greenstaff_chess", "researchlab2_chess", "researchlab_chess", "ruins_bat_chess", "ruinshat_chess", "sculptingtable_chess", "spear_chess", "starstaff_chess", "telebase_chess", "telestaff_chess", "tent_chess", "thurible_chess", },
+		release_group = 186,
+	},
+	pack_chess_shadow =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 4,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_chess_shadow.xml",
+		display_tex = "chess_shadow.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "amulet_blue_shadow", "amulet_green_shadow", "amulet_orange_shadow", "amulet_purple_shadow", "amulet_red_shadow", "amulet_yellow_shadow", "armor_voidcloth_ribbon", "armor_voidcloth_spooky", "beargervest_shadow", "boat_shadow", "firesuppressor_shadow", "hivehat_shadow", "krampus_sack_shadow", "mast_shadow", "piggyback_shadow", "steeringwheel_shadow", "thurible_shadow", "voidclothhat_ribbon", "voidclothhat_spooky", "armor_ruins_chess", "cane_chess", "coldfirepit_chess", "dock_woodposts_chessblack", "dock_woodposts_chessblack2", "dock_woodposts_chessblack3", "dock_woodposts_chesswhite", "dock_woodposts_chesswhite2", "dock_woodposts_chesswhite3", "endtable_chess", "firepit_chess", "greenstaff_chess", "researchlab2_chess", "researchlab_chess", "ruins_bat_chess", "ruinshat_chess", "sculptingtable_chess", "spear_chess", "starstaff_chess", "telebase_chess", "telestaff_chess", "tent_chess", "thurible_chess", },
+		output_items = {  "amulet_blue_shadow", "amulet_green_shadow", "amulet_orange_shadow", "amulet_purple_shadow", "amulet_red_shadow", "amulet_yellow_shadow", "armor_voidcloth_ribbon", "armor_voidcloth_spooky", "beargervest_shadow", "boat_shadow", "firesuppressor_shadow", "hivehat_shadow", "krampus_sack_shadow", "mast_shadow", "piggyback_shadow", "steeringwheel_shadow", "thurible_shadow", "voidclothhat_ribbon", "voidclothhat_spooky", "armor_ruins_chess", "cane_chess", "coldfirepit_chess", "dock_woodposts_chessblack", "dock_woodposts_chessblack2", "dock_woodposts_chessblack3", "dock_woodposts_chesswhite", "dock_woodposts_chesswhite2", "dock_woodposts_chesswhite3", "endtable_chess", "firepit_chess", "greenstaff_chess", "researchlab2_chess", "researchlab_chess", "ruins_bat_chess", "ruinshat_chess", "sculptingtable_chess", "spear_chess", "starstaff_chess", "telebase_chess", "telestaff_chess", "tent_chess", "thurible_chess", },
+		release_group = 186,
 	},
 	pack_constant_bundle =
 	{
@@ -2324,6 +2408,48 @@ MISC_ITEMS =
 		display_items = {  "winonabattery_high_fancy", "winonabattery_low_fancy", "winona_catapult_fancy", "winona_spotlight_fancy", "winonabattery_high_spike", "winonabattery_low_spike", "winona_catapult_spike", "winona_spotlight_spike", "lighter_glass", "lighter_heart", "lighter_old", "lighter_ragged", "lighter_rose", "bernie_dog", "stonechair_stool_victorianblack", "stonechair_stool_victorianbrass", "stonechair_stool_victorianbronze", "stonetable_round_victorianblack", "stonetable_round_victorianbrass", "stonetable_round_victorianbronze", "stonetable_square_victorianblack", "stonetable_square_victorianbrass", "stonetable_square_victorianbronze", "stone_chair_victorianblack", "stone_chair_victorianbrass", "stone_chair_victorianbronze", "beefalo_head_lunar", "beefalo_horn_lunar", "beefalo_body_lunar", "beefalo_feet_lunar", "beefalo_tail_lunar", "beefalo_head_shadow", "beefalo_horn_shadow", "beefalo_body_shadow", "beefalo_feet_shadow", "beefalo_tail_shadow", "round_table_western", "wood_table_western", "chair_stool_western", "wood_chair_western", "decor_centerpiece_western", "decor_flowervase_western", "decor_lamp_western", "decor_phonograph_western", "decor_pictureframe_western", "decor_portraitframe_western", "wall_stone_an", "eyeturret_an", "birdtrap_an", "moondial_an", "sewing_mannequin_an", "hat_dreadstone_horn", "armor_dreadstone_horn", "reskin_tool_toilet", "molehat_tail", "tornado_stick_crow", "raincoat_poncho", "cowbell_round", "deserthat_fedora", "chester_horn", "dragonling_mantis", "lamb_dark", "lunarmoth_bright", "perdling_crow", },
 		output_items = {  "winonabattery_high_fancy", "winonabattery_low_fancy", "winona_catapult_fancy", "winona_spotlight_fancy", "winonabattery_high_spike", "winonabattery_low_spike", "winona_catapult_spike", "winona_spotlight_spike", "lighter_glass", "lighter_heart", "lighter_old", "lighter_ragged", "lighter_rose", "bernie_dog", "stonechair_stool_victorianblack", "stonechair_stool_victorianbrass", "stonechair_stool_victorianbronze", "stonetable_round_victorianblack", "stonetable_round_victorianbrass", "stonetable_round_victorianbronze", "stonetable_square_victorianblack", "stonetable_square_victorianbrass", "stonetable_square_victorianbronze", "stone_chair_victorianblack", "stone_chair_victorianbrass", "stone_chair_victorianbronze", "beefalo_head_lunar", "beefalo_horn_lunar", "beefalo_body_lunar", "beefalo_feet_lunar", "beefalo_tail_lunar", "beefalo_head_shadow", "beefalo_horn_shadow", "beefalo_body_shadow", "beefalo_feet_shadow", "beefalo_tail_shadow", "round_table_western", "wood_table_western", "chair_stool_western", "wood_chair_western", "decor_centerpiece_western", "decor_flowervase_western", "decor_lamp_western", "decor_phonograph_western", "decor_pictureframe_western", "decor_portraitframe_western", "wall_stone_an", "eyeturret_an", "birdtrap_an", "moondial_an", "sewing_mannequin_an", "hat_dreadstone_horn", "armor_dreadstone_horn", "reskin_tool_toilet", "molehat_tail", "tornado_stick_crow", "raincoat_poncho", "cowbell_round", "deserthat_fedora", "chester_horn", "dragonling_mantis", "lamb_dark", "lunarmoth_bright", "perdling_crow", },
 		release_group = 158,
+	},
+	pack_dessert_1 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 2,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_dessert_1.xml",
+		display_tex = "dessert_1.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wathgrithr_dessert", "webber_dessert", "webber_beard_dessert", "wendy_dessert", "abigail_dessert", "wes_dessert", "wx78_dessert", },
+		output_items = {  "wathgrithr_dessert", "body_wathgrithr_dessert", "feet_wathgrithr_dessert", "hand_wathgrithr_dessert", "webber_dessert", "body_webber_dessert", "webber_beard_dessert", "wendy_dessert", "body_wendy_dessert", "feet_wendy_dessert", "hand_wendy_dessert", "abigail_dessert", "wes_dessert", "body_wes_dessert", "feet_wes_dessert", "wx78_dessert", "body_wx78_dessert", },
+		release_group = 189,
+	},
+	pack_dessert_bundle_1 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 1,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_dessert_bundle_1.xml",
+		display_tex = "dessert_bundle_1.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wathgrithr_dessert", "webber_dessert", "webber_beard_dessert", "wendy_dessert", "abigail_dessert", "wes_dessert", "wx78_dessert", "footballhat_dessert", "hambat_dessert", "lantern_dessert", "nightsword_dessert", "spear_dessert", },
+		output_items = {  "wathgrithr_dessert", "body_wathgrithr_dessert", "feet_wathgrithr_dessert", "hand_wathgrithr_dessert", "webber_dessert", "body_webber_dessert", "webber_beard_dessert", "wendy_dessert", "body_wendy_dessert", "feet_wendy_dessert", "hand_wendy_dessert", "abigail_dessert", "wes_dessert", "body_wes_dessert", "feet_wes_dessert", "wx78_dessert", "body_wx78_dessert", "footballhat_dessert", "hambat_dessert", "lantern_dessert", "nightsword_dessert", "spear_dessert", },
+		release_group = 189,
+	},
+	pack_dessert_items_1 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 3,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_dessert_items_1.xml",
+		display_tex = "dessert_items_1.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "footballhat_dessert", "hambat_dessert", "lantern_dessert", "nightsword_dessert", "spear_dessert", },
+		output_items = {  "footballhat_dessert", "hambat_dessert", "lantern_dessert", "nightsword_dessert", "spear_dessert", },
+		release_group = 189,
 	},
 	pack_factory_items =
 	{
@@ -2754,6 +2880,19 @@ MISC_ITEMS =
 		output_items = {  "walter_ventriloquist", "body_walter_ventriloquist", "feet_walter_ventriloquist", "legs_walter_ventriloquist", "walterhat_ventriloquist", },
 		release_group = 106,
 	},
+	pack_hallowed_wanda =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 9,
+		build_name_override = "wanda_whiterabbit",
+		display_atlas = "bigportraits/wanda_whiterabbit.xml",
+		display_tex = "wanda_whiterabbit_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wanda_whiterabbit", "body_wanda_whiterabbit", "feet_wanda_whiterabbit", },
+		output_items = {  "wanda_whiterabbit", "body_wanda_whiterabbit", "feet_wanda_whiterabbit", },
+		release_group = 186,
+	},
 	pack_hallowed_warly =
 	{
 		type = "purchase",
@@ -2961,6 +3100,20 @@ MISC_ITEMS =
 		display_items = {  "wx78_wip", "body_wx78_wip", "hand_wx78_wip", "feet_wx78_wip", },
 		output_items = {  "wx78_wip", "body_wx78_wip", "hand_wx78_wip", "feet_wx78_wip", },
 		release_group = 106,
+	},
+	pack_hallowednights_2026 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 1,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_hallowednights_2026.xml",
+		display_tex = "hallowednights_2026.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "fence_hallowed", "fence_gate_hallowed", "wall_hay_hallowed", "pighouse_hallowed", },
+		output_items = {  "fence_hallowed", "fence_gate_hallowed", "wall_hay_hallowed", "pighouse_hallowed", },
+		release_group = 187,
 	},
 	pack_hamlet_wormwood =
 	{
@@ -3686,6 +3839,20 @@ MISC_ITEMS =
 		display_items = {  "winona_lunar", "wathgrithr_lunar", "wathgrithrhat_lunar", "spear_wathgrithr_lunar", "wolfgang_lunar", "wortox_shadow", "walter_shadow", "walterhat_shadow", "warly_shadow", },
 		output_items = {  "winona_lunar", "body_winona_lunar", "legs_winona_lunar", "wathgrithr_lunar", "body_wathgrithr_lunar", "hand_wathgrithr_lunar", "legs_wathgrithr_lunar", "wathgrithrhat_lunar", "spear_wathgrithr_lunar", "wolfgang_lunar", "body_wolfgang_lunar", "hand_wolfgang_lunar", "legs_wolfgang_lunar", "wortox_shadow", "body_wortox_shadow", "hand_wortox_shadow", "legs_wortox_shadow", "walter_shadow", "body_walter_shadow", "legs_walter_shadow", "walterhat_shadow", "warly_shadow", "body_warly_shadow", "legs_warly_shadow", "feet_warly_shadow", },
 		release_group = 145,
+	},
+	pack_magician_chest_shadow_resurrected =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 0,
+		build_name_override = "mysterybox_lava_4",
+		display_atlas = "images/iap_images_magician_chest_shadow_resurrected.xml",
+		display_tex = "magician_chest_shadow_resurrected.tex",
+		box_build = "box_shared",
+		display_items = {  "magician_chest_shadow_resurrected", },
+		output_items = {  "magician_chest_shadow_resurrected", },
+		release_group = 180,
 	},
 	pack_magma_all =
 	{
@@ -4418,6 +4585,20 @@ MISC_ITEMS =
 		output_items = {  "wendy_pirate", "body_wendy_pirate", "feet_wendy_pirate", "legs_wendy_pirate", "abigail_pirate", "wx78_pirate", "body_wx78_pirate", "feet_wx78_pirate", "hand_wx78_pirate", "wickerbottom_pirate", "body_wickerbottom_pirate", "feet_wickerbottom_pirate", "hand_wickerbottom_pirate", },
 		release_group = 171,
 	},
+	pack_pirate_4 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 5,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_pirate_4.xml",
+		display_tex = "pirate_4.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "walter_pirate", "walterhat_pirate", "wanda_pirate", "wormwood_pirate", },
+		output_items = {  "walter_pirate", "body_walter_pirate", "legs_walter_pirate", "feet_walter_pirate", "walterhat_pirate", "wanda_pirate", "body_wanda_pirate", "hand_wanda_pirate", "feet_wanda_pirate", "wormwood_pirate", "hand_wormwood_pirate", "body_wormwood_pirate", },
+		release_group = 186,
+	},
 	pack_pirate_all =
 	{
 		type = "purchase",
@@ -4432,6 +4613,20 @@ MISC_ITEMS =
 		display_items = {  "wathgrithr_pirate", "willow_pirate", "winona_pirate", "wortox_pirate", "warly_pirate", "wes_pirate", "wolfgang_pirate", "woodie_pirate", "wurt_pirate", },
 		output_items = {  "wathgrithr_pirate", "body_wathgrithr_pirate", "hand_wathgrithr_pirate", "legs_wathgrithr_pirate", "willow_pirate", "body_willow_pirate", "feet_willow_pirate", "hand_willow_pirate", "winona_pirate", "body_winona_pirate", "hand_winona_pirate", "legs_winona_pirate", "wortox_pirate", "body_wortox_pirate", "hand_wortox_pirate", "legs_wortox_pirate", "warly_pirate", "body_warly_pirate", "feet_warly_pirate", "legs_warly_pirate", "wes_pirate", "body_wes_pirate", "legs_wes_pirate", "wolfgang_pirate", "body_wolfgang_pirate", "feet_wolfgang_pirate", "woodie_pirate", "body_woodie_pirate", "hand_woodie_pirate", "legs_woodie_pirate", "wurt_pirate", "body_wurt_pirate", "hand_wurt_pirate", "legs_wurt_pirate", },
 		release_group = 133,
+	},
+	pack_pirate_all2 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 1,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_pirate_all.xml",
+		display_tex = "pirate_all.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wathgrithr_pirate", "willow_pirate", "winona_pirate", "wortox_pirate", "warly_pirate", "wes_pirate", "wolfgang_pirate", "woodie_pirate", "wurt_pirate", "wendy_pirate", "abigail_pirate", "wx78_pirate", "wickerbottom_pirate", "webber_pirate", "webber_beard_pirate", "wilson_pirate", "wilson_beard_pirate", "waxwell_pirate", "walter_pirate", "walterhat_pirate", "wanda_pirate", "wormwood_pirate", },
+		output_items = {  "wathgrithr_pirate", "body_wathgrithr_pirate", "hand_wathgrithr_pirate", "legs_wathgrithr_pirate", "willow_pirate", "body_willow_pirate", "feet_willow_pirate", "hand_willow_pirate", "winona_pirate", "body_winona_pirate", "hand_winona_pirate", "legs_winona_pirate", "wortox_pirate", "body_wortox_pirate", "hand_wortox_pirate", "legs_wortox_pirate", "warly_pirate", "body_warly_pirate", "feet_warly_pirate", "legs_warly_pirate", "wes_pirate", "body_wes_pirate", "legs_wes_pirate", "wolfgang_pirate", "body_wolfgang_pirate", "feet_wolfgang_pirate", "woodie_pirate", "body_woodie_pirate", "hand_woodie_pirate", "legs_woodie_pirate", "wurt_pirate", "body_wurt_pirate", "hand_wurt_pirate", "legs_wurt_pirate", "wendy_pirate", "body_wendy_pirate", "feet_wendy_pirate", "legs_wendy_pirate", "abigail_pirate", "wx78_pirate", "body_wx78_pirate", "feet_wx78_pirate", "hand_wx78_pirate", "wickerbottom_pirate", "body_wickerbottom_pirate", "feet_wickerbottom_pirate", "hand_wickerbottom_pirate", "webber_pirate", "body_webber_pirate", "hand_webber_pirate", "feet_webber_pirate", "webber_beard_pirate", "wilson_pirate", "body_wilson_pirate", "legs_wilson_pirate", "wilson_beard_pirate", "waxwell_pirate", "body_waxwell_pirate", "legs_waxwell_pirate", "walter_pirate", "body_walter_pirate", "legs_walter_pirate", "feet_walter_pirate", "walterhat_pirate", "wanda_pirate", "body_wanda_pirate", "hand_wanda_pirate", "feet_wanda_pirate", "wormwood_pirate", "hand_wormwood_pirate", "body_wormwood_pirate", },
+		release_group = 186,
 	},
 	pack_pirate_warly =
 	{
@@ -4578,6 +4773,20 @@ MISC_ITEMS =
 		output_items = {  "amulet_blue_relic", "amulet_green_relic", "amulet_orange_relic", "amulet_purple_relic", "amulet_red_relic", "amulet_yellow_relic", "armor_skeleton_relic", "skeletonhat_relic", "starstaff_relic", "wall_dreadstone_relic", "townportal_relic", "nightmare_torch_relic", "sisturn_beachhouse", "sisturn_nest", "lucy_broadaxe", "lucy_chained", "lucy_picnic", "lucy_punk", "wx78_scanner_fancy", "wx78_scanner_junky", "spicepack_porcelain", "spicepack_rustic", "spicepack_silver", "spicepack_survivor", "portable_blender_porcelain", "portable_blender_rustic", "portable_blender_silver", "portable_blender_survivor", "portable_cook_pot_porcelain", "portable_cook_pot_rustic", "portable_cook_pot_silver", "portable_cook_pot_survivor", "portable_spicer_porcelain", "portable_spicer_rustic", "portable_spicer_silver", "portable_spicer_survivor", "slingshot_bandaged", "slingshot_nature", "slingshot_spiked", "slingshot_straws", "pupington_woby_baddog", "pupington_woby_ribbon", },
 		release_group = 164,
 	},
+	pack_researchlab2_science_resurrected =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 0,
+		build_name_override = "mysterybox_lava_4",
+		display_atlas = "images/iap_images_researchlab2_science_resurrected.xml",
+		display_tex = "researchlab2_science_resurrected.tex",
+		box_build = "box_shared",
+		display_items = {  "researchlab2_science_resurrected", },
+		output_items = {  "researchlab2_science_resurrected", },
+		release_group = 180,
+	},
 	pack_retro_items =
 	{
 		type = "purchase",
@@ -4633,6 +4842,48 @@ MISC_ITEMS =
 		output_items = {  "wanda_rose", "body_wanda_rose", "hand_wanda_rose", "feet_wanda_rose", "wortox_rose", "body_wortox_rose", "legs_wortox_rose", "walter_rose", "body_walter_rose", "legs_walter_rose", "walterhat_rose", },
 		release_group = 158,
 	},
+	pack_rose_furniture =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 7,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_rose_furniture.xml",
+		display_tex = "rose_furniture.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "chair_stool_rose", "decor_centerpiece_rose", "decor_flowervase_rose", "decor_lamp_rose", "decor_phonograph_rose", "decor_pictureframe_rose", "decor_portraitframe_rose", "round_table_rose", "wood_chair_rose", "wood_table_rose", },
+		output_items = {  "chair_stool_rose", "decor_centerpiece_rose", "decor_flowervase_rose", "decor_lamp_rose", "decor_phonograph_rose", "decor_pictureframe_rose", "decor_portraitframe_rose", "round_table_rose", "wood_chair_rose", "wood_table_rose", },
+		release_group = 182,
+	},
+	pack_rose_furnitureitems =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 3,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_rose_furnitureitems.xml",
+		display_tex = "rose_furnitureitems.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "axe_rose", "pitchfork_rose", "shovel_rose", "stone_chair_rose", "stonetable_square_rose", "wall_stone_rose", "fence_rose", "fence_gate_rose", "chair_stool_rose", "decor_centerpiece_rose", "decor_flowervase_rose", "decor_lamp_rose", "decor_phonograph_rose", "decor_pictureframe_rose", "decor_portraitframe_rose", "round_table_rose", "wood_chair_rose", "wood_table_rose", },
+		output_items = {  "axe_rose", "pitchfork_rose", "shovel_rose", "stone_chair_rose", "stonetable_square_rose", "wall_stone_rose", "fence_rose", "fence_gate_rose", "chair_stool_rose", "decor_centerpiece_rose", "decor_flowervase_rose", "decor_lamp_rose", "decor_phonograph_rose", "decor_pictureframe_rose", "decor_portraitframe_rose", "round_table_rose", "wood_chair_rose", "wood_table_rose", },
+		release_group = 182,
+	},
+	pack_rose_items =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 6,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_rose_items.xml",
+		display_tex = "rose_items.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "axe_rose", "pitchfork_rose", "shovel_rose", "stone_chair_rose", "stonetable_square_rose", "wall_stone_rose", "fence_rose", "fence_gate_rose", },
+		output_items = {  "axe_rose", "pitchfork_rose", "shovel_rose", "stone_chair_rose", "stonetable_square_rose", "wall_stone_rose", "fence_rose", "fence_gate_rose", },
+		release_group = 182,
+	},
 	pack_rosepirate =
 	{
 		type = "purchase",
@@ -4646,6 +4897,20 @@ MISC_ITEMS =
 		display_items = {  "wanda_rose", "wortox_rose", "walter_rose", "walterhat_rose", "webber_pirate", "webber_beard_pirate", "wilson_pirate", "wilson_beard_pirate", "waxwell_pirate", },
 		output_items = {  "wanda_rose", "body_wanda_rose", "hand_wanda_rose", "feet_wanda_rose", "wortox_rose", "body_wortox_rose", "legs_wortox_rose", "walter_rose", "body_walter_rose", "legs_walter_rose", "walterhat_rose", "webber_pirate", "body_webber_pirate", "hand_webber_pirate", "feet_webber_pirate", "webber_beard_pirate", "wilson_pirate", "body_wilson_pirate", "legs_wilson_pirate", "wilson_beard_pirate", "waxwell_pirate", "body_waxwell_pirate", "legs_waxwell_pirate", },
 		release_group = 158,
+	},
+	pack_rosewestern20s_total =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 1,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_rosewestern20s_bundle.xml",
+		display_tex = "rosewestern20s_bundle.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "waxwell_western", "wolfgang_western", "wurt_western", "walter_20s", "walterhat_20s", "winona_20s", "axe_rose", "pitchfork_rose", "shovel_rose", "stone_chair_rose", "stonetable_square_rose", "wall_stone_rose", "fence_rose", "fence_gate_rose", "chair_stool_rose", "decor_centerpiece_rose", "decor_flowervase_rose", "decor_lamp_rose", "decor_phonograph_rose", "decor_pictureframe_rose", "decor_portraitframe_rose", "round_table_rose", "wood_chair_rose", "wood_table_rose", },
+		output_items = {  "waxwell_western", "body_waxwell_western", "hand_waxwell_western", "legs_waxwell_western", "wolfgang_western", "body_wolfgang_western", "legs_wolfgang_western", "wurt_western", "body_wurt_western", "hand_wurt_western", "legs_wurt_western", "walter_20s", "body_walter_20s", "walterhat_20s", "winona_20s", "body_winona_20s", "hand_winona_20s", "feet_winona_20s", "axe_rose", "pitchfork_rose", "shovel_rose", "stone_chair_rose", "stonetable_square_rose", "wall_stone_rose", "fence_rose", "fence_gate_rose", "chair_stool_rose", "decor_centerpiece_rose", "decor_flowervase_rose", "decor_lamp_rose", "decor_phonograph_rose", "decor_pictureframe_rose", "decor_portraitframe_rose", "round_table_rose", "wood_chair_rose", "wood_table_rose", },
+		release_group = 182,
 	},
 	pack_seaside_items =
 	{
@@ -4675,6 +4940,34 @@ MISC_ITEMS =
 		display_items = {  "winona_shadowp", "willow_shadowp", "woodie_shadowp", "wurt_shadow", "wendy_shadowp", "abigail_shadow", "wormwood_shadow", "wathgrithr_shadowp", "wes_shadowp", "webber_shadowp", "wanda_shadow", "wolfgang_shadowp", "wx78_shadowp", "wilson_shadowp", "wickerbottom_shadowp", "waxwell_unshadowp", "wortox_shadow", "walter_shadow", "walterhat_shadow", "warly_shadow", },
 		output_items = {  "winona_shadowp", "body_winona_shadowp", "willow_shadowp", "body_willow_shadowp", "woodie_shadowp", "body_woodie_shadowp", "wurt_shadow", "body_wurt_shadow", "hand_wurt_shadow", "legs_wurt_shadow", "wendy_shadowp", "body_wendy_shadowp", "wormwood_shadow", "abigail_shadow", "body_wormwood_shadow", "hand_wormwood_shadow", "legs_wormwood_shadow", "wathgrithr_shadowp", "body_wathgrithr_shadowp", "wes_shadowp", "body_wes_shadowp", "webber_shadowp", "body_webber_shadowp", "webber_beard_shadow", "wanda_shadow", "body_wanda_shadow", "hand_wanda_shadow", "legs_wanda_shadow", "wolfgang_shadowp", "body_wolfgang_shadowp", "wx78_shadowp", "body_wx78_shadowp", "wickerbottom_shadowp", "body_wickerbottom_shadowp", "waxwell_unshadowp", "body_waxwell_unshadowp", "wilson_shadowp", "body_wilson_shadowp", "wilson_beard_shadow", "wortox_shadow", "body_wortox_shadow", "hand_wortox_shadow", "legs_wortox_shadow", "walter_shadow", "body_walter_shadow", "legs_walter_shadow", "walterhat_shadow", "warly_shadow", "body_warly_shadow", "legs_warly_shadow", "feet_warly_shadow", },
 		release_group = 145,
+	},
+	pack_shadow_items =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 8,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_shadow_items.xml",
+		display_tex = "shadow_items.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "amulet_blue_shadow", "amulet_green_shadow", "amulet_orange_shadow", "amulet_purple_shadow", "amulet_red_shadow", "amulet_yellow_shadow", "armor_voidcloth_ribbon", "armor_voidcloth_spooky", "beargervest_shadow", "boat_shadow", "firesuppressor_shadow", "hivehat_shadow", "krampus_sack_shadow", "mast_shadow", "piggyback_shadow", "steeringwheel_shadow", "thurible_shadow", "voidclothhat_ribbon", "voidclothhat_spooky", },
+		output_items = {  "amulet_blue_shadow", "amulet_green_shadow", "amulet_orange_shadow", "amulet_purple_shadow", "amulet_red_shadow", "amulet_yellow_shadow", "armor_voidcloth_ribbon", "armor_voidcloth_spooky", "beargervest_shadow", "boat_shadow", "firesuppressor_shadow", "hivehat_shadow", "krampus_sack_shadow", "mast_shadow", "piggyback_shadow", "steeringwheel_shadow", "thurible_shadow", "voidclothhat_ribbon", "voidclothhat_spooky", },
+		release_group = 186,
+	},
+	pack_shadowchesspiratewanda =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 2,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_shadowchesspiratewanda.xml",
+		display_tex = "shadowchesspiratewanda.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "walter_pirate", "walterhat_pirate", "wanda_pirate", "wormwood_pirate", "wanda_whiterabbit", "wanda_victorian", "wanda_survivor", "amulet_blue_shadow", "amulet_green_shadow", "amulet_orange_shadow", "amulet_purple_shadow", "amulet_red_shadow", "amulet_yellow_shadow", "armor_voidcloth_ribbon", "armor_voidcloth_spooky", "beargervest_shadow", "boat_shadow", "firesuppressor_shadow", "hivehat_shadow", "krampus_sack_shadow", "mast_shadow", "piggyback_shadow", "steeringwheel_shadow", "thurible_shadow", "voidclothhat_ribbon", "voidclothhat_spooky", "armor_ruins_chess", "cane_chess", "coldfirepit_chess", "dock_woodposts_chessblack", "dock_woodposts_chessblack2", "dock_woodposts_chessblack3", "dock_woodposts_chesswhite", "dock_woodposts_chesswhite2", "dock_woodposts_chesswhite3", "endtable_chess", "firepit_chess", "greenstaff_chess", "researchlab2_chess", "researchlab_chess", "ruins_bat_chess", "ruinshat_chess", "sculptingtable_chess", "spear_chess", "starstaff_chess", "telebase_chess", "telestaff_chess", "tent_chess", "thurible_chess", },
+		output_items = {  "amulet_blue_shadow", "amulet_green_shadow", "amulet_orange_shadow", "amulet_purple_shadow", "amulet_red_shadow", "amulet_yellow_shadow", "armor_voidcloth_ribbon", "armor_voidcloth_spooky", "beargervest_shadow", "boat_shadow", "firesuppressor_shadow", "hivehat_shadow", "krampus_sack_shadow", "mast_shadow", "piggyback_shadow", "steeringwheel_shadow", "thurible_shadow", "voidclothhat_ribbon", "voidclothhat_spooky", "armor_ruins_chess", "cane_chess", "coldfirepit_chess", "dock_woodposts_chessblack", "dock_woodposts_chessblack2", "dock_woodposts_chessblack3", "dock_woodposts_chesswhite", "dock_woodposts_chesswhite2", "dock_woodposts_chesswhite3", "endtable_chess", "firepit_chess", "greenstaff_chess", "researchlab2_chess", "researchlab_chess", "ruins_bat_chess", "ruinshat_chess", "sculptingtable_chess", "spear_chess", "starstaff_chess", "telebase_chess", "telestaff_chess", "tent_chess", "thurible_chess", "walter_pirate", "body_walter_pirate", "legs_walter_pirate", "feet_walter_pirate", "walterhat_pirate", "wanda_pirate", "body_wanda_pirate", "hand_wanda_pirate", "feet_wanda_pirate", "wormwood_pirate", "hand_wormwood_pirate", "body_wormwood_pirate", "wanda_whiterabbit", "body_wanda_whiterabbit", "feet_wanda_whiterabbit", "wanda_victorian", "body_wanda_victorian", "hand_wanda_victorian", "feet_wanda_victorian", "wanda_survivor", "body_wanda_survivor", "hand_wanda_survivor", "feet_wanda_survivor", },
+		release_group = 186,
 	},
 	pack_spring_1 =
 	{
@@ -4844,6 +5137,22 @@ MISC_ITEMS =
 		display_items = {  "wortox_none", "wilson_survivorp", "wilson_beard_survivor", "wendy_rosep", "abigail_rose", "webber_boy", "webber_beard_boy", "warly_ice", "birdcage_curly", "cookpot_clay", "body_pj_polkadot", "legs_pj_polkadot", "bedroll_furry_quilt_red_polkadot", },
 		output_items = {  "wortox_none", "wilson_survivorp", "body_wilson_survivorp", "wilson_beard_survivor", "wendy_rosep", "body_wendy_rosep", "abigail_rose", "webber_boy", "body_webber_boy", "legs_webber_boy", "webber_beard_boy", "warly_ice", "body_warly_ice", "feet_warly_ice", "legs_warly_ice", "birdcage_curly", "cookpot_clay", "body_pj_polkadot", "legs_pj_polkadot", "bedroll_furry_quilt_red_polkadot", },
 		release_group = 176,
+	},
+	pack_starter_2027 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		steam_dlc_id = 5664010,
+		rail_dlc_id = 2002926,
+		display_order = 0,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_starter_2027.xml",
+		display_tex = "starter_2027.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wanda_none", "woodie_lunar", "willow_rosep", "wilson_shadowp", "wilson_beard_shadow", "wathgrithr_valkyrie", "spear_wathgrithr_valkyrie", "wathgrithrhat_valkyrie", "armor_marble_valkyrie", "icebox_porcelain", "heatrock_fantasy", "bedroll_furry_quilt_polkadot_blue_agean", "legs_pj_polkadot_blue_agean", "body_pj_polkadot_blue_agean", },
+		output_items = {  "wanda_none", "woodie_lunar", "body_woodie_lunar", "hand_woodie_lunar", "legs_woodie_lunar", "willow_rosep", "body_willow_rosep", "wilson_shadowp", "body_wilson_shadowp", "wilson_beard_shadow", "wathgrithr_valkyrie", "body_wathgrithr_valkyrie", "legs_wathgrithr_valkyrie", "spear_wathgrithr_valkyrie", "wathgrithrhat_valkyrie", "armor_marble_valkyrie", "icebox_porcelain", "heatrock_fantasy", "bedroll_furry_quilt_polkadot_blue_agean", "legs_pj_polkadot_blue_agean", "body_pj_polkadot_blue_agean", },
+		release_group = 189,
 	},
 	pack_survivor =
 	{
@@ -5359,6 +5668,19 @@ MISC_ITEMS =
 		output_items = {  "walter_formal", "body_walter_formal", "feet_walter_formal", "legs_walter_formal", "walterhat_formal", },
 		release_group = 99,
 	},
+	pack_walter_pirate =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 9,
+		build_name_override = "walter_pirate",
+		display_atlas = "bigportraits/walter_pirate.xml",
+		display_tex = "walter_pirate_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "walter_pirate", "body_walter_pirate", "legs_walter_pirate", "feet_walter_pirate", "walterhat_pirate", },
+		output_items = {  "walter_pirate", "body_walter_pirate", "legs_walter_pirate", "feet_walter_pirate", "walterhat_pirate", },
+		release_group = 186,
+	},
 	pack_walter_rose =
 	{
 		type = "purchase",
@@ -5426,6 +5748,20 @@ MISC_ITEMS =
 		output_items = {  "wanda_none", "wanda_formal", "body_wanda_formal", "feet_wanda_formal", "hand_wanda_formal", "wanda_steampunk", "body_wanda_steampunk", "hand_wanda_steampunk", "legs_wanda_steampunk", "wanda_shadow", "body_wanda_shadow", "hand_wanda_shadow", "legs_wanda_shadow", },
 		release_group = 123,
 	},
+	pack_wanda_deluxe2 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 6,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_wanda_deluxe2.xml",
+		display_tex = "wanda_deluxe2.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wanda_whiterabbit", "wanda_victorian", "wanda_survivor", },
+		output_items = {  "wanda_whiterabbit", "body_wanda_whiterabbit", "feet_wanda_whiterabbit", "wanda_victorian", "body_wanda_victorian", "hand_wanda_victorian", "feet_wanda_victorian", "wanda_survivor", "body_wanda_survivor", "hand_wanda_survivor", "feet_wanda_survivor", },
+		release_group = 186,
+	},
 	pack_wanda_deluxealt =
 	{
 		type = "purchase",
@@ -5452,6 +5788,19 @@ MISC_ITEMS =
 		display_items = {  "wanda_formal", "body_wanda_formal", "feet_wanda_formal", "hand_wanda_formal", },
 		output_items = {  "wanda_formal", "body_wanda_formal", "feet_wanda_formal", "hand_wanda_formal", },
 		release_group = 123,
+	},
+	pack_wanda_pirate =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 9,
+		build_name_override = "wanda_pirate",
+		display_atlas = "bigportraits/wanda_pirate.xml",
+		display_tex = "wanda_pirate_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wanda_pirate", "body_wanda_pirate", "hand_wanda_pirate", "feet_wanda_pirate", },
+		output_items = {  "wanda_pirate", "body_wanda_pirate", "hand_wanda_pirate", "feet_wanda_pirate", },
+		release_group = 186,
 	},
 	pack_wanda_rose =
 	{
@@ -5492,6 +5841,32 @@ MISC_ITEMS =
 		output_items = {  "wanda_steampunk", "body_wanda_steampunk", "hand_wanda_steampunk", "legs_wanda_steampunk", },
 		release_group = 123,
 	},
+	pack_wanda_survivor =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 9,
+		build_name_override = "wanda_survivor",
+		display_atlas = "bigportraits/wanda_survivor.xml",
+		display_tex = "wanda_survivor_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wanda_survivor", "body_wanda_survivor", "hand_wanda_survivor", "feet_wanda_survivor", },
+		output_items = {  "wanda_survivor", "body_wanda_survivor", "hand_wanda_survivor", "feet_wanda_survivor", },
+		release_group = 186,
+	},
+	pack_wanda_victorian =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 9,
+		build_name_override = "wanda_victorian",
+		display_atlas = "bigportraits/wanda_victorian.xml",
+		display_tex = "wanda_victorian_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wanda_victorian", "body_wanda_victorian", "hand_wanda_victorian", "feet_wanda_victorian", },
+		output_items = {  "wanda_victorian", "body_wanda_victorian", "hand_wanda_victorian", "feet_wanda_victorian", },
+		release_group = 186,
+	},
 	pack_wanda_western =
 	{
 		type = "purchase",
@@ -5504,6 +5879,20 @@ MISC_ITEMS =
 		display_items = {  "wanda_western", "body_wanda_western", "hand_wanda_western", "legs_wanda_western", },
 		output_items = {  "wanda_western", "body_wanda_western", "hand_wanda_western", "legs_wanda_western", },
 		release_group = 167,
+	},
+	pack_wandapluspirates =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 3,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_pirate_wanda.xml",
+		display_tex = "pirate_wanda.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "walter_pirate", "walterhat_pirate", "wanda_pirate", "wormwood_pirate", "wanda_whiterabbit", "wanda_victorian", "wanda_survivor", },
+		output_items = {  "walter_pirate", "body_walter_pirate", "legs_walter_pirate", "feet_walter_pirate", "walterhat_pirate", "wanda_pirate", "body_wanda_pirate", "hand_wanda_pirate", "feet_wanda_pirate", "wormwood_pirate", "hand_wormwood_pirate", "body_wormwood_pirate", "wanda_whiterabbit", "body_wanda_whiterabbit", "feet_wanda_whiterabbit", "wanda_victorian", "body_wanda_victorian", "hand_wanda_victorian", "feet_wanda_victorian", "wanda_survivor", "body_wanda_survivor", "hand_wanda_survivor", "feet_wanda_survivor", },
+		release_group = 186,
 	},
 	pack_warly_chef =
 	{
@@ -5676,6 +6065,19 @@ MISC_ITEMS =
 		display_items = {  "wathgrithr_valkyrie", "spear_wathgrithr_valkyrie", "wathgrithrhat_valkyrie", "armor_marble_valkyrie", "wathgrithr_formalp", "wathgrithr_survivorp", "wathgrithr_shadowp", "wathgrithr_rosep", },
 		output_items = {  "wathgrithr_valkyrie", "body_wathgrithr_valkyrie", "legs_wathgrithr_valkyrie", "wathgrithr_formalp", "body_wathgrithr_formalp", "wathgrithr_survivorp", "body_wathgrithr_survivorp", "wathgrithr_shadowp", "body_wathgrithr_shadowp", "wathgrithr_rosep", "body_wathgrithr_rosep", "spear_wathgrithr_valkyrie", "wathgrithrhat_valkyrie", "armor_marble_valkyrie", },
 		release_group = 103,
+	},
+	pack_wathgrithr_dessert =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 110,
+		build_name_override = "wathgrithr_dessert",
+		display_atlas = "bigportraits/wathgrithr_dessert.xml",
+		display_tex = "wathgrithr_dessert_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wathgrithr_dessert", "body_wathgrithr_dessert", "feet_wathgrithr_dessert", "hand_wathgrithr_dessert", },
+		output_items = {  "wathgrithr_dessert", "body_wathgrithr_dessert", "feet_wathgrithr_dessert", "hand_wathgrithr_dessert", },
+		release_group = 189,
 	},
 	pack_wathgrithr_formal =
 	{
@@ -5989,6 +6391,19 @@ MISC_ITEMS =
 		output_items = {  "webber_boy", "body_webber_boy", "legs_webber_boy", "webber_beard_boy", "webber_formalp", "body_webber_formalp", "webber_beard_formal", "webber_survivorp", "body_webber_survivorp", "webber_beard_survivor", "webber_shadowp", "body_webber_shadowp", "webber_beard_shadow", "webber_rosep", "body_webber_rosep", "webber_beard_rose", },
 		release_group = 120,
 	},
+	pack_webber_dessert =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 111,
+		build_name_override = "webber_dessert",
+		display_atlas = "bigportraits/webber_dessert.xml",
+		display_tex = "webber_dessert_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "webber_dessert", "body_webber_dessert", "webber_beard_dessert", },
+		output_items = {  "webber_dessert", "body_webber_dessert", "webber_beard_dessert", },
+		release_group = 189,
+	},
 	pack_webber_formal =
 	{
 		type = "purchase",
@@ -6134,6 +6549,19 @@ MISC_ITEMS =
 		output_items = {  "wendy_formalp", "body_wendy_formalp", "feet_maryjanesp_white_pure", "abigail_formal", "wendy_survivorp", "body_wendy_survivorp", "abigail_survivor", "wendy_shadowp", "body_wendy_shadowp", "abigail_shadow", "wendy_rosep", "body_wendy_rosep", "abigail_rose", "wendy_handmedown", "body_wendy_handmedown", "feet_wendy_handmedown", "hand_wendy_handmedown", "abigail_handmedown", },
 		release_group = 93,
 	},
+	pack_wendy_dessert =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 104,
+		build_name_override = "wendy_dessert",
+		display_atlas = "bigportraits/wendy_dessert.xml",
+		display_tex = "wendy_dessert_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wendy_dessert", "body_wendy_dessert", "feet_wendy_dessert", "hand_wendy_dessert", "abigail_dessert", },
+		output_items = {  "wendy_dessert", "body_wendy_dessert", "feet_wendy_dessert", "hand_wendy_dessert", "abigail_dessert", },
+		release_group = 189,
+	},
 	pack_wendy_formal =
 	{
 		type = "purchase",
@@ -6252,6 +6680,19 @@ MISC_ITEMS =
 		output_items = {  "wes_harlequin", "body_wes_harlequin", "wes_formalp", "body_wes_formalp", "wes_survivorp", "body_wes_survivorp", "wes_shadowp", "body_wes_shadowp", "wes_rosep", "body_wes_rosep", },
 		release_group = 116,
 	},
+	pack_wes_dessert =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 108,
+		build_name_override = "wes_dessert",
+		display_atlas = "bigportraits/wes_dessert.xml",
+		display_tex = "wes_dessert_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wes_dessert", "body_wes_dessert", "feet_wes_dessert", },
+		output_items = {  "wes_dessert", "body_wes_dessert", "feet_wes_dessert", },
+		release_group = 189,
+	},
 	pack_wes_formal =
 	{
 		type = "purchase",
@@ -6343,6 +6784,20 @@ MISC_ITEMS =
 		output_items = {  "wes_western", "body_wes_western", "hand_wes_western", "legs_wes_western", "feet_wes_western", },
 		release_group = 167,
 	},
+	pack_western2_20s1 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 2,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_western2_20s1.xml",
+		display_tex = "western2_20s1.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "waxwell_western", "wolfgang_western", "wurt_western", "walter_20s", "walterhat_20s", "winona_20s", },
+		output_items = {  "waxwell_western", "body_waxwell_western", "hand_waxwell_western", "legs_waxwell_western", "wolfgang_western", "body_wolfgang_western", "legs_wolfgang_western", "wurt_western", "body_wurt_western", "hand_wurt_western", "legs_wurt_western", "walter_20s", "body_walter_20s", "walterhat_20s", "winona_20s", "body_winona_20s", "hand_winona_20s", "feet_winona_20s", },
+		release_group = 182,
+	},
 	pack_western_1 =
 	{
 		type = "purchase",
@@ -6384,6 +6839,20 @@ MISC_ITEMS =
 		display_items = {  "footballhat_western", "raincoat_western", "winterhat_western", "tophat_western", "strawhat_western", "lunarplanthat_brave", "armor_lunarplant_brave", "lunarplanthat_knight", "armor_lunarplant_knight", "chester_mystical", "bushhat_mystical", "glasscutter_mystical", "lantern_mystical", "mushroom_farm_mystical", "siestahut_mystical", "winterometer_mystical", "beargerfursack_mystical", "telebase_mystical", "telestaff_mystical", "mermwatchtower_mystical", "mermhouse_crafted_mystical", "beefalohat_mystical", "bundle_mystical", },
 		output_items = {  "footballhat_western", "raincoat_western", "winterhat_western", "tophat_western", "strawhat_western", "lunarplanthat_brave", "armor_lunarplant_brave", "lunarplanthat_knight", "armor_lunarplant_knight", "chester_mystical", "bushhat_mystical", "glasscutter_mystical", "lantern_mystical", "mushroom_farm_mystical", "siestahut_mystical", "winterometer_mystical", "beargerfursack_mystical", "telebase_mystical", "telestaff_mystical", "mermwatchtower_mystical", "mermhouse_crafted_mystical", "beefalohat_mystical", "bundle_mystical", },
 		release_group = 167,
+	},
+	pack_western_2 =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 4,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_western2.xml",
+		display_tex = "western2.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "waxwell_western", "wolfgang_western", "wurt_western", },
+		output_items = {  "waxwell_western", "body_waxwell_western", "hand_waxwell_western", "legs_waxwell_western", "wolfgang_western", "body_wolfgang_western", "legs_wolfgang_western", "wurt_western", "body_wurt_western", "hand_wurt_western", "legs_wurt_western", },
+		release_group = 182,
 	},
 	pack_wickerbottom_deluxe =
 	{
@@ -7193,6 +7662,19 @@ MISC_ITEMS =
 		output_items = {  "wormwood_mushroom", "body_wormwood_mushroom", "hand_wormwood_mushroom", "legs_wormwood_mushroom", },
 		release_group = 68,
 	},
+	pack_wormwood_pirate =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 9,
+		build_name_override = "wormwood_pirate",
+		display_atlas = "bigportraits/wormwood_pirate.xml",
+		display_tex = "wormwood_pirate_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wormwood_pirate", "hand_wormwood_pirate", "body_wormwood_pirate", },
+		output_items = {  "wormwood_pirate", "hand_wormwood_pirate", "body_wormwood_pirate", },
+		release_group = 186,
+	},
 	pack_wormwood_rose =
 	{
 		type = "purchase",
@@ -7582,6 +8064,19 @@ MISC_ITEMS =
 		output_items = {  "wurt_survivor", "body_wurt_survivor", "hand_wurt_survivor", "legs_wurt_survivor", },
 		release_group = 171,
 	},
+	pack_wx78_ancient =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 105,
+		build_name_override = "wx78_ancient",
+		display_atlas = "bigportraits/wx78_ancient.xml",
+		display_tex = "wx78_ancient_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wx78_ancient", "body_wx78_ancient", "feet_wx78_ancient", "hand_wx78_ancient", },
+		output_items = {  "wx78_ancient", "body_wx78_ancient", "feet_wx78_ancient", "hand_wx78_ancient", },
+		release_group = 180,
+	},
 	pack_wx78_deluxe =
 	{
 		type = "purchase",
@@ -7596,6 +8091,19 @@ MISC_ITEMS =
 		output_items = {  "wx78_retro", "body_wx78_retro", "hand_wx78_retro", "legs_wx78_retro", "wx78_formalp", "body_wx78_formalp", "wx78_survivorp", "body_wx78_survivorp", "wx78_shadowp", "body_wx78_shadowp", "wx78_rosep", "body_wx78_rosep", },
 		release_group = 130,
 	},
+	pack_wx78_dessert =
+	{
+		type = "purchase",
+		skin_tags = { },
+		display_order = 105,
+		build_name_override = "wx78_dessert",
+		display_atlas = "bigportraits/wx78_dessert.xml",
+		display_tex = "wx78_dessert_oval.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wx78_dessert", "body_wx78_dessert", },
+		output_items = {  "wx78_dessert", "body_wx78_dessert", },
+		release_group = 189,
+	},
 	pack_wx78_formal =
 	{
 		type = "purchase",
@@ -7608,6 +8116,48 @@ MISC_ITEMS =
 		display_items = {  "wx78_formalp", "body_wx78_formalp", },
 		output_items = {  "wx78_formalp", "body_wx78_formalp", },
 		release_group = 130,
+	},
+	pack_wx78_gothicjewel =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 2,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_wx78_gothicjewel.xml",
+		display_tex = "wx78_gothicjewel.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wx78_moduleremover_gothic", "wx78_scanner_gothic", "wx78_dronedeliverysmall_gothic", "wx78_dronescout_gothic", "wx78_dronezapremote_gothic", "wx78_moduleremover_jewelbox", "wx78_scanner_jewelbox", "wx78_dronedeliverysmall_jewelbox", "wx78_dronescout_jewelbox", "wx78_dronezapremote_jewelbox", },
+		output_items = {  "wx78_moduleremover_gothic", "wx78_scanner_gothic", "wx78_dronedeliverysmall_gothic", "wx78_dronescout_gothic", "wx78_dronezapremote_gothic", "wx78_moduleremover_jewelbox", "wx78_scanner_jewelbox", "wx78_dronedeliverysmall_jewelbox", "wx78_dronescout_jewelbox", "wx78_dronezapremote_jewelbox", },
+		release_group = 180,
+	},
+	pack_wx78_gothicjewel_all =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 1,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_wx78_gothicjewel_all.xml",
+		display_tex = "wx78_gothicjewel_all.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wx78_ancient", "wx78_moduleremover_gothic", "wx78_scanner_gothic", "wx78_dronedeliverysmall_gothic", "wx78_dronescout_gothic", "wx78_dronezapremote_gothic", "wx78_moduleremover_jewelbox", "wx78_scanner_jewelbox", "wx78_dronedeliverysmall_jewelbox", "wx78_dronescout_jewelbox", "wx78_dronezapremote_jewelbox", },
+		output_items = {  "wx78_ancient", "body_wx78_ancient", "feet_wx78_ancient", "hand_wx78_ancient", "wx78_moduleremover_gothic", "wx78_scanner_gothic", "wx78_dronedeliverysmall_gothic", "wx78_dronescout_gothic", "wx78_dronezapremote_gothic", "wx78_moduleremover_jewelbox", "wx78_scanner_jewelbox", "wx78_dronedeliverysmall_jewelbox", "wx78_dronescout_jewelbox", "wx78_dronezapremote_jewelbox", },
+		release_group = 180,
+	},
+	pack_wx78_gothicjewel_shadowdrones =
+	{
+		type = "purchase",
+		skin_tags = { },
+		featured_pack = true,
+		display_order = 2,
+		build_name_override = "pack_common",
+		display_atlas = "images/iap_images_pack_wx78_gothicjewel_shadowdrones.xml",
+		display_tex = "pack_wx78_gothicjewel_shadowdrones.tex",
+		box_build = "box_shop_plain",
+		display_items = {  "wx78_shadowdrone_harvester_gothic", "wx78_shadowdrone_debuffer_gothic", "wx78_shadowdrone_harvester_jewelbox", "wx78_shadowdrone_debuffer_jewelbox", },
+		output_items = {  "wx78_shadowdrone_harvester_gothic", "wx78_shadowdrone_debuffer_gothic", "wx78_shadowdrone_harvester_jewelbox", "wx78_shadowdrone_debuffer_jewelbox", },
+		release_group = 181,
 	},
 	pack_wx78_masquerade =
 	{
@@ -8109,6 +8659,13 @@ MISC_ITEMS =
 		rarity = "Loyal",
 		release_group = 94,
 	},
+	playerportrait_bg_beeboxinsect =
+	{
+		type = "playerportrait",
+		skin_tags = { "INSECT", "PLAYERPORTRAIT", },
+		rarity = "Loyal",
+		release_group = 180,
+	},
 	playerportrait_bg_beefalo =
 	{
 		type = "playerportrait",
@@ -8138,6 +8695,13 @@ MISC_ITEMS =
 		skin_tags = { "CIRCUS", "PLAYERPORTRAIT", },
 		rarity = "Loyal",
 		release_group = 48,
+	},
+	playerportrait_bg_birdtrap_insect =
+	{
+		type = "playerportrait",
+		skin_tags = { "INSECT", "PLAYERPORTRAIT", },
+		rarity = "Loyal",
+		release_group = 189,
 	},
 	playerportrait_bg_boarilla =
 	{
@@ -8644,6 +9208,13 @@ MISC_ITEMS =
 		rarity_modifier = "Woven",
 		release_group = 43,
 	},
+	playerportrait_bg_panflute_insect =
+	{
+		type = "playerportrait",
+		skin_tags = { "INSECT", "PLAYERPORTRAIT", },
+		rarity = "Loyal",
+		release_group = 182,
+	},
 	playerportrait_bg_panflutean =
 	{
 		type = "playerportrait",
@@ -8939,6 +9510,13 @@ MISC_ITEMS =
 		rarity = "Loyal",
 		release_group = 48,
 	},
+	playerportrait_bg_wardrobe_insect =
+	{
+		type = "playerportrait",
+		skin_tags = { "INSECT", "PLAYERPORTRAIT", },
+		rarity = "Loyal",
+		release_group = 186,
+	},
 	playerportrait_bg_wardrobecrystal =
 	{
 		type = "playerportrait",
@@ -8952,6 +9530,13 @@ MISC_ITEMS =
 		skin_tags = { "YULE", "PLAYERPORTRAIT", },
 		rarity = "Loyal",
 		release_group = 110,
+	},
+	playerportrait_bg_waterballoon_insect =
+	{
+		type = "playerportrait",
+		skin_tags = { "INSECT", "PLAYERPORTRAIT", },
+		rarity = "Loyal",
+		release_group = 184,
 	},
 	playerportrait_bg_winter =
 	{
@@ -9190,6 +9775,13 @@ MISC_ITEMS =
 		rarity = "Loyal",
 		release_group = 94,
 	},
+	profileflair_beeboxinsect =
+	{
+		type = "profileflair",
+		skin_tags = { "INSECT", "PROFILEFLAIR", },
+		rarity = "Loyal",
+		release_group = 180,
+	},
 	profileflair_beefalo =
 	{
 		type = "profileflair",
@@ -9219,6 +9811,13 @@ MISC_ITEMS =
 		skin_tags = { "CIRCUS", "PROFILEFLAIR", },
 		rarity = "Loyal",
 		release_group = 48,
+	},
+	profileflair_birdtrap_insect =
+	{
+		type = "profileflair",
+		skin_tags = { "INSECT", "PROFILEFLAIR", },
+		rarity = "Loyal",
+		release_group = 189,
 	},
 	profileflair_bishop =
 	{
@@ -10002,6 +10601,13 @@ MISC_ITEMS =
 		rarity = "Loyal",
 		release_group = 136,
 	},
+	profileflair_panflute_insect =
+	{
+		type = "profileflair",
+		skin_tags = { "INSECT", "PROFILEFLAIR", },
+		rarity = "Loyal",
+		release_group = 182,
+	},
 	profileflair_pengull =
 	{
 		type = "profileflair",
@@ -10716,12 +11322,26 @@ MISC_ITEMS =
 		rarity = "Loyal",
 		release_group = 92,
 	},
+	profileflair_wardrobe_insect =
+	{
+		type = "profileflair",
+		skin_tags = { "INSECT", "PROFILEFLAIR", },
+		rarity = "Loyal",
+		release_group = 186,
+	},
 	profileflair_wardrobe_yule =
 	{
 		type = "profileflair",
 		skin_tags = { "YULE", "PROFILEFLAIR", },
 		rarity = "Loyal",
 		release_group = 110,
+	},
+	profileflair_waterballoon_insect =
+	{
+		type = "profileflair",
+		skin_tags = { "INSECT", "PROFILEFLAIR", },
+		rarity = "Loyal",
+		release_group = 184,
 	},
 	profileflair_watermelonhat_pumpkin =
 	{
@@ -10988,6 +11608,14 @@ MISC_ITEMS =
 		rarity = "Classy",
 		rarity_modifier = "Woven",
 		release_group = 120,
+	},
+	webber_beard_dessert =
+	{
+		type = "beard",
+		skin_tags = { "DESSERT", "WEBBER_BEARD", },
+		rarity = "Classy",
+		rarity_modifier = "Woven",
+		release_group = 189,
 	},
 	webber_beard_formal =
 	{

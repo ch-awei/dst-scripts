@@ -244,3 +244,35 @@ TheMixer:AddNewMix("supernova", 0, 3,
 })
 
 --------------------------------------------------------------------------
+-- Shrouded Queen aka charlie_boss
+
+TheMixer:AddNewMix("gateway_dimension_battle", 1, 2,
+{
+	[amb] = 0.25,
+	[cloud] = 0,
+	[music] = 1,
+	[voice] = 1,
+	[movement] = 1,
+	[creature] = 1,
+	[player] = 1,
+	[HUD] = 1,
+	[sfx] = 1,
+	[slurp] = 1,
+})
+
+--------------------------------------------------------------------------
+-- WX-78 screech
+
+TheMixer:AddNewMix("wx_screech", 0.6, 4,
+{
+    [amb] = .1,
+    [cloud] = .1,
+    [music] = 0,
+    [voice] = 0,
+    [movement] = 0,
+    [creature] = 0,
+    [player] = 0,
+    [HUD] = 1,
+    [sfx] = 0,
+    [slurp] = 1,
+})

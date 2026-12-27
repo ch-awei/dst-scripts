@@ -67,13 +67,28 @@ local function IsWildChess(ent, skipchesstagtest)
 	return not (leader and leader.isplayer) and (skipchesstagtest or ent:HasTag("chess"))
 end
 
+--"chess" specific test, since they may not actually be following their
+--leader even if they're available, due to clockworktracker max limits.
+local function HasSameLeaderOrMem(a, b)
+	a = (a.components.follower and a.components.follower:GetLeader()) or
+		(a.components.followermemory and a:HasTag("chess") and a.components.followermemory:GetTrackingPlayer()) or
+		a
+
+	b = (b.components.follower and b.components.follower:GetLeader()) or
+		(b.components.followermemory and b:HasTag("chess") and b.components.followermemory:GetTrackingPlayer()) or
+		b
+
+	return a == b
+end
+
 local function IsAlly(inst, target)
 	return IsWildChess(inst, true) and IsWildChess(target)
 		or inst.components.combat:IsAlly(target)
+		or HasSameLeaderOrMem(inst, target)
 end
 
 local RETARGET_MUST_TAGS = { "_combat" }
-local RETARGET_CANT_TAGS = { "INLIMBO", "chess" }
+local RETARGET_CANT_TAGS = { "INLIMBO", "chess", "chessbff" }
 local RETARGET_ONEOF_TAGS = { "character", "monster" }
 local CHESSFRIEND_RANGE_PERCENT = 0.5
 local function Retarget(inst, range, extrafilterfn)
@@ -154,10 +169,59 @@ local function OnAttacked(inst, data)
 			inst.components.combat:ShareTarget(data.attacker, SHARE_TARGET_DIST,
 				function(dude)--, inst)
 					return dude ~= data.attacker and IsWildChess(dude)
+						and not HasSameLeaderOrMem(data.attacker, dude)
 				end,
 				MAX_TARGET_SHARES)
 		end
 	end
+end
+
+local function DoShadowFx(inst)
+	local x, y, z = inst.Transform:GetWorldPosition()
+	local fx = SpawnPrefab("statue_transition_2")
+	fx.Transform:SetPosition(x, y, z)
+
+	local isrook = inst:HasTag("rook")
+	local s = isrook and 2.2 or 1.2
+	fx.Transform:SetScale(s, s, s)
+
+	y = isrook and (y + 1.5) or y
+	fx = SpawnPrefab("shadow_despawn")
+	local platform = inst:GetCurrentPlatform()
+	if platform ~= nil then
+		fx.entity:SetParent(platform.entity)
+		fx.Transform:SetPosition(platform.entity:WorldToLocalSpace(x, y, z))
+		fx:ListenForEvent("onremove", function()
+			fx.Transform:SetPosition(fx.Transform:GetWorldPosition())
+			fx.entity:SetParent(nil)
+		end, platform)
+	else
+		fx.Transform:SetPosition(x, y, z)
+	end
+end
+
+local function GetShadowChessPrefab(inst)
+	return inst:HasTag("rook") and "shadow_rook"
+		or inst:HasTag("bishop") and "shadow_bishop"
+		-- or inst:HasTag("knight")
+		or "shadow_knight"
+end
+
+local function OnBecomeShadowChess(inst)
+	DoShadowFx(inst)
+
+	local creature = SpawnPrefab(GetShadowChessPrefab(inst))
+    creature.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    creature.Transform:SetRotation(inst.Transform:GetRotation())
+	creature.AnimState:MakeFacingDirty() -- not needed for clients
+    creature.sg:GoToState("taunt")
+
+    local target = inst.components.combat.target or creature:GetNearestPlayer(true)
+    if target ~= nil and creature:IsNear(target, 20) then
+        creature.components.combat:SetTarget(target)
+    end
+
+	inst:Remove()
 end
 
 local function OnNewCombatTarget(inst, data)
@@ -171,8 +235,25 @@ local function TryBefriendChess(inst, doer)
 		doer.components.leader and
 		doer.components.minigame_participator == nil
 	then
+		if inst.components.followermemory:IsRememberedLeader(doer) and
+			doer.components.clockworktracker and
+			not doer.components.clockworktracker:CanAddClockwork(inst)
+		then
+			return false
+		end
+
 		doer:PushEvent("makefriend")
 		inst.components.followermemory:RememberAndSetLeader(doer)
+
+		if doer.components.clockworktracker == nil then
+			doer:AddComponent("clockworktracker")
+		end
+		if doer.components.clockworktracker:CanAddClockwork(inst) then
+			doer.components.clockworktracker:AddClockwork(inst)
+		else
+			inst.components.follower:SetLeader(nil)
+			doer:PushEvent("ms_maxclockworks", inst)
+		end
 
 		local target = inst.components.combat.target
 		if target and (IsAlly(inst, target) or (target.isplayer and not TheNet:GetPVPEnabled())) then
@@ -341,4 +422,5 @@ return {
 	sgTryClearBefriendable = sgTryClearBefriendable,
 	MakeHealthRegen = MakeHealthRegen,
 	WaitForTrader = WaitForTrader,
+	OnBecomeShadowChess = OnBecomeShadowChess,
 }

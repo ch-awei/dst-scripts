@@ -110,6 +110,7 @@ local function normal_fn()
     inst:AddTag("monster")
     inst:AddTag("tree")
     inst:AddTag("lunar_aligned")
+    inst:AddTag("plantcreature")
 
     inst.AnimState:SetBank("grotto_mushgnome")
     inst.AnimState:SetBuild("grotto_mushgnome")
@@ -152,12 +153,14 @@ local function normal_fn()
     inst.components.burnable.flammability = TUNING.LEIF_FLAMMABILITY
     inst.components.burnable:SetOnBurntFn(OnBurnt)
     inst.components.propagator.acceptsheat = true
+    inst.components.burnable:SetBurnTime(8 * TUNING.PLANTMOB_BURNTIME_MULT)
 
     MakeMediumFreezableCharacter(inst, "body")
 
     ------------------
     inst:AddComponent("health")
     inst.components.health:SetMaxHealth(TUNING.MUSHGNOME_HEALTH)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     ------------------
 

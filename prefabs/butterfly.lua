@@ -93,6 +93,7 @@ local function fn()
     inst:AddTag("wildfireprotected")
     inst:AddTag("deployedplant")
     inst:AddTag("noember")
+    inst:AddTag("plantcreature")
 
     --pollinator (from pollinator component) added to pristine state for optimization
     inst:AddTag("pollinator")
@@ -148,6 +149,8 @@ local function fn()
 
     MakeSmallBurnableCharacter(inst, "butterfly_body")
     MakeTinyFreezableCharacter(inst, "butterfly_body")
+    inst.components.burnable:SetBurnTime(6 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     ------------------
     inst:AddComponent("inspectable")

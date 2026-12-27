@@ -40,6 +40,10 @@ local function EnableMapIcon(inst, enable)
 	end
 end
 
+local function IsEnabled(inst) -- used by mapscroll.lua
+    return inst.icon ~= nil
+end
+
 --------------------------------------------------------------------------
 
 local function AddAnimLayer(inst, layer, height)
@@ -286,10 +290,11 @@ local function fn()
 
     inst:SetDeployExtraSpacing(TUNING.OCEANWHIRLBIGPORTAL_RADIUS)
 
+    inst.IsEnabled = IsEnabled
+
     inst.highlightoverride = {0.1, 0.1, 0.3}
     inst.scrapbook_inspectonseen = true
 	inst.scrapbook_ignore = true -- when closed, can't be seen
-	inst.scrapbook_thingtype = "POI" --specify this because pointofinterest component is missing when closed
 
 	inst.syncanims = net_event(inst.GUID, "oceanwhirlbigportal.syncanims")
 
@@ -318,12 +323,10 @@ local function fn()
         return inst
     end
 
-    inst.scrapbook_anim = "open_loop"
-    --inst.scrapbook_scale = 1.5
-    --inst.scrapbook_animoffsetx = 30
-    --inst.scrapbook_animoffsety = -10
-    --inst.scrapbook_animoffsetbgx = 80
-    --inst.scrapbook_animoffsetbgy = 40
+    if CREATING_SCRAPBOOK_DATA then
+        inst.scrapbook_anim = "open_loop"
+	    inst.scrapbook_thingtype = "POI" --specify this because pointofinterest component is missing when closed
+    end
 
     inst.focalcooldowns = {}
     inst.OnFocalCooldownEnd = OnFocalCooldownEnd
@@ -334,7 +337,6 @@ local function fn()
     wateryprotection.witherprotectiontime = TUNING.OCEANWHIRLPORTAL_PROTECTION_TIME
     wateryprotection.addcoldness = TUNING.OCEANWHIRLPORTAL_ADD_COLDNESS
     wateryprotection.addwetness = TUNING.OCEANWHIRLPORTAL_ADD_WETNESS
-    wateryprotection.applywetnesstoitems = true
 
     local oceanwhirlportalphysics = inst:AddComponent("oceanwhirlportalphysics")
     oceanwhirlportalphysics:SetFocalRadius(TUNING.OCEANWHIRLBIGPORTAL_FOCALRADIUS)
@@ -430,7 +432,6 @@ local function makebigmist(proxy)
     inst.AnimState:SetBuild("moonglass_bigwaterfall_steam")
     inst.AnimState:SetBank("moonglass_bigwaterfall_steam")
     inst.AnimState:PlayAnimation("steam_small"..math.random(1,2), true)
-    inst.AnimState:SetLightOverride(0.5)
     inst.AnimState:SetFinalOffset(2)
 
     proxy:ListenForEvent("onremove", function() inst:Remove() end)

@@ -410,17 +410,17 @@ STRINGS =
         },
         GIVE =
         {
-            GENERIC  = "Give",
+            GENERIC = "Give",
             NOTREADY = "Place",
-            READY    = "Sacrifice",
-            SOCKET   = "Socket",
+            READY = "Sacrifice",
+            SOCKET = "Socket",
             CELESTIAL = "Offer",
             SHOW = "Show",
 			REPAIR = "Repair",
-			APPLY    = "Apply {item}",
-            DRINK    = "Drink {item}",
+			APPLY = "Apply {item}",
+            DRINK = "Drink {item}",
             QUAGMIRE_POT_HANGER = "Hang {item}",
-            QUAGMIRE_OVEN       = "Place {item}",
+            QUAGMIRE_OVEN = "Place {item}",
             QUAGMIRE_ALTAR =
             {
                 GENERIC = "Snackrifice {food}",
@@ -449,6 +449,7 @@ STRINGS =
             HARVEST = "Harvest",
             RUMMAGE = "Rummage",
             SEARCH = "Search",
+            UNSOCKET = "Unsocket",
 		},
         REPAIR =
         {
@@ -470,6 +471,7 @@ STRINGS =
         {
             GENERIC = "Eat",
             DRINK = "Drink",
+            PROCESS = "Process", -- For wx redigestion circuit.
         },
         BAIT = "Bait",
         COOK = "Cook",
@@ -551,6 +553,7 @@ STRINGS =
             GENERIC = "Open",
             CLOSE = "Close",
             DECORATE = "Decorate",
+            STOPDECORATE = "Stop Decorating",
         },
         TOGGLE_DEPLOY_MODE =
         {
@@ -581,6 +584,7 @@ STRINGS =
 			DEPLOY_TOSS = "Toss",
             FERTILIZE_GROUND = "Fertilize Plot",
             GRAVEPLANT = "Relocate",
+            HOT_ROCKS = "Scatter Rocks",
         },
 
 		PLAY =
@@ -628,6 +632,7 @@ STRINGS =
             FAKE_PICKUP = "Pick up",
             PLAY_WITH = "Play with",
 			PULL = "Pull",
+            EXCHANGEKNOWLEDGE = "Transfer Consciousness",
         },
 
 		OPEN_CRAFTING =
@@ -644,6 +649,8 @@ STRINGS =
 			CARTOGRAPHY = "Draw at",
 			STUDY = "Study at",
 			FORGE = "Forge at",
+            OPERATE = "Operate",
+            GOLFPROPS = "Get Props at"
 		},
 
         JUMPIN =
@@ -694,12 +701,22 @@ STRINGS =
         USEITEMON =
         {
             GENERIC = "Use On",
+			--socketable
+			SOCKET_DEFAULT = "Socket",
+			SOCKET_SHADOW = "Implant",
+			SOCKET_GESTALTTRAPPER = "Install",
+			--verbs
+			GESTALT_POSSESS = "Transfer Gestalt",
+            CONSUME = "Consume",
+            TIE_ONTO = "Tie Onto",
+            -- prefabs
             BEEF_BELL = "Bond",
             KITCOON_NAMETAG = "Name",
             SHADOW_BEEF_BELL = "Bind",
 			SLINGSHOTMODKIT = "Mod",
 			WAGDRONE_PARTS = "Repair",
 			GEARS = "Repair",
+			SECURITY_PULSE_CAGE_FULL = "Transfer",
         },
         STOPUSINGITEM =
         {
@@ -708,6 +725,16 @@ STRINGS =
             SHADOW_BEEF_BELL = "Break Binding",
 			SLINGSHOTMODKIT = "Stop Modding",
         },
+		USEEQUIPPEDITEM =
+		{
+			GENERIC = "Use",
+			WX78_DRONE_ZAP_REMOTE = "Activate",
+		},
+		STOPUSINGEQUIPPEDITEM =
+		{
+			GENERIC = "Stop",
+			WX78_DRONE_ZAP_REMOTE = "Deactivate",
+		},
         USEDOOR =
         {
             OPEN = "Open",
@@ -780,7 +807,11 @@ STRINGS =
             CONSTRUCT = "Add Material",
         },
         WRAPBUNDLE = "Wrap",
-        UNWRAP = "Unwrap",
+        UNWRAP =
+        {
+            GENERIC = "Unwrap",
+            STOCKING = "Empty",
+        },
         PEEKBUNDLE = "Peek",
         CONSTRUCT =
         {
@@ -854,6 +885,7 @@ STRINGS =
         {
             GENERIC = "Cycle",
             TUNE = "Hit",
+            PAR = "Cycle Par",
         },
 
         --Quagmire
@@ -1128,7 +1160,7 @@ STRINGS =
 
 		-- Rifts 5
 		POUNCECAPTURE = "Encapsulate",
-        
+
         -- rifts5.1
         DIVEGRAB = "Restrain",
         STARTELECTRICLINK = "Toggle Linking",
@@ -1141,6 +1173,54 @@ STRINGS =
 
         -- Year of the Clockwork Knight
         JOUST = "Charge",
+
+        -- Meta 6
+        STARTREMOVINGMODULE = "Open Chassis",
+        REMOVEMODULE = "Use",
+        STOPREMOVINGMODULE = "Close Chassis",
+		MAPSCOUT_MAP = "Send",
+		MAPSCOUTSELECT_MAP = "Explore",
+		STARTMAPDELIVER = "Deliver",
+		MAPDELIVER_MAP = "Send",
+        MAPSCOUT_MAP_TOOFAR = "Out of Range",
+        SWAPBODIES_MAP = "Transfer Consciousness",
+
+        TOGGLEWXSCREECH =
+        {
+            GENERIC = "Initiate Sonic Waves",
+            TURNOFF = "Terminate Sonic Waves",
+        },
+
+        TOGGLEWXSHIELDING =
+        {
+            GENERIC = "Activate Block",
+            TURNOFF = "Deactivate Block",
+        },
+
+        EQUIPONBODY = "Equip on",
+
+        -- Rifts 7
+        CLIMB =
+        {
+            GENERIC = "Climb Up",
+            HAUNT = "Haunt",
+        },
+        STARTVAULTORBTELEPORT = "Focus On",
+        VAULTORBTELEPORT_MAP = "Portate",
+
+		-- Crow Carnival 2026
+		GOLF_START_AIMING = "Aim",
+		GOLF_STOP_AIMING = "Stop Aiming",
+		GOLF_START_CHARGING = "Putt (Hold)",
+        TERRAFORM_REMOVE = "Uproot",
+
+        -- Rifts 8
+
+        CORRUPTNIGHTMARE = "Corrupt",
+
+        -- Halloween 2026
+
+        SWEEP = "Sweep",
     },
 
 	WOBY_COMMANDS =
@@ -1188,6 +1268,15 @@ STRINGS =
         WETGOOP = "Very",
         DESICCANT = "Damp",
         DESICCANT_FULL = "Saturated",
+        WX78_FOODBRICK = "Moistened",
+    },
+
+    TEMPERATURE_PREFIX =
+    {
+        TRAP_FUMAROLE =
+        {
+            HOT = "Hot",
+        },
     },
 
     NAMES =
@@ -2289,6 +2378,7 @@ STRINGS =
         CRITTER_GLOMLING = "Glomglom",
 		CRITTER_LUNARMOTHLING = "Mothling",
         CRITTER_BULBIN = "Bulbin",
+        CRITTER_EETS = "Eets",
 
         CRITTER_LAMB_BUILDER = "Ewelet",
         CRITTER_PUPPY_BUILDER = "Vargling",
@@ -2298,6 +2388,7 @@ STRINGS =
         CRITTER_GLOMLING_BUILDER = "Glomglom",
 		CRITTER_LUNARMOTHLING_BUILDER = "Mothling",
         CRITTER_BULBIN_BUILDER = "Bulbin",
+        CRITTER_EETS_BUILDER = "Eets",
 
         BEARGERVEST = "Hibearnation Vest",
         ARMORDRAGONFLY = "Scalemail",
@@ -2444,6 +2535,13 @@ STRINGS =
         CHESSPIECE_WAGBOSS_ROBOT = "W.A.R.B.O.T. Figure",
         CHESSPIECE_WAGBOSS_LUNAR = "Celestial Scion Figure",
         CHESSPIECE_YOTH = "Gilded Knight Figure",
+        CHESSPIECE_VAULT_PILLAR_GUARD = "Ancient Guard Tower Figure",
+        CHESSPIECE_BATBOSS_SHADOW = "Blighted Hound Batilisk Figure",
+        CHESSPIECE_ROCKYBOSS_SHADOW = "Blighted Rock Master Figure",
+        CHESSPIECE_WORMBOSS_SHADOW = "Blighted Great Depths Worm Figure",
+        CHESSPIECE_CHARLIE_BOSS = "Shrouded Queen Figure",
+        CHESSPIECE_SHROUDEN = "Umbral Abomination Figure",
+        CHESSPIECE_WINTERSFEASTBUG = "Bell Hum Bug Figure",
 
         CHESSPIECE_PAWN_BUILDER = "Pawn Figure",
         CHESSPIECE_ROOK_BUILDER = "Rook Figure",
@@ -2489,7 +2587,14 @@ STRINGS =
         CHESSPIECE_YOTS_BUILDER = "Gilded Depths Worm Figure",
         CHESSPIECE_WAGBOSS_ROBOT_BUILDER = "W.A.R.B.O.T. Figure",
         CHESSPIECE_WAGBOSS_LUNAR_BUILDER = "Celestial Scion Figure",
-        CHESSPIECE_YOTH_BUILDER = "Gilded Knight's Figure",
+        CHESSPIECE_YOTH_BUILDER = "Gilded Knight Figure",
+        CHESSPIECE_VAULT_PILLAR_GUARD_BUILDER = "Ancient Guard Tower Figure",
+        CHESSPIECE_BATBOSS_SHADOW_BUILDER = "Blighted Hound Batilisk Figure",
+        CHESSPIECE_ROCKYBOSS_SHADOW_BUILDER = "Blighted Rock Master Figure",
+        CHESSPIECE_WORMBOSS_SHADOW_BUILDER = "Blighted Great Depths Worm Figure",
+        CHESSPIECE_CHARLIE_BOSS_BUILDER = "Shrouded Queen Figure",
+        CHESSPIECE_SHROUDEN_BUILDER = "Umbral Abomination Figure",
+        CHESSPIECE_WINTERSFEASTBUG_BUILDER = "Bell Hum Bug Figure",
 
         CHESSPIECE_BUTTERFLY_SKETCH = "Moon Moth Figure Sketch",
         CHESSPIECE_ANCHOR_SKETCH = "Anchor Figure Sketch",
@@ -2513,6 +2618,13 @@ STRINGS =
         CHESSPIECE_WAGBOSS_ROBOT_SKETCH = "W.A.R.B.O.T. Figure Sketch",
         CHESSPIECE_WAGBOSS_LUNAR_SKETCH = "Celestial Scion Figure Sketch",
         CHESSPIECE_YOTH_SKETCH = "Gilded Knight Figure Sketch",
+        CHESSPIECE_VAULT_PILLAR_GUARD_SKETCH = "Ancient Guard Tower Figure Sketch",
+        CHESSPIECE_BATBOSS_SHADOW_SKETCH = "Blighted Hound Batilisk Figure Sketch",
+        CHESSPIECE_ROCKYBOSS_SHADOW_SKETCH = "Blighted Rock Master Figure Sketch",
+        CHESSPIECE_WORMBOSS_SHADOW_SKETCH = "Blighted Great Depths Worm Figure Sketch",
+        CHESSPIECE_CHARLIE_BOSS_SKETCH = "Shrouded Queen Figure Sketch",
+        CHESSPIECE_SHROUDEN_SKETCH = "Umbral Abomination Figure Sketch",
+        CHESSPIECE_WINTERSFEASTBUG_SKETCH = "Bell Hum Bug Figure Sketch",
 
         SHADOW_ROOK = "Shadow Rook",
         SHADOW_KNIGHT = "Shadow Knight",
@@ -2558,7 +2670,7 @@ STRINGS =
 		CARNIVAL_CROWKID = "Crow Kid",
 		CARNIVAL_PRIZETICKET = "Prize Tickets",
 		CARNIVAL_GAMETOKEN = "Cawnival Token",
-		CARNIVAL_GAMETOKEN_MULTIPLE = "3 Cawnival Tokens",
+		CARNIVAL_GAMETOKEN_MULTIPLE = "Cawnival Tokens",
 
 		CARNIVAL_PRIZEBOOTH = "Prize Booth",
 		CARNIVAL_PRIZEBOOTH_KIT = "Prize Booth Kit",
@@ -2600,7 +2712,8 @@ STRINGS =
 		CARNIVALDECOR_FIGURE_UNCOMMON = "Uncommon Cawnival Statuette",
 		CARNIVALDECOR_FIGURE_COMMON = "Common Cawnival Statuette",
 		CARNIVALDECOR_FIGURE_KIT = "Green Mystery Box",
-		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "Gold Mystery Box",
+		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "Yellow Mystery Box",
+		CARNIVALDECOR_FIGURE_KIT_SEASON3 = "Red Mystery Box",
 		CARNIVALDECOR_EGGRIDE1 = "Mini Ferris Wheel",
 		CARNIVALDECOR_EGGRIDE1_KIT = "Mini Ferris Wheel Kit",
 		CARNIVALDECOR_EGGRIDE2 = "Mini Swing Carousel",
@@ -2609,6 +2722,10 @@ STRINGS =
 		CARNIVALDECOR_EGGRIDE3_KIT = "Mini Pendulum Ride Kit",
 		CARNIVALDECOR_EGGRIDE4 = "Mini Tower Drop",
 		CARNIVALDECOR_EGGRIDE4_KIT = "Mini Tower Drop Kit",
+		CARNIVALDECOR_EGGRIDE5 = "Mini Spinning Eggcups",
+		CARNIVALDECOR_EGGRIDE5_KIT = "Mini Spinning Eggcups Kit",
+		CARNIVALDECOR_EGGRIDE6 = "Mini Rollercoaster",
+		CARNIVALDECOR_EGGRIDE6_KIT = "Mini Rollercoaster Kit",
 		CARNIVALDECOR_LAMP = "Midsummer Night Light",
 		CARNIVALDECOR_LAMP_KIT = "Midsummer Night Light Kit",
 		CARNIVALCANNON_CONFETTI = "Confetti Cannon",
@@ -2642,6 +2759,7 @@ STRINGS =
         WINTER_FOOD7 = "Apple Cider",
         WINTER_FOOD8 = "Hot Cocoa",
         WINTER_FOOD9 = "Heavenly Eggnog",
+        WINTER_FOOD10 = "Candied Choc'Orange",
 
 		--Dishes are not final - let these be for now
 		WINTERSFEASTOVEN = "Masonry Oven",
@@ -2694,7 +2812,7 @@ STRINGS =
 		TABLE_WINTERS_FEAST = "Winter's Feast Table",
 
 		HALLOWEEN_ORNAMENT_1 = "Ghost Decoration",
-		HALLOWEEN_ORNAMENT_2 = "Bat Decoration",
+		HALLOWEEN_ORNAMENT_2 = "Batilisk Decoration",
 		HALLOWEEN_ORNAMENT_3 = "Spider Decoration",
 		HALLOWEEN_ORNAMENT_4 = "Tentacle Decoration",
 		HALLOWEEN_ORNAMENT_5 = "Dangling Depth Dweller Decoration",
@@ -3602,6 +3720,7 @@ STRINGS =
         ARCHIVE_PORTAL = "Sealed Portal",
         ARCHIVE_COOKPOT = "Ancient Kiln",
         ARCHIVE_SWITCH = "Ornate Pedestal",
+        ARCHIVE_SWITCH_BASE = "Ornate Pedestal", -- This is for the scrapbook
         ARCHIVE_SECURITY_DESK = "Ancient Guard Post",
 
         WALL_STONE_2 = "Archival Stone Wall",
@@ -4089,6 +4208,7 @@ STRINGS =
         RECORD_DRSTYLE = "D.R. Style",
         RECORD_EFS = "E.F.S.",
         RECORD_HALLOWEDNIGHTS = "Hallowed Night",
+        RECORD_ADVENT = "Winter's Feast",
 
         WOOD_CHAIR = "Wooden Chair",
         WOOD_STOOL = "Wooden Stool",
@@ -4451,7 +4571,7 @@ STRINGS =
 		MEATRACK_HERMIT_MULTI = "Large Drying Rack",
 		MEATRACK_HERMIT_ABANDONED = "Seaside Debris",
 		HERMITHOUSE_ORNAMENT = "Wind Charm",
-		HERMITHOUSE_LAUNDRY_SOCKS = "Stockings",
+		HERMITHOUSE_LAUNDRY_SOCKS = "Pearl's Stockings",
 		HERMITHOUSE_LAUNDRY_SHORTS = "Bloomers",
 		HERMIT_CHAIR_ROCKING = "Driftwood Rocker",
 
@@ -4520,6 +4640,206 @@ STRINGS =
         YOTH_LANCE = "Joust-a-Dash", 
 
         PLAYBILL_THE_PRINCESS_YOTH = "My Knights Four and I\nA Stage Play",
+
+        -- Meta 6
+        WX78_BACKUPBODY_FMT = "{name}'s Backup Chassis",
+		WX78_BACKUPBODY = "Backup Chassis", -- For an unnamed backup body.
+		WX78_BACKUPBODY_INVENTORY = "Backup Chassis", -- This is for the scrapbook, because the _INVENTORY is the one with an animstate
+		WX78_DRONE_SCOUT = "Roto-Mapper",
+		WX78_DRONE_DELIVERY = "Portable Storage Unit",
+		WX78_DRONE_ZAP = "Zaptrocuter",
+		WX78_DRONE_ZAP_REMOTE = "Zaptrocuter Controller",
+
+        WX78MODULE_RADAR = "Rangebooster Circuit",
+        WX78MODULE_STACKSIZE = "Spatializer Circuit",
+        WX78MODULE_SCREECH = "Sonic-Invoker Circuit",
+        WX78MODULE_LIGHT2 = "Super-Illumination Circuit",
+        WX78MODULE_DIGESTION = "Redigestion Circuit",
+        WX78MODULE_SHIELDING = "Blocking Circuit",
+        WX78MODULE_SPIN = "Spin-Cycle Circuit",
+        WX78MODULE_CHESS = "Chessmaster Circuit",
+
+        WX78_INVENTORYCONTAINER_HELD = "Expansive Storage Unit",
+        WX78_INVENTORYCONTAINER = "Collapsed Storage Unit",
+
+        WX78_FOODBRICK = "Nutribrick",
+
+        WX78_GESTALTTRAPPER = "Spectral Transfer Module",
+        WX78_POSSESSEDBODY_FMT = "{name}'s Possessed Chassis",
+		WX78_POSSESSEDBODY = "Possessed Chassis", -- For an unnamed possessed body.
+        SHADOW_HEART_VEIN = "Shadow Atrium Tendril",
+        WX78_SHADOWDRONE_DEBUFFER = "Exploiterator",
+        WX78_SHADOWDRONE_HARVESTER = "Auto-Grabber",
+
+        -- Rifts 7
+        STALKER_NPC = "Ancient Fuelweaver",
+
+        MITEGLAND = "Heat Gland",
+        MITEGLAND_COOKED = "Cooked Heat Gland",
+
+        FUMAROLEAXE = "Ardent Axe",
+        FUMAROLEPICKAXE = "Pyretic Pickaxe",
+        FUMAROLESHOVEL = "Searing Shovel",
+        FUMAROLEHAMMER = "Hotheaded Hammer",
+        FUMAROLE_FARM_HOE = "Heated Garden Hoe",
+
+        TRAP_FUMAROLE = "Coals",
+
+        HEALINGSALVE_FUMAROLE = "Thermal Balm",
+
+		VAULT_PILLAR_GUARD = "Ancient Guard Tower",
+        VAULT_PILLAR_GUARD_CRAFTED = "Guard Tower",
+		VAULT_PILLAR_GUARD_DORMANT = "Ancient Tower",
+		VAULT_PILLAR_GUARD_CONSTR = "Guard Tower Site",
+		VAULT_PILLAR_GUARD_CONSTR_PLANS = "Guard Tower Kit",
+		VAULT_CRAWLER = "Lustrous Weevil", --NOTE: "Sanctum Lustre" is the name of the lights
+        VAULT_CRAWLER_SOCKET = "Lustrous Socket", -- FOR SCRAPBOOK.
+
+        VAULT_DECON_DOOR = "Inner Sanctum Barrier",
+        VAULT_DECON_MISTER = "Sanctum Purifier",
+		VAULT_KEY_ACTIVATOR = "Pulse Cradle",
+		VAULT_CRAWLER_LEVER = "Lever",
+        VAULT_KEY = "Keystone",
+        VAULT_KEY_PEDESTAL = "Reliquary",
+        VAULT_ORB_REFINED = "Portation Orb Fragment",
+        VAULT_COMPASS = "Waymark Compass",
+		VAULT_PILLAR_GUARD_PIECE_1 = "Guard Tower Core",
+		VAULT_PILLAR_GUARD_PIECE_2 = "Spark Socket",
+		VAULT_PILLAR_GUARD_PIECE_3 = "Cranky Articulator",
+
+        VAULT_REFINER_PEDESTAL = "Sanctum Smithy",
+
+        CEILING_ROPE = "Rope",
+        VAULT_KEY_EXIT = "Chasm",
+
+        -- Crow Carnival 2026
+
+        CARNIVALGAME_GOLFGAME_KIT_EASY = "Beginner Mini-Golf Kit",
+        CARNIVALGAME_GOLFGAME_KIT_MEDIUM = "Standard Mini-Golf Kit",
+        CARNIVALGAME_GOLFGAME_KIT_HARD = "Expert Mini-Golf Kit",
+        CARNIVALGAME_GOLFGAME_KIT_DIY = "Custom Mini-Golf Kit",
+
+        CARNIVALGAME_GOLF_TEE = "Mini-Golf Ball Dropper",
+        CARNIVALGAME_GOLF_HOLE = "Mini-Golf Flaghole",
+
+        CARNIVALGAME_GOLF_TEE_KIT = "Mini-Golf Ball Dropper Kit",
+        CARNIVALGAME_GOLF_HOLE_KIT = "Mini-Golf Flaghole Kit",
+
+        CARNIVALGAME_GOLFCLUB = "Putter",
+        CARNIVALGAME_GOLFBALL = "Golf Ball",
+
+        CARNIVALGAME_GOLFPROP_FENCE = "Mini-Golf Boundary Fence",
+
+        CARNIVALGAME_GOLFPROP_SMALLSPINNER_CW = "Clockwise Small Spin Plate",
+        CARNIVALGAME_GOLFPROP_SMALLSPINNER_CCW = "Counter Clockwise Small Spin Plate",
+        CARNIVALGAME_GOLFPROP_MEDIUMSPINNER_CW = "Clockwise Medium Spin Plate",
+        CARNIVALGAME_GOLFPROP_MEDIUMSPINNER_CCW = "Counter Clockwise Medium Spin Plate",
+
+        CARNIVALGAME_GOLFPROP_MOVINGWALL_RED = "Red Pop-up Blocker", -- retracts and emerges
+        CARNIVALGAME_GOLFPROP_MOVINGWALL_BLUE = "Blue Pop-up Blocker", -- retracts and emerges
+
+        CARNIVALGAME_GOLFPROP_WORMHOLE = "Mini Worm Hole", -- a fake wormhole, that lets the ball travel to another random wormhole
+        CARNIVALGAME_GOLFPROP_WORMHOLE_LIMITED = "Sick Mini Worm Hole", -- a fake sick wormhole, that lets the ball travel to another random sick wormhole, disappears after being used once
+
+        CARNIVALGAME_GOLFPROP_SPRING = "Persistent Directional Springboard", -- spring that pops up to launch the ball in a direction, and resets during the game
+        CARNIVALGAME_GOLFPROP_SPRING_ONETIME = "Directional Springboard", -- spring that pops up to launch the ball in a direction, only resets at end of game
+        CARNIVALGAME_GOLFPROP_SPRING_NOFACED = "Persistent Springboard", -- spring that pops up to launch the ball upwards
+        CARNIVALGAME_GOLFPROP_SPRING_NOFACED_ONETIME = "Springboard", -- spring that pops up to launch the ball upwards, only resets at end of game
+
+        CARNIVALGAME_GOLFPROP_FAN = "Fan", -- fan that blows wind and pushes in a direction
+
+        CARNIVALGAME_GOLFPROP_CUTOUT1 = "Carrot Obstacle", -- carrot
+        CARNIVALGAME_GOLFPROP_CUTOUT2 = "Rose Obstacle", -- rose
+        CARNIVALGAME_GOLFPROP_CUTOUT3 = "Ham Bat Obstacle", -- hambat
+        CARNIVALGAME_GOLFPROP_CUTOUT4 = "Corn Obstacle", -- corn
+        CARNIVALGAME_GOLFPROP_CUTOUT5 = "Mushroom Obstacle", -- red mushroom
+        CARNIVALGAME_GOLFPROP_CUTOUT6 = "Bearger Obstacle", -- bearger
+        CARNIVALGAME_GOLFPROP_CUTOUT7 = "Deerclops Obstacle", -- deerclops
+        CARNIVALGAME_GOLFPROP_CUTOUT8 = "Spider Obstacle", -- spider
+        CARNIVALGAME_GOLFPROP_CUTOUT9 = "Dragonfly Obstacle", -- dragonfly
+        CARNIVALGAME_GOLFPROP_CUTOUT10 = "Tentacle Obstacle", -- tentacle
+
+		CARNIVALGAME_GOLF_SHAPE = "Course Wall",
+
+        -- Rifts 8
+
+        -- in boulder form
+        ROCKY_BOULDER = "Boulder",
+        ROCKY_BOSS_BOULDER = "Boulder",
+
+		ROCKY_BOSS = "Rock Master",
+		ROCKY_BOSS_SHADOW = "Blighted Rock Master",
+
+		BAT_BOSS = "Hound Batilisk",
+		BAT_BOSS_SHADOW = "Blighted Hound Batilisk",
+
+        WORM_BOSS_SHADOW = "Blighted Great Depths Worm",
+
+        ARMOR_ROCKY = "Craggy Carapace",
+        BAT_BOSSCORPSEHAT = "Bat Hat",
+        REGEN_BAT_BOSSCORPSEHAT = "Bat Hat",
+
+        BATBOSSCAVE = "Big Bat Cave",
+
+        ATRIUM_RITUAL_ORGAN_ROCKY = "Blighted Claw",
+        ATRIUM_RITUAL_ORGAN_BAT = "Blighted Larynx",
+        ATRIUM_RITUAL_ORGAN_WORM = "Blighted Guts",
+
+		CHARLIE_BOSS = "Shrouded Queen",
+		CHARLIE_BOSS_PROJECTILE = "Swarming Horror", -- for scrapbook
+        SHROUDEN = "Umbral Abomination",
+        SHROUDEN_ALLEGIANCE = "Shrouden",
+        SHROUDEN_VOIDMASQUE = "Tenebrau",
+        SHROUDEN_OTHER = "The Other",
+
+        CHARLIE_BOSS_RUNNER = "Grim Harrier",
+
+        CHARLIEARENA_SPIKE = "Dreadstone Outcrop",
+
+        SHADOWHAND_SHROUDED = "Horror Hand", -- for scrapbook
+
+        QUEEN_TORCH = "Queen's Torch",
+        KING_CANE = "King's Staff",
+        MASK_CHARLIE_BOSSHAT = "Queen's Visage",
+
+        CHARLIEARENA_TELEPORTER = "Chasm",
+
+        -- Halloween 2026
+		FRANKEN_PIG = "Frankenswine",
+		MUMMY_MERM = "Mermummy",
+		VAMPIRE_BUNNY = "Vamphare",
+        LEAFPILE = "Leaf Pile",
+        PUMPKIN_BOMB = "Pumpkin Bomb",
+        WITCHBROOM = "Witch's Broom",
+        WITCHBROOM_LIVING = "Enchanted Witch's Broom",
+
+		HALLOWEEN_ORNAMENT_7 = "Frankenswine Decoration", -- frankenstein pig
+		HALLOWEEN_ORNAMENT_8 = "Mermummy Decoration", -- mummy merm
+		HALLOWEEN_ORNAMENT_9 = "Vamphare Decoration", -- vampire bunnyman
+		HALLOWEEN_ORNAMENT_10 = "Hound Batilisk Decoration", -- hound batilisk
+
+        -- Winter's Feast 2026
+        WINTERSFEASTCANDLE = "Winter's Feast Candle",
+        WINTERSFEASTBUG = "Bell Hum Bug",
+        WINTERSFEASTBUG_SHELL = "Chimetin",
+        WINTERSFEASTBUG_BUGBELL = "Humdinger",
+        ARMOR_WINTERSFEASTBUG = "Chiming Armor",
+        SINGINGSHELL_WINTERSFEASTBUG = "Wingding",
+        SINGINGSHELL_WINTERSFEASTBUG_ITEM = "Wingding",
+        WINTERSFEASTSTOCKING = "Stocking",
+        WINTERSFEASTPOKER = "Fire Poker",
+        WINTERSFEASTBUG_ORNAMENT = "Jingle Shells",
+        HERMITCRABTEA_WINTERSFEAST = "Holiday Cheer Tea",
+		ICESKATERHAT = "Frosted Fin Cap",
+		ICESKATERHAT_BROKEN = "Fin Cap",
+		ICESKATER_WFHAT = "Elf Cap",
+
+        MAPSCROLL_WHIRLPOOL = "Map of Dangerous Giant Whirlpool",
+
+        -- for scrapbook
+        MAPSCROLL_PIRATE = "Map Scroll",
+        MAPSCROLL_SHARKBOI = "Map Scroll",
+        MAPSCROLL_CRABKING = "Map Scroll",
 	},
 
     NAME_DETAIL_EXTENTION =
@@ -4966,6 +5286,13 @@ STRINGS =
         CHESSPIECE_WAGBOSS_ROBOT_BUILDER = "The automation.",
         CHESSPIECE_WAGBOSS_LUNAR_BUILDER = "The abomination.",
         CHESSPIECE_YOTH_BUILDER = "Shining armor included.",
+        CHESSPIECE_VAULT_PILLAR_GUARD_BUILDER = "Imposing presence not included.",
+        CHESSPIECE_BATBOSS_SHADOW_BUILDER = "Luckily the mouth is too small to fit over your head.",
+        CHESSPIECE_ROCKYBOSS_SHADOW_BUILDER = "At least this one will stay in one place.",
+        CHESSPIECE_WORMBOSS_SHADOW_BUILDER = "To commemorate being swallowed by an abyss.",
+        CHESSPIECE_CHARLIE_BOSS_BUILDER = "It really captures her essences.",
+        CHESSPIECE_SHROUDEN_BUILDER = "It's a little evil.",
+        CHESSPIECE_WINTERSFEASTBUG_BUILDER = "All the charm, none of the chime.",
 
         CHESSPIECE_BUTTERFLY_SKETCH = "A sculpture sketch of a Moon Moth.",
         CHESSPIECE_ANCHOR_SKETCH = "A sculpture sketch of an anchor.",
@@ -4989,6 +5316,7 @@ STRINGS =
         CRITTER_LAMB_BUILDER = "Befriend a fluffy Ewelet.",
 		CRITTER_LUNARMOTHLING_BUILDER = "Befriend a delicate Mothling.",
 		CRITTER_BULBIN_BUILDER = "Befriend a rolling Bulbin.",
+		CRITTER_EETS_BUILDER = "Befriend a hungry Eets.\nIt's emotional.",
 
         CANDYBAG = "Only carries Hallowed Nights goodies.",
 
@@ -5018,9 +5346,12 @@ STRINGS =
 		CARNIVALDECOR_EGGRIDE2_KIT = "Pint-sized eggcitement!",
 		CARNIVALDECOR_EGGRIDE3_KIT = "Get in the swing of summer fun!",
 		CARNIVALDECOR_EGGRIDE4_KIT = "The new height of Cawnival decor.",
+		CARNIVALDECOR_EGGRIDE5_KIT = "A new spin on Cawnival decor.",
+        CARNIVALDECOR_EGGRIDE6_KIT = "A little eggstreme decor!",
 		CARNIVALDECOR_LAMP_KIT = "A dreamy light for summer nights.",
 		CARNIVALDECOR_FIGURE_KIT = "What could be inside this mysterious green box?",
-		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "What could be inside this mysterious gold box?",
+		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "What could be inside this mysterious yellow box?",
+		CARNIVALDECOR_FIGURE_KIT_SEASON3 = "What could be inside this mysterious red box?",
 		CARNIVALCANNON_CONFETTI_KIT = "Start things off with a bang!",
 		CARNIVALCANNON_SPARKLE_KIT = "Add some sparkle to your surroundings.",
 		CARNIVALCANNON_STREAMER_KIT = "Create an explosion... of fun!",
@@ -5403,6 +5734,12 @@ STRINGS =
         WX78MODULE_MUSIC = "Every machine needs a tune-up now and then.",
         WX78MODULE_BEE = "Get your brain and body buzzing with powerful potential!",
         WX78MODULE_MAXHEALTH2 = "Make your robotic body much more robust.",
+        -- WX-78 skill tree
+        WX78_BACKUPBODY = "It never hurts to have spare hardware. Although data transfer is always a pain.",
+		WX78_BACKUPBODY_INVENTORY = "It never hurts to have spare hardware. Although data transfer is always a pain.", -- This is for the scrapbook, because the _INVENTORY is the one with an animstate
+        WX78_DRONE_SCOUT = "Explore uncharted lands with this brave little robo-scout.",
+		WX78_DRONE_DELIVERY_ITEM = "Enjoy free shipping.",
+		WX78_DRONE_ZAP_REMOTE = "Shocking new technology.",
 
         -- Pirates
         POLLY_ROGERSHAT = "This hat comes with a feathered friend.",
@@ -5653,17 +5990,24 @@ STRINGS =
         GRAVEURN = "Transport a soul to a new location.",
 
         -- Rifts 5
+        -- Wandering Trader
         GEARS = "Cogs for your contraptions.",
-        TWIGS = "A single twig can make all the difference.",
+        GOLDNUGGET = "Shiny and useful.",
         CUTGRASS = "The fiberous strands bind together.",
+        TWIGS = "A single twig can make all the difference.",
         FLINT = "Naturally sharp and dressed for the occasion.",
         CUTREEDS = "Tubular.",
+        -- Uncommon
         PIGSKIN = "Thick and stretchable hide.",
+        WANDERINGTRADERSHOP_LIVINGLOG = "Life wood be a scream...", --NOTE (Omar): regular Living log recipe description doesn't work in the context of wandering trader! so here's a new one
+        TALLBIRDEGG = "Has the potential for short lived friendship.",
+        -- Rare
         REDGEM = "Retains the color of red.",
         BLUEGEM = "Bears the color of blue.",
+        MANDRAKE = "It ran out of meeps.",
+        -- Special
         MOONGLASS = "A fragment from the Moon.",
 
-        WANDERINGTRADERSHOP_LIVINGLOG = "Life wood be a scream...", --NOTE (Omar): regular Living log recipe description doesn't work in the context of wandering trader! so here's a new one
 
         GESTALT_CAGE = "Combined pseudo and science for catching certain entities.",
         WAGPUNK_FLOOR_KIT = "Make the Ocean smaller! Permanently. Restrictions apply.",
@@ -5716,12 +6060,95 @@ STRINGS =
 
         -- Year of the Clockwork Knight
 
-        YOTH_KNIGHTSHRINE = "Make offerings to the whirring Clockwork Knight",
+        YOTH_KNIGHTSHRINE = "Make offerings to the whirring Clockwork Knight.",
         FLOATINGLANTERN = "Cast a comforting warm glow from above.",
         YOTH_KNIGHTSTICK = "Horse around.",
         YOTH_CHAIR_ROCKING_ITEM = "Take a ride and enjoy going nowhere.",
 
 		W_RADIO = "Where is that signal coming from?",
+
+        -- Meta 6
+
+        WX78MODULE_RADAR = "Expand your horizons.",
+        WX78MODULE_STACKSIZE = "Infinite storage. Finite space. Don't overthink it.",
+        WX78MODULE_SCREECH = "Unleash the fearsome battlecry of the soulless automaton!",
+        WX78MODULE_LIGHT2 = "Let them see the light... you.",
+        WX78MODULE_DIGESTION = "Give spoiled food a second chance!",
+        WX78MODULE_SHIELDING = "Defend yourself!",
+		WX78MODULE_SPIN = "Chop or smash your way around, and around, and around...",
+		WX78MODULE_CHESS = "Only a pair of each chess piece? Rules are for fleshlings.",--even more affinity with clockworks
+
+        WX78_GESTALTTRAPPER = "Allow a lunar entity to possess your chassis. What could go wrong?",
+
+        WX78_SHADOWDRONE_DEBUFFER = "Know your enemy... then destroy them!",
+        WX78_SHADOWDRONE_HARVESTER = "It's all up for grabs.",
+
+        -- Rifts 7
+
+        FUMAROLEAXE = "Chop in cozy comfort.",
+        FUMAROLEPICKAXE = "It's the hottest thing in mining.",
+        FUMAROLESHOVEL = "A superheated shovel, ya dig?",
+        FUMAROLEHAMMER = "Beat with heat.",
+        FUMAROLE_FARM_HOE = "Stay warm while you farm.",
+
+        TRAP_FUMAROLE = "Rake your enemies over the coals.",
+
+        HEALINGSALVE_FUMAROLE = "Smear on some heat protection.",
+
+		VAULT_ORB_REFINED = "It pleases when broken into pieces.",
+		VAULT_PILLAR_GUARD_CONSTR_PLANS = "Something big is coming up!",
+
+        -- Crow Carnival 2026
+        CARNIVALGAME_GOLFGAME_KIT_EASY = "Bring on the beginner!\nComes with four variations!",
+        CARNIVALGAME_GOLFGAME_KIT_MEDIUM = "For the casual mini-golfer.\nComes with four variations!",
+        CARNIVALGAME_GOLFGAME_KIT_HARD = "For the professional putter.\nComes with four variations!",
+        CARNIVALGAME_GOLFGAME_KIT_DIY = "Create a custom course!",
+
+        CARNIVALGAME_GOLFPROP_MOVINGWALL_RED = "It keeps popping up!", -- retracts and emerges
+        CARNIVALGAME_GOLFPROP_MOVINGWALL_BLUE = "It keeps popping up!", -- retracts and emerges
+
+        CARNIVALGAME_GOLFPROP_WORMHOLE = "It eats up and spits out golf balls.", -- a fake wormhole, that lets the ball travel to another random wormhole
+        CARNIVALGAME_GOLFPROP_WORMHOLE_LIMITED = "It lives to transport your golf ball once only!", -- a fake sick wormhole, that lets the ball travel to another random sick wormhole, disappears after being used once
+
+        CARNIVALGAME_GOLFPROP_SPRING = "It'll spring into action, again and again!", -- spring that pops up to launch the ball in a direction, and resets during the game
+        CARNIVALGAME_GOLFPROP_SPRING_ONETIME = "Launch served once per game.", -- spring that pops up to launch the ball in a direction, only resets at end of game
+        CARNIVALGAME_GOLFPROP_SPRING_NOFACED = "It'll spring into action, again and again!", -- spring that pops up to launch the ball upwards
+        CARNIVALGAME_GOLFPROP_SPRING_NOFACED_ONETIME = "Launch served once per game.", -- spring that pops up to launch the ball upwards, only resets at end of game
+
+        CARNIVALGAME_GOLFPROP_FAN = "It's nice to have fans.", -- fan that blows wind and pushes in a direction
+
+        CARNIVALGAME_GOLFPROP_SMALLSPINNER_CW = "Put a little spin on it.",
+        CARNIVALGAME_GOLFPROP_SMALLSPINNER_CCW = "Put a little spin on it.",
+        CARNIVALGAME_GOLFPROP_MEDIUMSPINNER_CW = "Put a spin on it.",
+        CARNIVALGAME_GOLFPROP_MEDIUMSPINNER_CCW = "Put a spin on it.",
+
+        CARNIVALGAME_GOLFPROP_CUTOUT1 = "A Bunnyman favorite.", -- carrot
+        CARNIVALGAME_GOLFPROP_CUTOUT2 = "A thorn in your side.", -- rose
+        CARNIVALGAME_GOLFPROP_CUTOUT3 = "Ball, meat obstacle.", -- hambat
+        CARNIVALGAME_GOLFPROP_CUTOUT4 = "No need for a corny description.", -- corn
+        CARNIVALGAME_GOLFPROP_CUTOUT5 = "It's just for fungi!", -- red mushroom
+        CARNIVALGAME_GOLFPROP_CUTOUT6 = "It bears a strong resemblance.", -- bearger
+        CARNIVALGAME_GOLFPROP_CUTOUT7 = "More obstructive than destructive.", -- deerclops
+        CARNIVALGAME_GOLFPROP_CUTOUT8 = "Hated by almost everyone.", -- spider
+        CARNIVALGAME_GOLFPROP_CUTOUT9 = "It will still get you heated.", -- dragonfly
+        CARNIVALGAME_GOLFPROP_CUTOUT10 = "Not deadly, but still annoying.", -- tentacle
+
+		CARNIVALGAME_GOLF_SHAPE = "Of course, a course needs walls.",
+
+        -- Rifts 8
+
+        -- Halloween 2026
+        WITCHBROOM = "Less cackling, more sweeping!",
+
+        -- Winter's Feast 2026
+        WINTERSFEASTCANDLE = "Winter's Feast feels forlorn without a festive, flickering flame.",
+        WINTERSFEASTSTOCKING = "A slightly smelly seasonal stocking for stuffing with surprises.", -- this recipe gives 4 stockings
+        WINTERSFEASTBUG_ORNAMENT = "Let this pretty ornament be a warning to all pests who try to ruin Winter's Feast!",
+        WINTERSFEASTBUG_BUGBELL = "Ring the bell and they'll just hum right along!",
+        ARMOR_WINTERSFEASTBUG = "Now getting your bell rung will be a good thing!",
+        SINGINGSHELL_WINTERSFEASTBUG_ITEM = "Let the chitinous chimes charm you!",
+
+        HERMITCRABTEA_WINTERSFEAST = "Spread the cheer and chill of Winter's Feast to your foes!",
     },
 
     -- MAXWELL_TEST = {"Say pal, you don't look so good.", "You better find something to eat before night comes!"},
@@ -6580,6 +7007,8 @@ STRINGS =
 	SHARKBOI_TALK_ATTEMPT_TRADE = {"INTERESTIN', REEL INTERESTIN'.","WHAT WE GOT HERE?","LET'S SEA WHATCHA GOT.","WHATCHA FISHIN' FOR?","HOPE YOUSE AIN'T WASTIN' MY TIME.","BETTER NOT BE NO RAW DEAL.","I DON'T WANT NO BAIT N' SWITCH.","OKAY, YOU REELED ME IN. WHATCHA GOT?"},
 	SHARKBOI_ACCEPT_OCEANFISH = {"NOW, THAT IS A BEAUTIFUL FISH."},
 	SHARKBOI_ACCEPT_BIG_OCEANFISH = {"HOLY MACKEREL, THAT'S A BIG ONE."},
+    SHARKBOI_HINT_ICESKATERHAT = {"HEY CHUM, I MIGHT GOT SOMETHIN' SPECIAL JUST FOR YOUSE..."},
+    SHARKBOI_GIVE_ICESKATERHAT = {"TAKE THIS. YOUSE AND ME, WE'RE FAMILY NOW."},
 	SHARKBOI_REFUSE_NOT_OCEANFISH = {"IF IT AIN'T A FISH FROM THE OCEAN, I DON'T WANT IT."},
 	SHARKBOI_REFUSE_TOO_SMALL = {"DON'T INSULT ME WITH THIS PUNY THING. GIMME A BIG ONE."},
 	SHARKBOI_REFUSE_EMPTY = {"AIN'T GOT NO MORE. I'M CLEANED OUT."},
@@ -6740,6 +7169,554 @@ STRINGS =
         "History will repeat itself...",
         "It will all come to pass again...",
         "You've made your choice.",
+    },
+
+    -- The lines are read in order
+
+    STALKER_NPC_FIRST_SPAWN =
+    {
+        "Where am I?",
+        "The battle... I lost...",        
+        "You...!",
+        "What have you done?!",
+        "The Gateway... I can feel it...",
+        "They are waiting...",
+    },
+
+    STALKER_NPC_PERFORM_FIRST_CORRUPT = -- corrupting a boss creature into its shadow version
+    {
+        "By your choice, however cruel,",
+        "This innocent creature...",
+        "Be woven...",
+        "And made an offering...",
+        "To Them.",
+        "As you command...",
+        "It is done.",
+        "Rise now, child.",
+    },
+
+    STALKER_NPC_SEE_BIOMES = -- seeing certain biomes for the first time
+    {
+        ATRIUM =
+        {
+            "My once glorious kingdom is now a tomb.",
+            "What have I done?",
+            "I was a damned fool.",
+        },
+        RUINS_RESIDENTIAL = -- where the common peoples lived
+        {
+            "How many lives were lost to the darkness?",
+            "You all put your trust in me.",
+            "I'm sorry.",
+        },
+        RUINS_MILITARY = -- the military, consisting of clockworks
+        {
+            "How do you fight an enemy that has taken root in your very being?",
+        },
+        RUINS_SACRED = -- the sacred areas, where worship occurred.
+        {
+            "I have desecrated these sacred grounds.",
+            "The cursed fuel has defiled all.",
+            "I can't bear the sight of it.",
+        },
+        RUINS_LABYRINTH = -- the labyrinth, where the guardian was.
+        {
+            "Better to be lost here.",
+            "Wandering for an eternity...",
+            "than find that cursed key.",
+        },
+        LUNAR_GROTTO =
+        {
+            "Alter... I feel your presence.",
+            "Have you returned?",
+            "Alas... not soon enough.",
+        },
+        ARCHIVES =
+        {
+            "We lived in the light once.",
+            "An age of brilliance.",
+            "This is all that remains.",
+        },
+        VAULT =
+        {
+            "This place...",
+            "It was built in secret...",
+            "They trusted no one... especially me.",
+        },
+    },
+
+    STALKER_NPC_INSPECT = -- inspecting certain objects and talking about them for the first time.
+    {
+        VAULT_STATUE_LORE1 = -- the king statue of him pre-transformation in the vault.
+        {
+            "It is... me.",
+            "How long it has been...",
+            "What have I become?",
+        },
+        VAULT_STATUE_LORE2 = -- the statues of the gateway + ancients and bugs surrounding it
+        {
+            "All lost...",
+            "because of me.",
+            "It promised...",
+            "All lies...",
+            "I was blind...",
+            "A fool.",
+        },
+        VAULT_STATUE_LORE3 = -- the statues of the guardsmen with their spear protecting the key room
+        {
+            "They stand guard over a doomed world.",
+            "Against fools fated to repeat the same mistakes.",
+            "Futile is their vigil.",
+            "Watching the dark return, time and again.",
+        },
+        ANCIENT_HUSK_HANDMAID = -- elytra
+        {
+            "What have you done, Shieldbearer?",
+            "Was it by my Queen's command that you came here?",
+            "This place... built beyond my sight. Was I not worthy of your trust?",
+            "What secret did you guard until your last breath?",
+            "What burden drove you to turn against your own brethren, Elytra?",
+            "How unbearable that weight must have been upon your soul... if it is still yours.",
+        },
+        ANCIENT_HUSK_ARCHITECT = -- visionist
+        {
+            "Visionist! What filled this chalice from which you took your final sip?",
+            "Poison? Did you know what it held?",
+            "Did you choose it? Or was it served to you in a toast to your work?",
+            "Why was death itself poured as your reward?",
+            "May your vision be restored, clear and made whole beyond the shroud.",
+            "For this world is no longer our own.",
+        },
+        ANCIENT_HUSK_MASON = -- artificer
+        {
+            "So this is the cruel fate that befell my dear friend.",
+            "What tragedy left your carapace so grievously pierced?",
+            "I recognize the mark of your tarsi in all that was wrought here.",
+            "Knowing you, your labor born of duty to a noble cause.",
+            "I was blinded by the suffering of our kind, unable to see what truly had to be done.",
+            "You deserved a far better end than this, Artificer.",
+        },
+        VAULT_RUNE_LOBBY = -- sanctum rune stones
+        {
+            "Yet you escaped... damning yourself.",
+        },
+        VAULT_RUNE_TELEPORT1 = -- sanctum rune stones
+        {
+            "A fool in your wisdom...",
+        },
+        VAULT_RUNE_LORE1 = -- sanctum rune stones (king statue room)
+        {
+            "It truly does.",
+        },
+        VAULT_RUNE_LORE2 = -- sanctum rune stones (gateway statue room)
+        {
+            "Indeed.",
+        },
+        VAULT_RUNE_LORE3 = -- sanctum rune stones (guard room)
+        {
+            "It's too late.",
+        },
+        VAULT_RUNE_PUZZLE1 = -- sanctum rune stones (sequitor puzzle)
+        {
+            "Better one should fall than all.",
+        },
+        VAULT_RUNE_PUZZLE2 = -- sanctum rune stones (flummoxxing flame puzzle)
+        {
+            "I've seen the way and it is cursed.",
+        },
+        MASK_ANCIENT_HANDMAIDHAT =
+        {
+            "That visage... I've not... It cannot be...", -- e.g. "Is that...? It can't be.."
+            "Where did this come from?", -- e.g. "How did you find this?"
+            "Elytra! Shieldbearer of my beloved Metheus!",
+            "What words did she impart to you in those darkest of days?",
+            "Your devotion to my beloved shall never be forgotten. Rest well, faithful Shieldbearer.",
+        },
+        MASK_ANCIENT_MASONHAT =
+        {
+            "That visage... I've not... It cannot be...", -- e.g. "Is that...? It can't be.."
+            "Where did this come from?", -- e.g. "How did you find this?"
+            "My Artificer...",
+            "How I have missed you, old friend.",
+            "Never one to temper the truth, nor spare a wounded heart. May you finally know rest.",
+        },
+        MASK_ANCIENT_ARCHITECTHAT =
+        {
+            "That visage... I've not... It cannot be...", -- e.g. "Is that...? It can't be.."
+            "Where did this come from?", -- e.g. "How did you find this?"
+            "Dear Visionist...",
+            "My heart aches at the fate of your glorious design.",
+            "It is a mercy that your eyes shall never behold its ruin.",
+        },
+        NIGHTMARELIGHT =
+        {
+            "So afraid of the dark...",
+            "I put faith in this cursed light.",
+            "But all who bathed in the glow...",
+            "lost themselves to madness.",
+        },
+        NIGHTMAREGROWTH = -- the nightmare ramparts found at the edge of the shadow war in the grotto
+        {
+            "You left us little choice.",
+            "Why did you leave us in the cold?",
+            "Was our devotion so lacking?",
+            "We were your children.",
+        },
+        ATRIUM_OVERGROWTH = -- the ancient obelisks found in the atrium
+        {
+            "I chose our path.",
+            "I bowed before the Other.",
+            "They followed me... into damnation.",
+            "Curse the name... Shrouden.",
+        },
+        ATRIUM_RUBBLE =
+        {
+            "You were deaf to our suffering, Alter.",
+            "Do you know what we sacrificed?",
+            "The Other gave us what you wouldn't. Am I to blame for accepting the cursed fuel?",
+            "We lost our way.",
+            "It seemed the beginning of a new age...",
+        },
+        RUINS_SHADELING = -- the shadeling that sits on the chair in the ruins
+        {
+            "Cursed shade.",
+            "Inevitable that it should inherit this world.",
+        },
+        ARCHIVE_MOON_STATUE = -- the common statue in the archives
+        {
+            "All we had left...",
+            "Just pieces of you.",
+            "Did you know we waited?",
+            "Were we nothing to you?",
+        },
+        ANCIENT_ALTAR = -- the (broken) crafting station altar in the ruins
+        {
+            "We thought we mastered the dark.",
+            "The dark cannot be harnessed... or controlled.",
+            "We paid the price for our arrogance.",
+        },
+        ARCHIVE_RUNE_STATUE = -- the runes in the ancient archives
+        {
+            "How long did you expect us to wait?",
+            "We needed you, Alter.",
+            "You left us.",
+            "Faith alone could not sustain.",
+        },
+        ARCHIVE_LOCKBOX_DISPENCER =
+        {
+            "We thought our knowledge gave us power over the forces we tampered with.",
+            "We were wrong.",
+        },
+        ARCHIVE_PORTAL =
+        {
+            "It's been an eternity.",
+            "My memory fails me.",
+            "I don't remember this.",
+        },
+        RUINS_STATUE_HEAD = -- one of two common statues in the ruins
+        {
+            "A blessing you can't see our world in ruin.",
+        },
+        RUINS_STATUE_MAGE = -- the other common statue in the ruins
+        {
+            "We should have known better...",
+            "I should have known better.",
+        },
+        DAYWALKER = -- nightmare werepig, when he's imprisoned by the shadow chains.
+        {
+            "Corrupted swine...",
+            "You know not the forces with which you meddle.",
+            "At least I sought to save our world.",
+            "But you... your lust for power consumes you.",
+            "May you never escape your bondage.",
+        },
+        SHADOWRIFT_PORTAL = -- the shadow rift
+        {
+            "A tear in the fabric...",
+            "From the cursed realm of the Other, shadow seeps forth.",
+            "Your world is infected.",
+        },
+        VAULT_KEY = -- on the ground OR on the pedestal
+        {
+            "The Keystone...",
+            "Kept hidden by the faithful few... by my beloved.",
+            "Now you've unearthed it...",
+            "Damning one and all.",
+        },
+        WAXWELL = -- talking to maxwell
+        {
+            "Maxwell... the king deposed.",
+            "Unimaginable power, once at your fingertips.",
+            "And now... you are nothing.",
+            "Still, you fare better than I...",
+            "A husk filled with naught but echoes of regret.",
+        },
+        WORMWOOD =
+        {
+            "Moonchild...",
+            "Your shard shines true.",
+            "Thank you for allowing me to bask Alter's pure light once more.",
+        },
+        WANDA =
+        {
+            "Traveller...",
+            "Have you seen what becomes?",
+            "Will I rest?",
+            "Or am I cursed to awaken to this nightmare evermore?",
+        },    
+        WORTOX =
+        {
+            "Imp...",
+            "Mock me not, mischief-maker.",
+            "Soon enough, your glee shall turn to tears.",
+        },  
+        WICKERBOTTOM =
+        {
+            "Sage...",
+            "Like me, you will learn...",
+            "Wisdom is folly.",
+            "What you seek is unfathomable.",
+            "To know it is to damn yourself.",
+        },       
+        WILLOW =
+        {
+            "Firebrand...",
+            "You feed the flames, but the void within you hungers still.",
+            "Yet know this: The fires you kindle to destroy...",
+            "Are the same fires that warm your friends...",
+            "And hold the darkness at bay.",
+        },       
+        WINONA =
+        {
+            "Sister...",
+            "She is lost to you...",
+            "Like Metheus to me...",
+            "Abandon hope...",
+            "Or join her...",
+            "Cursed to wander...",
+            "Forever.",
+        },       
+        WENDY =
+        {
+            "Child of Grief...",
+            "I would bid you live for your other half...",
+            "But I failed to do so for mine.",
+            "Perhaps two little ghosts makes better company...",
+            "One on either side of the grave.",
+        },             
+        WILSON =
+        {
+            "Seeker...",
+            "I sought knowledge, grew wise...",
+            "Yet learned nothing.",
+            "Your science will not save you.",
+            "Some answers cannot be found by those who search alone.",
+        },       
+        WARLY =
+        {
+            "Nourisher...",
+            "You give much of yourself to feed others.",
+            "The one you serve in your heart...",
+            "Beyond this world and hers, rests well.",
+        },       
+        WATHGRITHR =
+        {
+            "Shieldmaiden...",
+            "You have forged yourself in battle.",
+            "But what were you before iron was cast?",
+            "And who remains when armor falls away?",
+        },          
+        WEBBER =
+        {
+            "Entangled Ones...",
+            "Though some may recoil at the sight of you...",
+            "There is a child within who still longs for home.",
+            "A longing not even kings are spared.",
+        },       
+        WOLFGANG =
+        {
+            "Strongman...",
+            "The others see your might.",
+            "I see why you need it.",
+        },       
+        WOODIE =
+        {
+            "Woodsman...",
+            "You have long wondered where the beast came from.",
+            "Perhaps you should ask what it came for.",
+        },       
+        WURT =
+        {
+            "Foundling...",
+            "Blood may bind folk...",
+            "But love may bind a family.",
+            "May both hold you dear, little one.",
+        },       
+        WX78 =
+        {
+            "Construct...",
+            "Your shell protects you from threats without...",
+            "Yet what you fear most lies within.",
+        },       
+        WALTER =
+        {
+            "Brave Boy...",
+            "Tell my tale, so others may avoid the path of a faithless old king.",
+            "And lifetimes from now, I hope they tell yours...",
+            "So more will know the way of a steadfast young scout.",
+        },       
+        WES =
+        {
+            "Wordless One...",
+            "The world frays, yet yours, unseen, remains.",
+            "They laugh with you or at you, so long as they laugh.",
+            "For a fool you are, though I do not believe you foolish.",
+        },
+
+        KING_CANE =
+        {
+            "The staff...",
+            "Of a fool king who believed he could command the accursed fuel.",
+            "I look upon it now and see only the rod that led those who trusted me to ruin.",
+        },
+        QUEEN_TORCH =
+        {
+            "The torch of my beloved...",
+            "How bravely you stood against the darkness while I was blinded by it, lost to it.",
+        },
+    },
+
+    -- Random line is chosen
+
+    STALKER_NPC_SPAWN = -- spawned after first spawns
+    {
+        "I arise yet again.",
+        "Ripped from my slumber.",
+        "Why do you disturb my rest?",
+        "Is this my curse?",
+        "Must I see the ruins of my world again?",
+        "No more... I beg of you.",
+    },
+
+    STALKER_NPC_PERFORM_CORRUPT =
+    {
+        "Awaken to your new life... horrific and fleeting as it may be.",
+        "We are all pawns.",
+        "You are woven.",
+        "Your sacrifice will not be forgotten.",
+        "Against my will, I was made to rise... so too shall you.",
+    },
+
+    STALKER_NPC_IDLE =
+    {
+        "Where is she?",
+        "My love...",
+        "It is a nightmare eternal.",
+        "Come back to me...",
+    },
+
+    STALKER_NPC_GREETING =
+    {
+        "Who are you?",
+        "Have you seen her?",
+        "Why do you torment me?",
+        "Do you know who I am?",
+        "Know that I would extinguish you, given a thrall's chance.",
+    },
+
+    STALKER_NPC_FOLLOW_THURIBLE = -- start following thurible
+    {
+        "Will you not let this old king rest his weary bones?",
+        "Who are you to lead a king like a thrall?",
+        "I shall follow... every forced step steeped in shame... and loathing.",
+        "By yon accursed bauble, I am compelled to follow.",
+        "Curse you and that infernal trinket!",
+    },
+
+    STALKER_NPC_FOLLOWING_THURIBLE = -- while we're following it.
+    {
+        "Where you lead, I wish not follow.",
+        "I shall follow you to your doom.",
+        "You may prove a greater fool than I.",
+        "Are you lost? For I am... evermore.",
+        "If not for that infernal trinket, you'd not have power over me.",
+    },
+
+    STALKER_NPC_BIOMES_IDLE = -- idle talk after seeing the biome for the first time, and being within it
+    {
+        ATRIUM =
+        {
+            "Gone... all gone.",
+        },
+        RUINS_RESIDENTIAL = -- where the common peoples lived
+        {
+            "They trusted me.",
+            "I failed them.",
+        },
+        RUINS_MILITARY = -- the military, consisting of clockworks
+        {
+            "I was our enemy.",
+        },
+        RUINS_SACRED = -- the sacred areas, where worship occurred.
+        {
+            "All that was once sacred now stand defiled.",
+        },
+        RUINS_LABYRINTH = -- the labyrinth, where the guardian was.
+        {
+            "Does my old friend still roam these parts?",
+        },
+        LUNAR_GROTTO =
+        {
+            "Alter's power is strong here.",
+        },
+        ARCHIVES =
+        {
+            "It pains me to remember what we once were.",
+        },
+        VAULT =
+        {
+            "You should have never come here.",
+        },
+    },
+
+    STALKER_NPC_DESTROY_STRUCTURE = -- this is by accident from him walking into a structure(he can be a little apologetic)
+    {
+        "All I touch is laid to ruin!",
+        "My way is ever cursed!",
+        "Like my world, broken forever.",
+    },
+
+    CHARLIE_NPC_SACRIFICE_REQUEST =
+    {
+        "The ritual demands sacrifices.",
+        "Only the most extraordinary specimens are worthy.",
+        "Seek them out. Allow them to be touched by Shadow...",
+        "Slaughter them. Bring me their essence.",
+        "Then the ritual may begin.",
+    },
+
+    -- should be one string only
+    CHARLIE_NPC_GIVE_SHADOWHEART_INFUSED =
+    {
+        "Call upon an old foe. This will make him... a friend.",
+    },
+
+    -- Monologue on ritual beginning, portal swirls, eye appears, hooray! youre about to be betrayed and apart of the ritual!
+    -- (script plays in order)
+    CHARLIE_NPC_RITUAL_BEGUN =
+    {
+        "We've done it.",
+        "They whom we call Shrouden accept our sacrifices.",
+        "There's just one left to make...",
+    },
+
+    -- Shrouden jumps to take host of charlie
+    -- (script plays in order)
+    -- keep to two lines only
+    CHARLIE_NPC_SHROUDEN_TAKES_HOST =
+    {
+        "What's happening?!",
+        "They're the sacrifice, not me!",
     },
 
     --Arena Event
@@ -8504,7 +9481,7 @@ STRINGS.SHARKBOINAMES =
 {
 	"Steve",
 	"Ronnie",
-	"Finn",
+    "Fin",
 	"Stace",
 	"Tiffany",
 	"Gary",
@@ -8596,6 +9573,18 @@ STRINGS.UI =
         CANCEL = "Cancel",
         CLOSE = "Close",
 		CHANGE_MESSAGE = "Change Message",
+    },
+
+    SOFTWARE_KEYBOARD =
+    {
+		SELECT = "Select",
+		BACKSPACE = "Backspace",
+		SPACE = "Space",
+		SHIFT = "Shift",
+		LEFT = "Left",
+		RIGHT = "Right",
+		OK = "OK",
+		CANCEL = "Cancel",
     },
 
     BOAT =
@@ -8707,6 +9696,9 @@ STRINGS.UI =
         NEEDSCELESTIAL_ONE = "Find a small source of lunar energy to craft this at.",
         NEEDSCELESTIAL_THREE = "Find a big source of lunar energy to craft this at.",
         NEEDSCARTOGRAPHYDESK = "Use a Cartographer's Desk to write this.",
+        NEEDSROBOTSHADOWFUEL = "Implant a dark fuel to unlock this recipe.",
+        NEEDSROBOTSHADOWHEART = "Implant a dark heart to unlock this recipe.",
+        NEEDSVAULT_REFINER_PEDESTAL = "Find an ancient smithy to craft this at.",
 
 		NEEDSYOTG = "Available during Year of the Gobbler!",
 		NEEDSYOTV = "Available during Year of the Varg!",
@@ -8741,6 +9733,7 @@ STRINGS.UI =
 
         CANTRESEARCH = "Some things must be discovered on your own.",
         LIMITEDAMOUNTFMT = "{name} ({number} available)",
+        NUMTOGIVEFMT = "{name} (x{number})",
         DEFAULT = "Classic",
     },
 
@@ -8812,7 +9805,7 @@ STRINGS.UI =
             "Steven Erenst",
             "Corey McDaniel",
             "Xiaowen Lin",
-            "Leira Zamfirescu",
+			"Zell Leira",
             "Scott Hansen",
 			"Philippe Donati",
 			"Yorman Arias",
@@ -8852,8 +9845,8 @@ STRINGS.UI =
             "Kent Reimer",
             "Garnet (G50) Syberg-Olsen",
             "Omar Al-Saadi",
-            "Elaine Chen",
             "Nathan Bosia",
+			"Hailey Sato",
         },
 
         ALTGAMES =
@@ -9300,6 +10293,7 @@ STRINGS.UI =
         IMPORTSUCCESS = "Success",
         IMPORTSUCCESSDESC = "Data was imported successfully.",
         OK = "OK",
+        LOGIN_REQUIRED_TITLE = "Login Required",
         IMPORTFAIL = "Failed to load",
         GREETING = "Hi ",
         NEWWORLD = "Create a new world!",
@@ -9311,6 +10305,7 @@ STRINGS.UI =
         NEWGO = "Let's Go!",
         ASKQUIT = "Quit Game?",
         ASKQUITDESC = "Charlie will miss you.",
+        ASKQUITDESC_NOCHARLIE = "Charlie would miss you.",
         QUIT = "Quit",
 
         DYNAMICCONTENT_TITLE = "Dynamic Content",
@@ -9439,6 +10434,38 @@ STRINGS.UI =
             LAVAARENA = "Challenge Battlemaster Pugna's warriors in this limited-time event!",
             QUAGMIRE = "Prepare offerings for the Altar of Gnaw in this limited-time event!",
         },
+        GAMESHARE = "Start GameShare",
+        GAMESHARE_STOP = "Stop GameShare",
+        GAMESHARE_LOGOUT_TITLE = "GameShare Active",
+        GAMESHARE_LOGOUT_BODY = "Logging out will end your GameShare session. Do you want to continue?",
+        GAMESHARE_UNAVAILABLE_TITLE = "GameShare Unavailable",
+        GAMESHARE_UNAVAILABLE_SPLITSCREEN_BODY = "GameShare cannot be started while a second player is present.\n\nPlease remove the second player and try again.",
+        GAMESHARE_UNAVAILABLE_UGC_BODY = "GameShare is disabled due to parental control settings for your account.",
+        GAMESHARE_UNAVAILABLE_BROWSE_TITLE = "Game Browser Disabled",
+        GAMESHARE_UNAVAILABLE_BROWSE_BODY = "The game browser is unavailable while GameShare is active. Please use \"Host Game\" to start a game (or end GameShare to browse games).",
+        GAMESHARE_UNAVAILABLE_INVITE_BODY = "You cannot join an invited game while GameShare is active.",
+        GAMESHARE_UNAVAILABLE_DIRECT_JOIN_BODY = "You cannot join this game while GameShare is active.",
+        GAMESHARE_LOGIN_BODY = "Logging in will end your GameShare session. Do you want to continue?",
+        GAMESHARE_COMMERCE_TITLE = "GameShare Active",
+        GAMESHARE_COMMERCE_BODY = "This feature is unavailable while GameShare is active.",
+
+        GAMESHARE_ONLINE_UNAVAILABLE_TITLE = "Online Play Unavailable",
+        GAMESHARE_OFFLINE_ONLY = "GameShare is limited to Offline Play only.",
+        GAMESHARE_LOCAL_PLAY_LIMITED_TITLE = "Local Play Limited",
+        GAMESHARE_WARNING_LOCAL_LAN = "This server will be limited to you and your GameShare guest. Players will not be able to receive or use Collection Items in this world.",
+        GAMESHARE_MODE_SELECTION_TITLE = "Start GameShare",
+        GAMESHARE_MODE_SELECTION_BODY = "How would you like to start GameShare?",
+        GAMESHARE_MODE_GAMECHAT = "GameChat",
+        GAMESHARE_MODE_NEARBY = "Nearby",
+        TOOLTIP_GAMESHARE = "Invite a guest to play together via GameShare",
+
+        -- Guideline 0118 prohibits directly prompting a purchase: these must state that
+        -- the upgrade exists, never tell the player to buy it.
+        SWITCH2_UPGRADE = "Nintendo Switch 2 Edition",
+        SWITCH2_UPGRADE_AVAILABLE = "Available Now!",
+        TOOLTIP_SWITCH2_UPGRADE = "The Nintendo Switch 2 Edition upgrade pack is available in Nintendo eShop",
+
+
         TOOLTIP_BROWSE = "Browse all servers",
         TOOLTIP_QUICKJOIN = "Jump in and start playing",
         TOOLTIP_HOST = "Start your own server",
@@ -9454,6 +10481,7 @@ STRINGS.UI =
 
         ITEMCOLLECTION_DISABLE = "You must be logged in to view your Profile or Item Collection.",
 		STORE_DISABLE = "You must be logged in to use the Klei Store.",
+        ITEMS_DISABLE = "You must be logged in to continue.\nDo you want to log in now?",
 
         LOGIN = "Login",
 
@@ -9484,6 +10512,10 @@ STRINGS.UI =
 		STATUS_ONLINE = "Signed In",
 		PLAYER_2_PRESS_START_PREFIX = "PRESS",
 		PLAYER_2_PRESS_START_POSTFIX = "TO JOIN",
+		PLAYER_2_EULA_PROMPT_PREFIX = "PRESS",
+		PLAYER_2_EULA_PROMPT_POSTFIX = "TO SIGN THE AGREEMENT",
+		PLAYER_2_SIGN_IN_PROMPT_PREFIX = "PRESS",
+		PLAYER_2_SIGN_IN_PROMPT_POSTFIX = "TO SIGN IN",
 
         PLAYER_2_CONTROLLER_DISCONNECTED = "CONTROLLER 2 DISCONNECTED",
         XB1_PLAYER_2_CONTROLLER_DISCONNECTED = "GAMEPAD 2 DISCONNECTED",
@@ -9886,6 +10918,10 @@ STRINGS.UI =
         -- Unique adjectives for Infused shards and moongleams
         STALE_POWER = "Waning",
         SPOILED_POWER = "Decayed",
+
+        -- Unique adjectives for things that are dying due to lack of water. (fish)
+        STALE_WATER = "Thirsty",
+        SPOILED_WATER = "Parched",
 	},
 
 	CRAFTING_FILTERS =
@@ -9934,6 +10970,8 @@ STRINGS.UI =
         WAGPUNK_WORKSTATION = "Fabrication",
         CARPENTRY = "Carpentry",
         HERMITCRAB_TEASHOP = "Tea Brewing",
+        VAULT_REFINER_PEDESTAL = "Sanctum Smithy",
+        CARNIVALGAME_GOLFGAME = "Custom Course Shack",
 
         SHADOW = "Codex Umbra",
         FOODPROCESSING = "Seasonings",
@@ -10078,6 +11116,7 @@ STRINGS.UI =
 		HUD = "HUD",
         CONTROLS = "Controls",
         LANGUAGES = "Languages",
+        CONTROLLER = "Controller",
         LANG_TITLE = "Language Options",
         LANG_BODY_STEAM = "Your Steam interface is set to a language other than English, would you like to view language options?",
         MOD_LANGUAGES_TITLE = "Steam Workshop Collections",
@@ -10157,10 +11196,14 @@ STRINGS.UI =
 		INTEGRATEDBACKPACK_DISABLED = "Separated",
 		INTEGRATEDBACKPACK_ENABLED = "Integrated",
         DATACOLLECTION = "Data Collection:",
+        CRASHREPORTS = "Crash Reports:",
         MOVEMENTPREDICTION = "Lag Compensation:",
         MOVEMENTPREDICTION_ENABLED = "Predictive",
         MOVEMENTPREDICTION_DISABLED = "None",
 		TARGETLOCKING = "Target Locking:",
+		RENDERQUALITY = "Render Quality:",
+		RENDERQUALITY_QUALITY = "Quality",
+		RENDERQUALITY_PERFORMANCE = "Performance",
         TEXTURESTREAMING = "Texture Streaming:",
         THREADEDRENDER = "Threaded Render:",
 		SCREEN_FLASH_INTENSITY = "Screen Flashes:",
@@ -10193,11 +11236,23 @@ STRINGS.UI =
 		PS4_SAVES = "Use PlayStation®4 system saved data",
 		BUGREPORT = "Submit a Bug Report",
         DYNAMICCONTENT_ENABLE = "Re-enable Dynamic Content",
+        GAMESHARE_DELETE_GUEST_DATA = "Delete GameShare Data",
+        GAMESHARE_DELETE_GUEST_DATA_TITLE = "Delete GameShare Data",
+        GAMESHARE_DELETE_GUEST_DATA_BODY = "All GameShare guests share one set of saved progress on this console. Deleting it clears that progress so the next guest starts fresh.",
+        GAMESHARE_DELETE_GUEST_DATA_CONFIRM = "Delete",
+        GAMESHARE_DELETE_GUEST_DATA_DONE_BODY = "GameShare data has been deleted.",
+        GAMESHARE_DELETE_GUEST_DATA_FAILED_BODY = "GameShare data could not be deleted. Please try again.",
+        GAMESHARE_APPLY_CHANGE_TITLE = "GameShare Active",
+        GAMESHARE_APPLY_CHANGE_BODY = "Applying this change will end your GameShare session. Do you want to continue?",
         OFFLINE_MODE_TITLE = "Offline Mode",
         OFFLINE_MODE_BODY = "Your selection is not available in offline mode. Please log in and try again.",
         KLEI_ID_PREFIX = "Klei ID",
         VERSION = "Version",
 		COMMANDWHEEL = "Social Menu Movement:",
+		PREFER_INGAME_KEYBOARD_CONSOLE = "Prefer In-Game Keyboard:",
+		PREFER_INGAME_KEYBOARD_EVERYWHERE = "Everywhere",
+		PREFER_INGAME_KEYBOARD_SPLITSCREEN = "SplitScreen",
+		PREFER_INGAME_KEYBOARD_NEVER = "Never",
 
 		INTRO_MOVIE = "Intro Movie",
 		CREDITS = "Credits",
@@ -10216,6 +11271,26 @@ STRINGS.UI =
         CONTROLLER_LAYOUT = "Controller Layout:",
         XB1_CONTROLLER_LAYOUT = "Gamepad Layout:",
         CONTROLLER_CUSTOM = "Custom",
+        LAYOUT_VIEW_MOUSE = "Mouse Controls",
+        LAYOUT_VIEW_GAMEPAD = "Controller Controls",
+        MOUSE_CONTROLS = "Mouse Controls:",
+        MOUSE_CONTROLS_AUTO = "Auto",
+        MOUSE_CONTROLS_ALWAYS = "Always",
+        MOUSE_CONTROLS_NEVER = "Never",
+        MOUSE_SWITCH_DELAY = "Mouse/Controller Delay:",
+        MOUSE_SWITCH_DELAY_NONE = "None",
+        MOUSE_SWITCH_DELAY_MS = "%d ms",
+        MOUSE_SWAP_STICKS = "Stick Roles:",
+        MOUSE_SWAP_STICKS_SWAPPED = "Swapped",
+        MOUSE_AUTO_SWAP_BUTTONS = "Auto Swap Mouse Buttons:",
+        MOUSE_PRIMARY_CLICK = "Primary Click",
+        MOUSE_SECONDARY_CLICK = "Secondary Click",
+        MOUSE_CAMERA_STICK = "Rotate Camera / Zoom",
+        ALTER_BINDINGS = "Customize",
+        MOUSE_PREVIEW_TITLE = "Joy-Con 2 Mouse Preview",
+        MOUSE_CUSTOMIZE_TITLE = "Joy-Con 2 Mouse Customization",
+        MOUSE_CUSTOMIZE_DISABLED = "To enable customization set the Mouse Controls setting to Auto or Always in the Controller section.",
+        MOUSE_SHOULDER_PAIRED = "This action's button swaps controller based on which Joy-Con 2 is being used as the mouse.",
         RESET_LAYOUT = "Default All",
         RESET_LAYOUT_BODY = "Do you want to reset all controls to their default values?\n\nYou will lose any changes you've made.\n",
         CHANGE_BINDING = "Change Binding",
@@ -10238,6 +11313,7 @@ STRINGS.UI =
             ADVANCED = "Modify advanced features of the game and user interface",
 			HUD = "Modify features of the user interface",
             CONTROLS = "Rebind which input does which in-game action",
+            CONTROLLER = "Controller options",
             LANGUAGES = "Select display language",
             CONTROLS_CONSOLE = "Check which control does which in-game action",
             MORE = "View additional options",
@@ -10278,8 +11354,10 @@ STRINGS.UI =
 			CRAFTINGMENUBUFFEREDBUILDAUTOCLOSE = "Closes the crafting menu when building a structure that is placed in the world.",
 			CRAFTINGHINTALLRECIPES = "Preview the next available research tier or show all locked recipes.",
             DATACOLLECTION = "We collect metrics and telemetry on Don't Starve Together, including how long and how often you play. This information helps us troubleshoot the game, provide rewards, and improve your experience. Refer to https://www.klei.com/privacy-policy for more information.",
+            CRASHREPORTS = "After a crash, offer to send a crash dump and the log to Klei so we can fix it. Turn this off and you will never be asked.",
             LOADING_TIPS = "Learn more about the lore and the gameplay of Don't Starve while your world loads.",
 			TARGETLOCKING = "Focus on one target at a time.",
+			RENDERQUALITY = "The \"Performance\" value keeps high frame rates while \"Quality\" keeps the image sharp.",
 			PROMOTIONS = "Display store promotions in the main menus.",
             AXISALIGNEDPLACEMENT = "Structures and other deployables will automatically lock to a grid for making buildings look structured.",
             AXISALIGNEDPLACEMENTINTERVALS = "This sets how big the grid is between each, measured in common units such as Wall width or Tile width.",
@@ -10312,19 +11390,27 @@ STRINGS.UI =
             CONSOLEAUTOPAUSE = "Allows the server to auto-pause while the console screen is open.",
             DEFAULTCLOUDSAVES = "Chooses whether new saves will be stored in the cloud or not by default.",
 			COMMANDWHEEL = "Allows you to control your player movement and the Social Menu independently.",
+            PREFER_INGAME_KEYBOARD_CONSOLE = "Choose when to use the In-Game Keyboard.",
+            PREFER_INGAME_KEYBOARD_CONSOLE_OUNCE = "Choose when to use the In-Game Keyboard. During GameShare, the host may not use the In-Game Keyboard and the guest may use the In-Game Keyboard, regardless of this setting.",
             POIDISPLAY = "Hide all the Point of Interest Icons.",
 
             -- controls
             CONTROLLER_LAYOUT = "Use the default controls or customize them to your liking.",
             CONTROL_SCHEME_CAM_AND_INV = "Choose between control schemes for the camera, inventory, and aiming.",
+            MOUSE_CONTROLS = "When a Joy-Con 2 acts as a mouse. Auto follows the Joy-Con 2 on and off the surface, Always keeps mouse controls on while a Joy-Con 2 mouse is connected, and Never keeps the Joy-Con 2 controllers in regular controller mode.",
+            MOUSE_SWITCH_DELAY = "How long a Joy-Con 2 may be lifted off the surface before Auto switches back from mouse controls to the controller. A longer delay lets you pick the mouse up and reposition it without the controls changing. Only used by the Auto setting.",
+            MOUSE_SWAP_STICKS = "Swap which Joy-Con 2 stick walks your character and which controls the camera.",
+            MOUSE_AUTO_SWAP_BUTTONS = "Move your buttons to the matching ones on the other Joy-Con 2 when you hold the Joy-Con 2 (L) as your mouse.",
 
             CONTROLS_EDITOR =
             {
                 -- These are used in the Console version of the controls settings and thus only cover the controls available there
                 [57] = "Perform the default action on the current target.", --CONTROL_CONTROLLER_ACTION
                 [56] = "Attack the current target.", -- CONTROL_CONTROLLER_ATTACK
+                [2] = "Attack whatever you are pointing at.", -- CONTROL_ATTACK
                 [58] = "Perform an alternate action on the current target (when applicable).", -- CONTROL_CONTROLLER_ALTACTION
                 [3] = "Inspect the current target.", -- CONTROL_INSPECT
+                [39] = "Hold, then attack or click to force an attack, including on targets you wouldn't normally attack.", -- CONTROL_FORCE_ATTACK
                 [88] = "Lock on to the current target.", -- CONTROL_TARGET_LOCK
                 [89] = "Lock on to the next available target.", -- CONTROL_TARGET_CYCLE
                 [46] = "Open and Close the crafting menu.", -- CONTROL_OPEN_CRAFTING
@@ -10344,6 +11430,8 @@ STRINGS.UI =
                 [12] = "Rotate the camera to the right.", -- CONTROL_ROTATE_RIGHT
                 [9] = "Move the camera closer to your character.", -- CONTROL_ZOOM_IN
                 [10] = "Move the camera farther from your character.", -- CONTROL_ZOOM_OUT
+                [100] = "While placing a structure, hold to turn grid snapping on if it is off, or off if it is on.", -- CONTROL_AXISALIGNEDPLACEMENT_TOGGLEMOD
+                [101] = "While placing a structure, cycle how finely placement snaps to the grid.", -- CONTROL_AXISALIGNEDPLACEMENT_CYCLEGRID
             },
         },
     },
@@ -10581,8 +11669,12 @@ STRINGS.UI =
         ACCEPT = "Accept",
         DECLINE = "Decline",
         DECLINE_CONFIRMATION_TITLE = "Decline the EULA?",
-        DECLINE_CONFIRMATION_BODY = "You will not be able to play online. Are you sure?",
+        DECLINE_CONFIRMATION_BODY = "You will not be able to log into a Klei account or play online. Are you sure?",
 		AGREEMENT_UPDATED = "The EULA has been updated and needs your review.",
+        PLAYER_2_REQUIRED_TITLE = "Agreement Required",
+        PLAYER_2_REQUIRED_BODY = "Player 2 must accept the End User License Agreement to play online.",
+        PLAYER_2_REVIEW = "Review",
+        PLAYER_2_NOT_NOW = "Not Now",
     },
 
     NETWORKDISCONNECT =
@@ -10699,7 +11791,7 @@ STRINGS.UI =
             ID_DST_USER_CONNECTION_FAILED = "Something went awry while connecting. Please try again.",
             ID_DST_FRIENDS_ONLY_SERVER = "Attempted to join a \"friends only\" server, but you're not friends with the host.",
             APP_OWNERSHIP_CHECK_FAILED = "The server says you don't own the game. But you do... right?",
-            SERVER_MODS_NOT_ON_WORKSHOP = "This server requires mods that are not available on the Steam Workshop. You will need to manually download the missing mods.",
+            SERVER_MODS_NOT_ON_WORKSHOP = "This server requires mods you don't have installed, or a different version of a mod you have.\nSubscribe on the Steam Workshop and let Steam update them (or download them manually if they are not Workshop mods), then join again.",
             SERVER_MODS_NOT_ON_WORKSHOP_RAIL = "This server requires mods that are not available. You will need to manually download the missing mods.",
             SERVER_MODS_WORKSHOP_VERSION_MISMATCH = "The server is running mods with an old version. The server owner must update the mods for new players to join.",
             SERVER_MODS_WORKSHOP_FAILURE = "Download of the required mods from the Steam Workshop failed. Please try again.",
@@ -11082,12 +12174,12 @@ STRINGS.UI =
         ENABLEDDISABLED_FILTER = "Both",
         SEARCH = "Search",
         MOD_DEPENDENCIES_TITLE = "Dependencies Required",
-        MOD_HAS_DEPENDENCIES_FMT = "{mod} requires other mods to run, it will subscribe and enable these if you enable this mod:",
+        MOD_HAS_DEPENDENCIES_FMT = "{mod} requires other mods to run. They will be enabled with it once they are installed (Workshop mods can be clicked to open their Workshop page):",
         MOD_DEPENDENTS_TITLE = "Required By Other Mods",
         MOD_HAS_DEPENDENTS_FMT = "{mod} is required for other mods to run, if you disable this mod these mods will be disabled:",
         DISABLE_ALL = "Disable All",
-        REQUIRED_MODS_DOWNLOADING_TITLE = "Required Mods Are Downloading",
-        REQUIRED_MODS_DOWNLOADING = "The game has not finished downloading required mods.\nEither wait until the mods have finished downloading, or disable mods which have dependencies.",
+        REQUIRED_MODS_DOWNLOADING_TITLE = "Required Mods Not Installed",
+        REQUIRED_MODS_DOWNLOADING = "Required mods are not installed yet.\nSubscribe to them on the Workshop and wait until they have been installed, or disable mods which have dependencies.",
         DOWNLOADING_MODS = "Downloading Mods...",
     },
 
@@ -11508,6 +12600,20 @@ STRINGS.UI =
         MUTATED_WARG = "Possessed Vargs",
 
         TREE_ROCK = "Boulderboughs",
+
+        BAT_BOSS = "Hound Batilisks",
+        ROCKY_BOSS = "Rock Masters",
+
+        LIGHTNINGGOAT_SETTING = "Volt Goats",
+        GHOSTS = "Ghosts",
+        SHADOWTHRALL_CENTIPEDE = "Mega Blight",
+        CAVE_VENT_MITE = "Geothermites",
+        SHADOWTHRALL_PARASITES = "Void Masques",
+        INK_BLIGHTS = "Ink Blight Events",
+        GELBLOBS = "Ickers",
+        TALLBIRDS_SETTING = "Tallbirds",
+        BUZZARD_SETTING = "Buzzards",
+        LUNARTHRALL_PLANTS = "Deadly Brightshade Waves",
 		-- End of world customization strings
     },
 
@@ -11658,6 +12764,7 @@ STRINGS.UI =
         MODS_HIDDEN_LAN = "The mods list isn't visible over LAN.\nWhy not scooch over and ask your friend?",
         OFFLINE_MODE_TITLE = "Offline",
         OFFLINE_MODE_BODY = "You are not logged in and can't play in online games.\nTry playing over LAN or restarting the game to log in.",
+        OFFLINE_MODE_BODY_PROMPT = "You must be logged in to play online.\nDo you want to log in now?",
         OFFLINE_MODE_TITLE_PS4 = "Online Not Available",
         OFFLINE_MODE_BODY_PS4 = "You are currently in offline mode and cannot join online worlds. Please log in and try again.",
         OFFLINEWARNINGTITLE = "Offline World",
@@ -11717,6 +12824,7 @@ STRINGS.UI =
         CONTINUE = "Continue",
         CHANGE_SORT = "Change Sort",
         LAN = "LAN",
+        LOCAL_WIRELESS = "Local Wireless",
         INTENTION_FILTER = "Playstyle:",
         INTENTION_TITLE = "What's your playstyle?",
         INTENTION_BUTTON = "Choose Playstyle",
@@ -11748,7 +12856,8 @@ STRINGS.UI =
                     CRABBY_HERMIT_HAPPY = "The Crabby Hermit gave a shiny gift.",
                     LUNAR_RIFTS_ACTIVE = "Lunar Rifts are forming in the Constant.",
                     -- Caves.
-                    ATRIUM_KEY_FOUND = "The Atrium Key is found.",
+                    ATRIUM_KEY_FOUND = "The Ancient Key is found.",
+                    VAULT_KEY_FOUND = "The Keystone is found.",
                     --  FIXME(JBK): It would be nice for a CELESTIALPORTAL thing here for caves.
                     ARCHIVES_ENERGIZED = "The Ancient Archives are energized.",
                     SHADOW_RIFTS_ACTIVE = "Shadow Rifts are forming in the Constant.",
@@ -11760,7 +12869,8 @@ STRINGS.UI =
                     CRABBY_HERMIT_HAPPY = "The Crabby Hermit has yet to give her shiny gift.",
                     LUNAR_RIFTS_ACTIVE = "Lunar Rifts are no where to be found.",
                     -- Caves.
-                    ATRIUM_KEY_FOUND = "The Atrium Key has yet to be obtained.",
+                    ATRIUM_KEY_FOUND = "The Ancient Key has yet to be obtained.",
+                    VAULT_KEY_FOUND = "The Keystone has yet to be obtained.",
                     --  FIXME(JBK): It would be nice for a CELESTIALPORTAL thing here for caves.
                     ARCHIVES_ENERGIZED = "The Ancient Archives are powered down.",
                     SHADOW_RIFTS_ACTIVE = "Shadow Rifts are no where to be found.",
@@ -11772,7 +12882,8 @@ STRINGS.UI =
                     CRABBY_HERMIT_HAPPY = "The Crabby Hermit may have given a shiny gift.",
                     LUNAR_RIFTS_ACTIVE = "Lunar Rifts may be forming in the Constant.",
                     -- Caves.
-                    ATRIUM_KEY_FOUND = "The Atrium Key may have been found.",
+                    ATRIUM_KEY_FOUND = "The Ancient Key may have been found.",
+                    VAULT_KEY_FOUND = "The Keystone may have been found.",
                     --  FIXME(JBK): It would be nice for a CELESTIALPORTAL thing here for caves.
                     ARCHIVES_ENERGIZED = "The Ancient Archives may be energized.",
                     SHADOW_RIFTS_ACTIVE = "Shadow Rifts may be forming in the Constant.",
@@ -11822,6 +12933,8 @@ STRINGS.UI =
             PUBLIC = "Public",
             FRIENDS = "Friends Only",
             LOCAL = "Local Only",
+            LOCAL_LAN = "LAN",
+            LOCAL_WIRELESS = "Local Wireless",
             CLAN = "Steam Group",
         },
         INTENTION_LABEL = "Server Playstyle:",
@@ -11862,16 +12975,22 @@ STRINGS.UI =
         EVENT = "Event:",
         GAMEMODE = "Game Mode:",
         MAXPLAYERS = "Players:",
+        PLAYONLINE = "Play Online",
         ONLINEONYTITLE = "Online World",
         ONLINEONLYBODY = "You can only resume an online world when you have a connection to Steam and Klei. Please log in and try again.",
         ONLINEONLYBODY_RAIL = "You can only resume an online world when you have a connection to the game servers. Please log in and try again.",
         ONLINEONLYBODY_PS4 = "You are currently in offline mode and cannot resume an online world. Please log in and try again.",
-        ONLINEONLYBODY_SPLITSCREEN = "You are currently in offline mode and cannot resume an online world. Please log in and try again.",
+        ONLINEONLYBODY_PROMPT = "You are currently in offline mode and cannot resume an online world. Do you want to continue in offline mode?",
         OFFLINEMODETITLE = "Offline Mode",
         OFFLINEMODEBODYCREATE = "Are you sure you want to create an offline world? This is a limited mode where only players on your Local Area Network can join. Players will not be able to receive or use Collection Items in this world.",
         OFFLINEMODEBODYRESUME = "You are resuming an offline world. Only users on your Local Area Network will be able to join this world. Players will not be able to receive or use Collection Items in this world.",
         OFFLINEMODEBODYCREATE_CANSKIN = "Are you sure you want to create an offline world? This is a limited mode where only players on your Local Area Network can join.",
         OFFLINEMODEBODYRESUME_CANSKIN = "You are resuming an offline world. Only users on your Local Area Network will be able to join this world.",
+        CHANGE_MODE_TITLE = "Change World Mode",
+        CHANGE_MODE_TO_ONLINE = "This world was last played offline. Do you want to change it to an online world?",
+        CHANGE_MODE_TO_OFFLINE = "This world was last played online. Do you want to change it to an offline world? Only players on your local network will be able to join.",
+        SIGNIN_REQUIRED_TITLE = "Login Required",
+        SIGNIN_REQUIRED_BODY = "You must be logged in to play worlds in online mode. Logging in takes you back to the title screen.",
         FULLSLOTSTITLE = "No Slots Available",
         FULLSLOTSBODY = "All of your server slots are currently full. You must either select a slot to load from, or delete a slot and start a new world.",
         OK = "OK",
@@ -12132,6 +13251,8 @@ STRINGS.UI =
         BONUS = "Reward",
         SET_PROGRESS = "Piece",
         SET_INFO = "Ensemble Info",
+        ALLOWS_CRAFTING = "Enables Crafting of {item}",
+        ALLOWS_CRAFTING_POPUP = "Allows you to craft {item} in the game.",
         USABLE_ON = "Reskins {item}",
         USABLE_ON_MULTIPLE = "Reskins {item1} and {item2}",
         USABLE_ON_MULTIPLE_3 = "Reskins {item1}, {item2} and {item3}",
@@ -13222,6 +14343,33 @@ STRINGS.UI =
         NOT_AVAILABLE_OFFLINE = "This feature is not available in offline mode."
     },
 
+    UNRAVELDUPESSCREEN =
+    {
+        TITLE = "Select Duplicate Items To Unravel",
+        SELECTED = "Selected",
+        UNRAVEL = "Unravel",
+        CANCEL = "Cancel",
+    },
+
+    BARTER_QUEUE =
+    {
+        TOOLTIP_UNRAVEL = "Unravel all duplicate items",
+        TOOLTIP_UNRAVEL_DISABLED = "No duplicate items to unravel",
+        TOOLTIP_CANCEL = "Stop unraveling duplicate items",
+
+        UNRAVEL_DUPES_TITLE = "Unravel Duplicate Skins?",
+        UNRAVEL_DUPES_BODY = "Unravel {count} duplicates into {doodad_count} Spools?\n\nYou will have a total of {doodad_net} Spools.",
+        UNRAVEL_DUPES_YES = "Unravel!",
+        UNRAVEL_DUPES_NO = "Never mind",
+
+        UNRAVEL_ERROR_TITLE = "Unexpected Error",
+        UNRAVEL_ERROR_BODY = "Something went wrong, please try again later",
+
+        UNRAVEL_COMMAND = "Unraveling {skin_name}",
+
+        CANCEL = "Stopping...",
+    },
+
     BEARDSCREEN =
     {
         BEARD_NAMES =
@@ -13365,6 +14513,11 @@ STRINGS.UI =
         PACK_SAVINGS = "-{savings}%",
         SALE_TXT = "-{sale_percent}%\nSale!",
 
+        CONTENTS_VALUE = "Contents value",
+        BUNDLE_DISCOUNT = "Bundle discount ({discount}%)",
+        SALE_DISCOUNT = "Sale discount ({discount}%)",
+        TOTAL_DISCOUNT = "Total discount ({discount}%)",
+
         EXPIRE_DAYS_TXT = "Offer expires in {days} days!",
         EXPIRE_DAY_TXT = "Offer expires in 1 day!",
         EXPIRE_HOURS_TXT = "Offer expires in {hours} hours!",
@@ -13376,11 +14529,17 @@ STRINGS.UI =
         PACK_SHORT_DESC = "Includes {total_items} skins!",
         MEGAPACK_SHORT_DESC = "Includes {total_sets} skin sets! {total_items} total skins!",
 
+        ITEM_OWNED = "Already owned. Worth {spools} Spools.",
+        ITEM_OWNED_NO_UNRAVEL = "Already owned. Cannot be unraveled.",
+
         INFO_BTN = "?",
         PURCHASE_BTN = "Buy Now",
         PURCHASE_GIFT = "Gift to a Friend",
         PURCHASE_CLOSE = "Close",
         PURCHASE_VIEW_CONTENTS = "View Contents",
+
+        PURCHASE_CONTENTS_TITLE = "Contents",
+        PURCHASE_CONTENTS_COUNT = "{total_items} skins",
 
 		GIFT_RECEIVED_TITLE = "You got a chest!",
 		GIFT_RECEIVED_BODY = "Open it to receive your curios.",
@@ -13388,19 +14547,29 @@ STRINGS.UI =
         PURCHASE_GIFT_INFO_TITLE = "Purchase Gift",
         PURCHASE_GIFT_INFO_BODY = "To purchase the {pack_name} as a gift for your friend, click on \"Add to Cart\", then \"Purchase as a gift\".",
 
-        FILTERS = "Filters",
+        SURVIVORS_MENU_TITLE = "Unlockable Survivors",
+        SURVIVORS_MENU_BODY = "Select a survivor to view bundles that unlock them.",
 
         OWNED_FILTER = "Owned:",
-        TYPE_FILTER = "Type:",
-        DISCOUNT_FILTER = "Discount:",
+        SURVIVOR_FILTER = "Survivor:",
+        ITEM_FILTER = "Item:",
+        COLLECTION_FILTER = "Collection:",
+        SORT_FILTER = "Sort:",
         FILTER_ALL = "All",
+        FILTER_SORT_RECENT = "Recent",
+        FILTER_SORT_PRICE_ASC = "Lower Price",
+        FILTER_SORT_DISCOUNT_DESC = "Higher Discount",
         FILTER_NEW = "New",
         FILTER_UNOWNED = "Unowned",
         FILTER_ITEMS = "Belongings",
         FILTER_BUNDLE = "Bundles",
         FILTER_SALE = "Sales",
+        FILTER_SURVIVORS = "Unlockable Survivors",
+        FILTER_SHOW_ALL = "Show all options",
 
         EMPTY_AFTER_FILTER = "There are currently no chests for sale that match your filter criteria.",
+        STORE_UNAVAILABLE = "The store is currently unavailable. Please try again later.",
+        STORE_EMPTY = "There are no chests available in the store right now.",
 
         UNOWNED_CHARACTER_BODY = "You do not currently own {character}.\nThis chest contains skins for {character}, which will be unusable without owning them.",
         VIEW_REQUIRED = "View {character} Chests",
@@ -13422,10 +14591,8 @@ STRINGS.UI =
         CURRENCY_NEEDED = "You require {currency_needed} Bolts for the {chest_name}",
         CURRENCY_OK = "You have the required Bolts for the {chest_name}",
 
-        VIEW_CURRENCY = "View Bolt Chests",
-        VIEW_REGULAR = "View Chests",
-
         OK = "OK",
+        RESET_FILTERS = "Reset",
     },
 
     ITEM_SERVER =
@@ -14126,6 +15293,7 @@ STRINGS.UI =
         YES = "Yes",
         NO = "No",
         CONTROL_SELECT = " -- Select new input -- ",
+        CONTROL_SELECT_NEEDS_MOUSE = "Please use mouse mode to bind.",
         DEFAULT_CONTROL_TEXT = "Default: %s",
         CHANGEBIND = "Change Bind",
         UNBIND = "Unbind Action",
@@ -14151,8 +15319,8 @@ STRINGS.UI =
             [10] = "Switch Controller",
             [11] = "Steam Deck",
             [12] = "DualSense™ wireless controller",
-            [13] = "Joy-Con™ (L)",
-            [14] = "Joy-Con™ (R)",
+            [13] = "Joy-Con (L)",
+            [14] = "Joy-Con (R)",
         },
 
         INPUTS =
@@ -15196,7 +16364,7 @@ STRINGS.UI =
     {
         INVITATION = "Let's play Don't Starve Together.... together!",
         SESSION_NOT_FOUND_TITLE = "Session Not Found",
-        SESSION_NOT_FOUND_BODY = "The session you are trying to join is no longer available",
+        SESSION_NOT_FOUND_BODY = "The session you are trying to join is no longer available.",
         PLAY_TOGETHER_TITLE = "Play Together",
         PLAY_TOGETHER_BODY = "You can join a server or host your own. Invitations will be sent to the rest of your party once you are in the game.",
     },
@@ -15214,6 +16382,40 @@ STRINGS.UI =
         BODY   = "Be warned, assisting the Cryptic Founder will alter your world and cannot be undone. Much will be lost and gained in the name of Progress.\n\nAre you sure you'd like to continue?",
         OK     = "I'm ready!",
         CANCEL = "Let me think about it.",
+    },
+
+    UPGRADEMODULEDISPLAY =
+    {
+        UNPLUG_TOP_CIRCUIT = "Unplug First Circuit",
+        UNPLUG_CIRCUIT = "Unplug Circuit",
+		UNSOCKET = "Extract",
+    },
+
+	DRONE_ZAP_OVERLAY =
+	{
+		ATTACK = "Shoot",
+	},
+
+    GIVE_KEY_STONE =
+    {
+        TITLE  = "The Way Ahead",
+        BODY   = "The Shadow Queen is pleased with your progress. She will begin the final preparations, and call upon you when the time is right. Be ready.\nP.S. For now, this will only reset the Sanctum. Continue?",
+        OK     = "Ok",
+        CANCEL = "Let me think about it.",
+    },
+
+    PREMIUM_ONLINE = 
+    {
+        PLAYSTATION = "PlayStation®Plus",
+        NINTENDO = "Nintendo Switch Online",
+        NOT_REQUIRED_TEXT = "Skins and the Klei Store are now available to everyone without a %s membership.\n\n You must be logged in to a Klei Account to use these features.",
+        MEMBERSHIP_REQUIRED_TITLE = "Membership Required",
+        OFFLINE_WARNING = "Online play requires an active\n%s membership\nDo you want to play offline?",
+        MEMBERSHIP_REQUIRED_BODY = "Online play requires an active\n%s membership.\n\nIf you do not wish to play Online, please choose an offline mode from the Connection setting.",
+        INVITE_REQUIRED_BODY = "Joining a friend's game requires an active\n%s membership.",
+        UPSELL_TEXT = "Online play requires an active\n%s membership\n Do you want to become a member?",
+        SUBSCRIBE = "Subscribe",
+        CANCEL = "Cancel",
     },
 }
 
@@ -16148,6 +17350,34 @@ STRINGS.KITCOON_NAMING =
     },
 }
 
+STRINGS.SKINTYPES = {
+    FALLBACK = "Applied to something in a future update",
+    item = "",
+    beef_body = "Beefalo body item",
+    beef_feet = "Beefalo foot item",
+    beef_head = "Beefalo head item",
+    beef_horn = "Beefalo horn item",
+    beef_tail = "Beefalo tail item",
+    body = "Wearable body item",
+    emoji = "",
+    emote = "",
+    feet = "Wearable foot item",
+    hand = "Wearable hand item",
+    base = "",
+    idleanimations = "",
+    legs = "Wearable leg item",
+    loading = "",
+    mysterybox = "",
+    purchase = "",
+    playerportrait = "Profile portrait background",
+    cup = "",
+    profileflair = "Profile icon",
+    box = "",
+    wilson_beard = "Reskins Wilson's beard",
+    webber_beard = "Reskins Webber's beard",
+    unlockable_survivor = "Unlocks {survivor}",
+}
+
 STRINGS.MAPRECORDER =
 {
     --no space before {location} so that we can have blank location
@@ -16609,6 +17839,10 @@ STRINGS.SKILLTREE = {
         SLINGSHOTAMMO = "AMMO",
         SLINGSHOTMODS = "CUSTOMIZER",
         CAMPING = "SCOUTING",
+
+        CIRCUITRY = "CIRCUITRY",
+        CHASSIS = "CHASSIS",
+        DRONES = "DRONES",
     },
 
     ONLINE_DATA_USER_OFFLINE = "Login to use online skillset data.",
@@ -17560,8 +18794,76 @@ STRINGS.SKILLTREE = {
         WURT_SHADOW_ALLEGIANCE_2_DESC = "No land shall be safe from the dark and beautiful corruption of the Marsh.",
     },
 
-    --[[WX78 = {
-    },]]
+    WX78 = {
+        -- LOCKS
+        WX78_LUNAR_ALLEGIANCE_LOCK_1_DESC = "Find and defeat the Celestial Champion.\nHave no shadow affinity.\nBe able to craft a Backup Chassis.",
+        WX78_SHADOW_ALLEGIANCE_LOCK_1_DESC = "Find and defeat the Ancient Fuelweaver.\nHave no lunar affinity.\nBe able to craft a Backup Chassis.",
+
+        -- CIRCUITRY
+        WX78_CIRCUITRY_SLOT_1_TITLE = "Off By One",
+        WX78_CIRCUITRY_SLOT_1_DESC = "Grant an additional slot to all of your circuit bars.",
+
+        WX78_BETTER_CHARGE_TITLE = "Watts Up",
+        WX78_BETTER_CHARGE_DESC = "Passive charge regeneration is much faster, and lose one less charge when unplugging a charged circuit with two or more slots.",
+
+        WX78_BETTER_UNPLUG_TITLE = "Right To Modify",
+        WX78_BETTER_UNPLUG_DESC = "Gain the ability to unplug any circuit in the bar stack, and circuits will lose half the usual amount of durability when unplugged.",
+
+        WX78_ALPHA_CIRCUIT_BUFFS_1_TITLE = "Alpha Circuits Tinkering I",
+        WX78_ALPHA_CIRCUIT_BUFFS_1_DESC = "Processing Circuits gain a new effect in addition to their original effect. Gastrogain Circuits are boosted.",
+        WX78_ALPHA_CIRCUIT_BUFFS_2_TITLE = "Alpha Circuits Tinkering II",
+        WX78_ALPHA_CIRCUIT_BUFFS_2_DESC = "Hardy Circuits, Processing Circuits, and Beanbooster Circuit gain a new effect in addition to their original effect. Gastrogain Circuits are boosted.",
+
+        WX78_BETA_CIRCUIT_BUFFS_1_TITLE = "Beta Circuits Tinkering I",
+        WX78_BETA_CIRCUIT_BUFFS_1_DESC = "Thermal Circuit, Refrigerant Circuit, Optoelectronic Circuit, Chorusbox Circuit, and Rangebooster Circuit gain a new effect in addition to their original effect.",
+        WX78_BETA_CIRCUIT_BUFFS_2_TITLE = "Beta Circuits Tinkering II",
+        WX78_BETA_CIRCUIT_BUFFS_2_DESC = "Acceleration Circuits, Electrification Circuit, and Illumination Circuits gain a new effect in addition to their original effect.",
+
+        WX78_GAMMA_CIRCUIT_BUFFS_1_TITLE = "Gamma Circuits Tinkering I",
+        WX78_GAMMA_CIRCUIT_BUFFS_1_DESC = "Chessmaster Circuit, Redigestion Circuit, and Sonic-Invoker Circuit gain a new effect in addition to their original effect.",
+        WX78_GAMMA_CIRCUIT_BUFFS_2_TITLE = "Gamma Circuits Tinkering II",
+        WX78_GAMMA_CIRCUIT_BUFFS_2_DESC = "Blocking Circuit and Spin-Cycle Circuit gain a new effect in addition to their original effect.",
+
+        -- CHASSIS
+        WX78_EXTRABODY_1_TITLE = "Cold Standby I",
+        WX78_EXTRABODY_1_DESC = "Learn to craft a reliable Backup Chassis.",
+        WX78_EXTRABODY_2_DESC = "Build up to two Backup Chassis.",
+        WX78_EXTRABODY_3_DESC = "Build up to three Backup Chassis.",
+        WX78_EXTRABODY_2_TITLE = "Cold Standby II",
+        WX78_EXTRABODY_3_TITLE = "Cold Standby III",
+        WX78_REMOTEBODYSWAP_TITLE = "Remote Transfer",
+        WX78_REMOTEBODYSWAP_DESC = "Remotely Transfer Consciousness to any Backup Chassis on the map.",
+        WX78_BODYCIRCUITS_TITLE = "Warm Standby",
+        WX78_BODYCIRCUITS_DESC = "Backup Chassis keep their Beta Circuits active even when powered down.",
+        WX78_GHOSTREVIVE_1_TITLE = "Inhabited Machine I",
+        WX78_GHOSTREVIVE_1_DESC = "Haunting a Backup Chassis transfers your consciousness into it, consuming all of the chassis' charge units.",
+        WX78_GHOSTREVIVE_2_TITLE = "Inhabited Machine II",
+        WX78_GHOSTREVIVE_2_DESC = "If you die with full charge and have not yet reached your maximum number of Backup Chassis, one is left behind.",--tbd
+        WX78_GHOSTREVIVE_3_TITLE = "Inhabited Machine III",
+        WX78_GHOSTREVIVE_3_DESC = "Reviving with a Backup Chassis fully restores your health.",
+
+        -- DRONES
+        WX78_SCOUTDRONE_1_TITLE = "Field Survey",
+        WX78_SCOUTDRONE_1_DESC = "Learn to craft a Roto-Mapper to explore and map unknown areas.",
+        WX78_DELIVERYDRONE_1_TITLE = "Transport I",
+        WX78_DELIVERYDRONE_1_DESC = "Learn to craft a Portable Storage Unit to send items to any mapped location.",
+        WX78_DELIVERYDRONE_2_TITLE = "Transport II",
+        WX78_DELIVERYDRONE_2_DESC = "Learn to craft a larger Portable Storage Unit.",
+        WX78_ZAPDRONE_1_TITLE = "Telemechanical Enthusiast I",
+        WX78_ZAPDRONE_1_DESC = "Learn to craft a Zaptrocuter to zap enemies remotely.",
+        WX78_ZAPDRONE_2_TITLE = "Telemechanical Enthusiast II",
+        WX78_ZAPDRONE_2_DESC = "Learn to craft a Zaptrocuter with greater capacity.",
+
+        WX78_EXTRADRONERANGE_TITLE = "Signal Booster",
+        WX78_EXTRADRONERANGE_DESC = "Expands the Bio Scanalyzer's scan radius, and extends the range of the Roto-Mapper, Zaptrocuter, Auto-Grabber, and Exploiterator.",
+        -- ALLEGIANCE
+        WX78_ALLEGIANCE_LUNAR_TITLE = "Lunar Vessel",
+        -- WX78_ALLEGIANCE_LUNAR_DESC = "Allows Gestalts to possess your Backup Chassis through a Spectral Transfer Module and become your spectrobotic followers.",
+        WX78_ALLEGIANCE_LUNAR_DESC = "Using \"borrowed\" technology from the Cryptic Founder, allow Gestalts to possess your Backup Chassis and become your spectrobotic minions.",
+        WX78_ALLEGIANCE_SHADOW_TITLE = "Shadow Servitor",
+        WX78_ALLEGIANCE_SHADOW_DESC = "Allows insertion of select shadow components into your circuitry, granting your Chassis various abilities in both inhabited and uninhabited states.",
+    },
+    TEMPORARILY_DISABLED = "Temporarily disabled.",
 }
 
 STRINGS.SCRAPBOOK = {
@@ -17623,6 +18925,8 @@ STRINGS.SCRAPBOOK = {
         SLINGSHOTAMMO = "Slingshot Round",
         SLINGSHOTPART = "Slingshot Part",
         GESTALT = "Gestalt",
+        DRONE = "Drone",
+        TRAP = "Trap",
     },
 
     SANITYDESC ={
@@ -17759,7 +19063,7 @@ STRINGS.SCRAPBOOK = {
         BEEF_BELL = "Name and bond with one Beefalo at a time. Bonded Beefalo will follow the holder, even into caves and offline.",
         PLANTABLE_FERTILIZE = "This needs some fertilizing after planting.",
         SCANDATA = "Data is used to craft Circuits for WX-78.",
-        WX78SCANNER = "Chirps when interesting biological targets are nearby.\n\nWill chase and scan interesting biological targets while WX-78 is close.\n\nDrops Bio Data when finished.",
+        WX78SCANNER = "Chirps when interesting biological targets are nearby.\n\nWill chase and scan interesting biological targets while WX-78 is close.\n\nDrops Bio Data when finished.\n\nWX-78 gave this drone the name of Jimmy.",
         MOONEYE = "Always appears on the minimap, even in unexplored areas.",
         BOATPATCH = "Plugs leaks on boats.",
         LIFEINJECTOR = "Restores lost \"maximum health\".",
@@ -17904,7 +19208,7 @@ STRINGS.SCRAPBOOK = {
         STRAWROLL = "Sleeping in it restores 0.66 Sanity and 0.5 health per second, costing 1 Hunger per second.",
         FURROLL = "Sleeping in it restores 1 Sanity and 1 health per second, costing 1 Hunger per second. It also warms the user overtime.",
         HALLOWEENPOTIONFIRE = "Creates pretty sparkles when added to a fire.",
-        SOILAMENDER = "Adds 8-32 Growth Formula nutrient to the ground depending in its fermentation level.\n\nWill also trigger Wormwoods bloom for 1 to 4 minutes depending on fermentation level.",
+        SOILAMENDER = "Adds 8-32 Growth Formula nutrient to the ground depending on its fermentation level.\n\nWill also trigger Wormwoods bloom for 1 to 4 minutes depending on fermentation level.",
         SUSPICIOUSMARBLE = "A piece of broken marble sculpture.",
         REVIVER = "Gives the user 80 Sanity when given to a survivor's ghost.\n\nThe ghost will revive with a 25% max health penalty which can be recovered with a Booster Shot.",
         TERRARIUM = "I sure hope no one opens it, or worse, corrupts it.",
@@ -17919,21 +19223,30 @@ STRINGS.SCRAPBOOK = {
         SEWINGTAPE = "Used to add 5 days of durability on an item that can be sewn. Can also plug a leak on a boat.",
         TURF = "Can be placed on dirt ground to change the type of ground.",
         VOIDCLOTHUMBRELLA = "While on the ground, it can be activated to create a barrier that protects survivors from rain and rain like effects.",
-        WX78MODULE_MAXHEALTH = "Plugs into WX78's circuit board.\n\nRequires 1 socket and raises Maximum Health +50.",
-        WX78MODULE_MAXSANITY1 = "Plugs into WX78's circuit board.\n\nRequires 1 socket and raises Maximum Sanity +40.",
-        WX78MODULE_MAXSANITY = "Plugs into WX78's circuit board.\n\nRequires 2 sockets and raises Maximum Sanity +100.",
-        WX78MODULE_MOVESPEED = "Plugs into WX78's circuit board.\n\nRequires 6 sockets and raises movment speed by 25%.",
-        WX78MODULE_MOVESPEED2 = "Plugs into WX78's circuit board.\n\nRequires 2 sockets.\nThe first raises movement speed by 25%.\nThe second raises movement speed by 15%.\nThe third raises movement speed by 10%.\nSo the maxmimum speed boost can be 50%.",
-        WX78MODULE_HEAT = "Plugs into WX78's circuit board.\n\nRequires 3 sockets and raises body temperature 20 degrees, increases spoil rate of inventory by 25% and increases drying rate by 10%. Will also warm nearby survivors.",
-        WX78MODULE_NIGHTVISION = "Plugs into WX78's circuit board.\n\nRequires 4 sockets and lets the user see in the dark. Turns on at night and when entering the Caves.",
-        WX78MODULE_COLD = "Plugs into WX78's circuit board.\n\nRequires 3 sockets and lowers body temperature 20 degrees and decreases spoil rate of inventory by 25%. Will also cool nearby survivors.\n\nIf WX78's wetness reaches 95%, it will drop to 0% and 2 Ice will be spawned.",
-        WX78MODULE_TASER = "Plugs into WX78's circuit board.\n\nRequires 2 sockets and deals 20 electrical damage to WX78's attackers.\n\nThis module also makes WX78 immune to electrical damage.",
-        WX78MODULE_LIGHT = "Plugs into WX78's circuit board.\n\nRequires 3 sockets and creates light.",
-        WX78MODULE_MAXHUNGER = "Plugs into WX78's circuit board.\n\nRequires 2 sockets, increases Maximum Hunger by 100 points and reduces Hunger drain by 20%.",
-        WX78MODULE_MAXHUNGER1 = "Plugs into WX78's circuit board.\n\nRequires 1 socket and increases Maximum Hunger by 40 points.",
-        WX78MODULE_MUSIC = "Plugs into WX78's circuit board.\n\nRequires 3 sockets, raises Sanity of nearby survivors 5 points a minute and raises garden plant happiness one step.",
-        WX78MODULE_BEE = "Plugs into WX78's circuit board.\n\nRequires 3 sockets, heals 5 Health every 30 seconds, gains 2 Sanity every minute and increases Maximum Sanity by 100 points.",
-        WX78MODULE_MAXHEALTH2 = "Plugs into WX78's circuit board.\n\nRequires 2 sockets and increases Maximum Health by 150 points.",
+        WX78MODULE_MAXHEALTH = "Plugs into WX-78's Alpha circuit board. Crafting recipe is scanned from a Spider.\n\nRequires 1 socket and raises Maximum Health +40.\n\nAlpha Circuits Tinkering II boosts this circuit to provide 2.5% armor.",
+        WX78MODULE_MAXSANITY1 = "Plugs into WX-78's Alpha circuit board. Crafting recipe is scanned from a Butterfly, or Moon Moth.\n\nRequires 1 socket and raises Maximum Sanity +40.\n\nAlpha Circuits Tinkering I boosts this circuit to have a 80% modifier to negative sanity auras.\n\nAlpha Circuits Tinkering II boosts this circuit to increase the sanity gain of clothing items by 10%.",
+        WX78MODULE_MAXSANITY = "Plugs into WX-78's Alpha circuit board. Crafting recipe is scanned from Shadow Creatures.\n\nRequires 2 sockets and raises Maximum Sanity +100.\n\nAlpha Circuits Tinkering I boosts this circuit to have a 50% modifier to negative sanity auras.\n\nAlpha Circuits Tinkering II boosts this circuit to increase the sanity gain of clothing items by 30%.",
+        WX78MODULE_MOVESPEED = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from a Rabbit.\n\nRequires 6 sockets and raises movement speed by 25%.\n\nBeta Circuits Tinkering II boosts this circuit to reduce slowness effects by 25%.",
+        WX78MODULE_MOVESPEED2 = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from a Rook, or the Ancient Guardian.\n\nRequires 2 sockets.\nThe first raises movement speed by 25%.\nThe second raises movement speed by 15%.\nThe third raises movement speed by 10%.\nThe maximum speed boost can be 50%.\n\nBeta Circuits Tinkering II boosts this circuit to reduce slowness effects by 25%.",
+        WX78MODULE_HEAT = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from a Fire Hound, Geothermite, or Dragonfly.\n\nRequires 3 sockets and raises body temperature 20 degrees, increases spoil rate of inventory by 25% and increases drying rate by 10%. Will also warm nearby survivors.\n\nBeta Circuits Tinkering I boosts this circuit to provide freezing resistance, and grants full immunity to freezing when two are plugged.",
+        WX78MODULE_NIGHTVISION = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from a Moleworm.\n\nRequires 4 sockets and lets the user see in the dark. Turns on at night and when entering the Caves.\n\nBeta Circuits Tinkering I boosts this circuit to not have mole vision any longer.",
+        WX78MODULE_COLD = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from an Ice Hound, or Deerclops.\n\nRequires 3 sockets and lowers body temperature 20 degrees and decreases spoil rate of inventory by 25%. Will also cool nearby survivors.\n\nIf WX-78's wetness reaches 95%, it will drop to 0% and 2 Ice will be spawned.\n\nBeta Circuits Tinkering I boosts this circuit to provide 50% fire damage resistance.",
+        WX78MODULE_TASER = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from a Volt Goat.\n\nRequires 2 sockets and deals 20 electrical damage to WX-78's attackers.\n\nThis module also makes WX-78 immune to electrical shock.\n\nBeta Circuits Tinkering II boosts this circuit to allow WX-78 to get overloaded when being hit, culminating in a 50 electrical damage AoE blast when hit enough times.",
+        WX78MODULE_LIGHT = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from Fireflies.\n\nRequires 3 sockets and creates light.\n\nBeta Circuits Tinkering II boosts this circuit to provide a directional cone of light facing WX-78's direction.",
+        WX78MODULE_LIGHT2 = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from a Depth Worm, Bulbous Lightbug, or Skittersquid.\n\nRequires 1 socket and creates light.\n\nBeta Circuits Tinkering II boosts this circuit to provide a directional cone of light facing WX-78's direction.",
+        WX78MODULE_MAXHUNGER = "Plugs into WX-78's Alpha circuit board. Crafting recipe is scanned from a Slurper, or Bearger.\n\nRequires 2 sockets, increases Maximum Hunger by 100 points and reduces Hunger drain by 20%.\n\nAlpha Circuits Tinkering I boosts the Hunger drain reduction to 25%.\n\nAlpha Circuits Tinkering II boosts the Hunger drain reduction to 30%.",
+        WX78MODULE_MAXHUNGER1 = "Plugs into WX-78's Alpha circuit board. Crafting recipe is scanned from a regular Hound.\n\nRequires 1 socket and increases Maximum Hunger by 40 points.\n\nAlpha Circuits Tinkering I boosts this circuit to reduce Hunger drain by 5%.\n\nAlpha Circuits Tinkering II boosts the Hunger drain reduction to 10%",
+        WX78MODULE_MUSIC = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from Crabby Hermit, or the Crab King.\n\nRequires 3 sockets, raises Sanity of nearby survivors 5 points a minute and raises garden plant happiness from the music.\n\nBeta Circuits Tinkering I boosts this circuit to recruit Pig Men and Bunny Men who hear the song.",
+        WX78MODULE_BEE = "Plugs into WX-78's Alpha circuit board. Crafting recipe is scanned from the Bee Queen.\n\nRequires 3 sockets, heals 5 Health every 30 seconds, gains 2 Sanity every minute and increases Maximum Sanity by 100 points.\n\nAlpha Circuits Tinkering I boosts this circuit to have a 50% modifier to negative sanity auras.\n\nAlpha Circuits Tinkering II boosts this circuit to increase the sanity gain of clothing items by 30%, and provides a regenerating shield when WX-78 is at full health. The shield protects an attack from damaging its health if WX-78 has over 15 shield.",
+        WX78MODULE_MAXHEALTH2 = "Plugs into WX-78's Alpha circuit board. Crafting recipe is scanned from a Nurse Spider\n\nRequires 2 sockets and increases Maximum Health by 100 points.\n\nAlpha Circuits Tinkering II boosts this circuit to provide 5% armor.",
+        WX78MODULE_RADAR = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from a Crow, Redbird, Snowbird, Puffin or Canary.\n\nRequires 1 socket and increases WX-78's Vision Range.\n\nBeta Circuits Tinkering I boosts this circuit to increase the range of the Roto-Mapper, Zaptrocuter, Bio Scanalyzer scan area, and W.A.R.B.I.S. target locking.",
+        WX78MODULE_STACKSIZE = "Plugs into WX-78's Beta circuit board. Crafting recipe is scanned from Krampus.\n\nRequires 1 socket and places a infinite stack-size 1 slot container in WX-78's right-most inventory slot.",
+        WX78MODULE_SCREECH = "Plugs into WX-78's Gamma circuit board. Crafting recipe is scanned from a Naked Mole Bat.\n\nRequires 3 sockets and allows WX-78 to perform a sonic attack, inducing panic on nearby creatures, and going off cooldown for 20 seconds.\n\nGamma Circuits Tinkering I allows WX-78 to hold the sonic attack.",
+        WX78MODULE_DIGESTION = "Plugs into WX-78's Gamma circuit board. Crafting recipe is scanned from a Catcoon.\n\nRequires 2 sockets and allows WX-78 to process spoiled foods, such as Rot, to bake Nutribricks.\n\nGamma Circuits Tinkering I allows WX-78 to also process nearly spoiled foods to bake Nutribricks.",
+        WX78MODULE_SHIELDING = "Plugs into WX-78's Gamma circuit board. Crafting recipe is scanned from a Rock Lobster, Slurtle, or Snurtle.\n\nRequires 4 sockets and allows WX-78 to perform a block, providing 80% armor, going off cooldown for 20 seconds.\n\nGamma Circuits Tinkering II provides WX-78 with knockback immunity in the block.",
+        WX78MODULE_SPIN = "Plugs into WX-78's Gamma circuit board. Crafting recipe is scanned from a Mosling.\n\nRequires 3 sockets and allows WX-78 to perform a spin when using any Axe or Pickaxe when working or attacking.\n\nGamma Circuits Tinkering II makes WX-78 spin faster.",
+        WX78MODULE_CHESS = "Plugs into WX-78's Gamma circuit board. Crafting recipe is scanned from a Knight.\n\nRequires 1 socket and allows WX-78 to have 1 additional Clockwork follower. Interacting with Clockworks no longer requires them to be stunned.\n\nGamma Circuits Tinkering I allows WX-78 to approach Clockworks without drawing aggro.",
+        WX78_FOODBRICK = "Produced by WX-78 with the Redigestion Circuit.\n\nCan be moistened to make edible, or used as fertilizer.",
         WAGSTAFF_TOOL = "An item used by a mysterious character to restrain static.",
         BATBAT = "Each attack drains 6.8 Health from living targets.\n\nIf the user is not at full health, it also drains 3.4 Sanity.",
         PADDLE = "Can Row in water to move a boat in a desired direction.",
@@ -17945,7 +19258,6 @@ STRINGS.SCRAPBOOK = {
         CUTLESS = "Knocks items out of targets inventory.",
         WATERINGCAN = "Adds 25 points of wetness to Garden Soil per use.\n\nCan also put out fires and stop smouldering.",
         FENCEROTATOR = "Rotates rotatable structures like fences, signs and chairs.",
-        HOE = "Use on Garden Soil to create dirt piles where survivors can plant seeds.",
         SADDLEHORN = "Removes saddles from a Beefalo without reducing saddle durability.",
         DUMBBELLRED = "When equipped Wolfgang can Lift to raise his Mightiness.\n\nWhen thrown it creates fire where it lands.",
         DUMBBELLBLUE = "When equipped Wolfgang can Lift to raise his Mightiness.\n\nWhen thrown it increases the coldness of creatures near where it lands.",
@@ -18214,9 +19526,6 @@ STRINGS.SCRAPBOOK = {
         WOBY_TREAT = "Restores three times as much hunger when eaten by Woby.",
         ELIXIR_CONTAINER = "A carryable container with 9 slots that can hold Elixirs.",
         GHOSTFLOWERHAT = "When equipped, allows Wendy to drink Elixirs herself.",
-        -- GHOSTLYELIXERLUNAR = "TODO",
-        -- GHOSTLYELIXERREVIVE = "TODO",
-        -- GHOSTLYELIXERSHADOW = "TODO",
         GRAVEGUARD_GHOST = "Where they appear, Evil Flowers tend to grow nearby.",
         GRAVEURN = "It is used to move Headstones.",
         PORTABLEFIREPIT_ITEM = "A portable campfire that stays lit even when packed!",
@@ -18309,6 +19618,55 @@ STRINGS.SCRAPBOOK = {
         HERMITCRABTEA_FORGETMELOTS = "Soothe your mind like nothing else can, with this exception brewed concoction from Pearl.",
 
         HERMITCRAB_LIGHTPOST = "String up pearlescent lights. Connects to Tea Shops and Pearl's Place too!",
+
+        -- Meta 6
+
+        WX78_DRONE_DELIVERY_SMALL = "Stores 3 slots of items, and can be sent to explored areas of the map.\n\nWX-78 gave this drone the name of Drew.",
+        WX78_DRONE_DELIVERY = "Stores 6 slots of items, and can be sent to explored areas of the map.\n\nWX-78 gave this drone the name of Drew.",
+        WX78_DRONE_ZAP = "Strike terror into those pathetic organics with the Zaptrocuter.\n\nWX-78 gave this drone the name of Jules.",
+        WX78_DRONE_SCOUT = "Explore unknown areas of the map with the Roto-Mapper.\n\nWX-78 gave this drone the name of Scott.",
+        WX78_SHADOWDRONE_DEBUFFER = "Crafted by WX-78 imbued with a dark heart, the Exploiterators will scan their target giving WX-78 extra damage on the opponent.\n\nWX-78 gave this drone the name of Vicky.",
+        WX78_SHADOWDRONE_HARVESTER = "Crafted by WX-78 imbued with a dark fuel, the Auto-Grabbers will harvest and pick along with WX-78 and bring them back to them.\n\nWX-78 gave this drone the name of Gary.",
+
+        WX78_BACKUPBODY = "A backup chassis for WX-78 to store items, circuits. WX-78 can transfer their consciousness into the chassis.",
+
+        WX78_GESTALTTRAPPER = "Install on a Backup Chassis to lure a gestalt over and possess it, for your very own spectrobotic minion!",
+
+        -- Rifts 7
+
+        FUMAROLEAXE = "Gains heat when near something hot, and cools near something cold.\n\nIt will warm the holder depending on its temperature.\n\nWhen hot, it chops a bit more efficiently, and does extra damage towards freezing targets.\n\nDurability is used when breaking from cooling down fully, it can be mended back into a functional state by heating it back up again.",
+        FUMAROLEPICKAXE = "Gains heat when near something hot, and cools near something cold.\n\nIt will warm the holder depending on its temperature.\n\nWhen hot, it mines a bit more efficiently, and does extra damage towards freezing targets.\n\nDurability is used when breaking from cooling down fully, it can be mended back into a functional state by heating it back up again.",
+        FUMAROLEHAMMER = "Gains heat when near something hot, and cools near something cold.\n\nIt will warm the holder depending on its temperature.\n\nWhen hot, it hammers a bit more efficiently, and does extra damage towards freezing targets.\n\nDurability is used when breaking from cooling down fully, it can be mended back into a functional state by heating it back up again.",
+        FUMAROLESHOVEL = "Gains heat when near something hot, and cools near something cold.\n\nIt will warm the holder depending on its temperature.\n\nWhen hot, it does extra damage towards freezing targets.\n\nDurability is used when breaking from cooling down fully, it can be mended back into a functional state by heating it back up again.",
+        FUMAROLE_FARM_HOE = "Gains heat when near something hot, and cools near something cold.\n\nIt will warm the holder depending on its temperature.\n\nWhen hot, it does extra damage towards freezing targets.\n\nDurability is used when breaking from cooling down fully, it can be mended back into a functional state by heating it back up again.",
+
+        TRAP_FUMAROLE = "Scatter these on the floor and heat them up for a hot trap that deals fire damage, and also cooks food.",
+        HEALINGSALVE_FUMAROLE = "Provides a bit of protection against overheating, and fire immunity for a duration of 4 minutes.",
+
+        VAULT_DECON_MISTER = "Cleanses the rotten nightmares right out of you. What's so important here it must be kept away from the shadows?",
+        VAULT_DECON_DOOR = "Keeps the nightmares out.",
+        VAULT_CRAWLER_SOCKET = "It looks like an orb could fit right in.",
+        VAULT_KEY_ACTIVATOR = "A spark of energy could revitalize it.",
+        VAULT_CRAWLER_LEVER = "The urge to pull this lever is... even stronger this time.",
+        VAULT_ORB_REFINED = "A refined piece of a Portation Orb that can be expended to teleport to a fully-socketed Telelocator Focus. A Telelocator Focus must be socketed with three Portation Orbs to become operational.",
+        VAULT_COMPASS = "A compass left by one of the last builders of this place. It could lead somewhere important.",
+        VAULT_KEY_PEDESTAL = "Maybe this one will help you get home.",
+        VAULT_REFINER_PEDESTAL = "Break down some orbs in the mean time.",
+
+        -- Rifts 8
+
+        BAT_BOSSCORPSEHAT = "When equipped, leeches your life in exchange for life steal on melee attack. The wearer is considered a monster, grants neutrality with Batilisks, Hound Batilisk and Naked Mole Bats, and also prevents Bat Waves during Acid Rain.",
+        ARMOR_ROCKY = "Grants its wearer knockback immunity",
+
+        CHARLIE_BOSS_RUNNER = "Echoes of lost souls. Don't get too close.",
+
+        CHARLIE_BOSS = "What have we done?",
+        CHARLIE_BOSS_PROJECTILE = "Chases those who dare still bask in the light.",
+        SHROUDEN = "We just want to go home.",
+
+        KING_CANE = "Increases movement speed by 30% when held. Socket any gem to use the respective staffs ability.\nBe careful to not overuse, or you will fall as they did.",
+        QUEEN_TORCH = "An eternal flame to push back the shadows.",
+        MASK_CHARLIE_BOSSHAT = "Once worn by Her Royal Darkness.",
     },
 
     -- Full name: "{name} Scrapbook Page"
@@ -18325,7 +19683,15 @@ STRINGS.TEMP_BETA_MSG =
 	RIFTS5_KILLTIME_FMT = "You defeated {name} in {time}s.",
 	--
 	RIFTS6_BASIC = "Thanks for playing the beta!\nThe room beyond this point is not yet available.",
+	--
+	RIFTS7_FMT = "You defeated all beta {name}s!\nAdditional loot and rewards coming soon...",
+	--
+	RIFTS8_BASIC = "Thanks for playing the beta!\nBoss final phase and rewards coming soon...",
+	RIFTS8_BASIC_NEW = "Thanks for playing the beta!",
+	RIFTS8_KILLTIME_FMT = "You defeated {name} in {time}s.",
 }
+
+STRINGS.UPDATENAME = require("versioning").UPDATENAME
 
 --Don't include this in pot generation as this file is already translated.
 if POT_GENERATION == false then
@@ -18338,6 +19704,27 @@ if POT_GENERATION == false then
 		end
 	end
 end
+
+----------------------------------------------------------------------------
+-- Not used in-game - translated here, then exported to external tools
+----------------------------------------------------------------------------
+STRINGS.EXTERNAL =
+{
+	CRASHREPORTER =
+	{
+		IDS_APP_TITLE = "Don't Starve Together Crash Reporter",
+		IDS_DLG_TITLE = "It appears Don't Starve Together has crashed.\nPlease visit our support page for fixes to common problems: <a>https://support.klei.com</a>",
+		IDS_DLG_INSTRUCTIONS = "Can you describe what was going on in the game when the crash happened?",
+		IDS_DLG_FILES = "Files to include:",
+		IDS_FAILED_TO_SEND = "Crash report failed to send",
+		IDS_SEND = "Send",
+		IDS_ERROR = "Error",
+		IDS_CANCEL = "Cancel",
+		IDS_SUCCESS = "Success",
+		IDS_SEND_SUCCESS = "Crash report sent. Thank you!",
+		IDS_PRIVACY_DISCLAIMER = "Report includes platform information for diagnostic purposes.",
+	},
+}
 
 ----------------------------------------------------------------------------
 -- Include the names and descriptions of the clothing and craftable skins.

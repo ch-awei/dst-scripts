@@ -456,6 +456,7 @@ local function SaveCorpseData(inst, corpse)
     end
 end
 
+local DIET = { FOODTYPE.MEAT, FOODTYPE.HORRIBLE }
 local function fncommon(bank, build, morphlist, custombrain, tag, data)
 	data = data or {}
 
@@ -484,11 +485,14 @@ local function fncommon(bank, build, morphlist, custombrain, tag, data)
 
         if tag == "clay" then
 			inst:AddTag("electricdamageimmune")
+			inst:AddTag("heavybody") --for knockback
 
             inst._eyeflames = net_bool(inst.GUID, "clayhound._eyeflames", "eyeflamesdirty")
             inst:ListenForEvent("eyeflamesdirty", OnEyeFlamesDirty)
         elseif tag == "lunar_aligned" then
             inst:AddTag("soulless") -- no wortox souls
+        elseif tag == "hedge" then
+            inst:AddTag("plantcreature")
         end
     end
 
@@ -571,8 +575,7 @@ local function fncommon(bank, build, morphlist, custombrain, tag, data)
         inst.components.hauntable:SetHauntValue(TUNING.HAUNT_TINY)
     else
         inst:AddComponent("eater")
-        inst.components.eater:SetDiet({ FOODTYPE.MEAT }, { FOODTYPE.MEAT })
-        inst.components.eater:SetCanEatHorrible()
+        inst.components.eater:SetDiet(DIET, DIET)
         inst.components.eater:SetStrongStomach(true) -- can eat monster meat!
 
         inst:AddComponent("sleeper")
@@ -607,8 +610,9 @@ local function fncommon(bank, build, morphlist, custombrain, tag, data)
     return inst
 end
 
+local DEFAULT_MORPHLIST = { "firehound", "icehound" }
 local function fndefault()
-    local inst = fncommon("hound", "hound_ocean", { "firehound", "icehound" }, nil, nil, {amphibious = true, canlunarmutate = true})
+    local inst = fncommon("hound", "hound_ocean", DEFAULT_MORPHLIST, nil, nil, {amphibious = true, canlunarmutate = true})
 
     if not TheWorld.ismastersim then
         return inst
@@ -640,8 +644,9 @@ local function DoFireExplosion(inst, data)
     end
 end
 
+local FIRE_MORPHLIST = { "hound", "icehound" }
 local function fnfire()
-    local inst = fncommon("hound", "hound_red_ocean", { "hound", "icehound" }, nil, nil, {amphibious = true})
+    local inst = fncommon("hound", "hound_red_ocean", FIRE_MORPHLIST, nil, nil, {amphibious = true})
 
     if not TheWorld.ismastersim then
         return inst
@@ -685,8 +690,9 @@ local function DoIceExplosion(inst, data)
     inst.SoundEmitter:PlaySound("dontstarve/creatures/hound/icehound_explo")
 end
 
+local COLD_MORPHLIST = { "firehound", "hound" }
 local function fncold()
-    local inst = fncommon("hound", "hound_ice_ocean", { "firehound", "hound" }, nil, nil, {amphibious = true})
+    local inst = fncommon("hound", "hound_ice_ocean", COLD_MORPHLIST, nil, nil, {amphibious = true})
 
     if not TheWorld.ismastersim then
         return inst
@@ -776,7 +782,7 @@ local function fnclay()
 
 	inst.sounds = sounds_clay
 
-    MakeMediumFreezableCharacter(inst, "hound_body")
+	--MakeMediumFreezableCharacter(inst, "hound_body")
 
     inst.components.lootdropper:SetChanceLootTable('clayhound')
 
@@ -898,6 +904,8 @@ local function fnhedge()
 
     MakeMediumFreezableCharacter(inst, "hound_body")
     MakeMediumBurnableCharacter(inst, "hound_body")
+    inst.components.burnable:SetBurnTime(8 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     inst.components.health:SetMaxHealth(TUNING.HEDGEHOUND_HEALTH)
 

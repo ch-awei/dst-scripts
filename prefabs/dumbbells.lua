@@ -61,28 +61,6 @@ local function ReticuleShouldHideFn(inst)
 	return not inst:HasTag("projectile")
 end
 
-local function HasFriendlyLeader(inst, target, attacker)
-    local target_leader = target.components.follower and target.components.follower:GetLeader()
-    
-    if target_leader ~= nil then
-
-        if target_leader.components.inventoryitem then
-            target_leader = target_leader.components.inventoryitem:GetGrandOwner()
-        end
-
-        local PVP_enabled = TheNet:GetPVPEnabled()
-        return (target_leader ~= nil 
-                and (target_leader:HasTag("player") 
-                and not PVP_enabled)) or
-                (target.components.domesticatable and target.components.domesticatable:IsDomesticated() 
-                and not PVP_enabled) or
-                (target.components.saltlicker and target.components.saltlicker.salted
-                and not PVP_enabled)
-    end
-
-    return false
-end
-
 local function CanDamage(inst, target, attacker)
     if target.components.minigame_participator ~= nil or target.components.combat == nil then
 		return false
@@ -92,25 +70,17 @@ local function CanDamage(inst, target, attacker)
     --    return true
     --end
 
-    if target:HasTag("player") and not TheNet:GetPVPEnabled() then
+	if target.isplayer and not TheNet:GetPVPEnabled() then
         return false
     end
 
-    if target:HasTag("playerghost") and not target:HasTag("INLIMBO") then
+	if not target:IsInLimbo() and target:HasTag("playerghost") then
         return false
     end
 
-    local leader = target.components.follower and target.components.follower:GetLeader()
-    if target:HasTag("monster") and not TheNet:GetPVPEnabled() and 
-       ((leader and leader:HasTag("player")) or target.bedazzled) then
-        return false
-    end
-
-    if HasFriendlyLeader(inst, target, attacker) then
-        return false
-    end
-
-    return true
+	return attacker ~= nil and attacker:IsValid()
+		and attacker.components.combat ~= nil
+		and not attacker.components.combat:IsAlly(target)
 end
 
 local function ResetPhysics(inst)
@@ -132,9 +102,13 @@ local function onthrown(inst)
     if attacker then
         inst.components.mightydumbbell:DoAttackWorkout(attacker)
     end
-    
-    inst.AnimState:PlayAnimation("spin_loop", true)
-    inst.SoundEmitter:PlaySound("wolfgang1/dumbbell/throw_twirl", "spin_loop")
+
+	if not inst.AnimState:IsCurrentAnimation("spin_loop") then
+		inst.AnimState:PlayAnimation("spin_loop", true)
+	end
+	if not inst.SoundEmitter:PlayingSound("spin_loop") then
+		inst.SoundEmitter:PlaySound("wolfgang1/dumbbell/throw_twirl", "spin_loop")
+	end
 
     inst.Physics:SetMass(1)
     inst.Physics:SetFriction(0)
@@ -215,14 +189,35 @@ local function OnThrownHit(inst, attacker, target)
     end
 end
 
+local LAUNCH_OFFSET = Vector3(1, 1, 0)
+local DEFLECT_LAUNCH_OFFSET = Vector3(0, 0.5, 0)
+
+local function OnDeflect(inst, attacker, deflector)
+	inst.components.complexprojectile:Cancel()
+	local pt = inst:GetPosition()
+	local theta = deflector:GetAngleToPoint(pt) * DEGREES
+	pt.x = pt.x + 3 * math.cos(theta)
+	pt.z = pt.z - 3 * math.sin(theta)
+	pt.y = 0
+	inst.components.complexprojectile:SetHorizontalSpeed(5)
+	inst.components.complexprojectile:SetLaunchOffset(DEFLECT_LAUNCH_OFFSET)
+	inst.components.complexprojectile.usehigharc = false
+	inst.components.complexprojectile:Launch(pt)
+	inst.components.complexprojectile:SetHorizontalSpeed(15)
+	inst.components.complexprojectile:SetLaunchOffset(LAUNCH_OFFSET)
+	inst.components.complexprojectile.usehigharc = true
+end
+
 local function MakeTossable(inst)
     if inst.components.complexprojectile == nil then
         inst:AddComponent("complexprojectile")
         inst.components.complexprojectile:SetHorizontalSpeed(15)
         inst.components.complexprojectile:SetGravity(-35)
-        inst.components.complexprojectile:SetLaunchOffset(Vector3(1, 1, 0))
+        inst.components.complexprojectile:SetLaunchOffset(LAUNCH_OFFSET)
         inst.components.complexprojectile:SetOnLaunch(onthrown)
         inst.components.complexprojectile:SetOnHit(OnThrownHit)
+		inst.components.complexprojectile:SetOnDeflect(OnDeflect)
+		inst.components.complexprojectile:SetKeepOnDeflect(true)
 		inst.components.complexprojectile.ismeleeweapon = true
     end
 end
@@ -594,6 +589,7 @@ local function MakeDumbbell(name, consumption, efficiency, damage, impact_sound,
             inst:AddComponent("heater")
             inst.components.heater.heatfn = HeatFn
             inst.components.heater.carriedheatfn = HeatFn
+            inst.components.heater.equippedheatfn = HeatFn
             inst.components.heater.carriedheatmultiplier = TUNING.HEAT_ROCK_CARRIED_BONUS_HEAT_FACTOR
             inst.components.heater:SetThermics(false, false)
 

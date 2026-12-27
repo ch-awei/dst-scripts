@@ -1,3 +1,5 @@
+local shared_laststompshrouden
+
 local Wisecracker = Class(function(self, inst)
     self.inst = inst
     self.time_in_lightstate = 0
@@ -99,16 +101,19 @@ local Wisecracker = Class(function(self, inst)
         inst.components.talker:Say(GetString(inst, "ANNOUNCE_INSUFFICIENTFERTILIZER"))
     end)
 
+    local function IsCharlieDefeated()
+        return TheWorld.components.charlie_tracker:IsCharlieDefeated()
+    end
     inst:ListenForEvent("heargrue", function(inst, data)
-        inst.components.talker:Say(GetString(inst, "ANNOUNCE_CHARLIE"))
+        inst.components.talker:Say(GetString(inst, IsCharlieDefeated() and "ANNOUNCE_GRUE_NOCHARLIE" or "ANNOUNCE_CHARLIE"))
     end)
 
     inst:ListenForEvent("attackedbygrue", function(inst, data)
-        inst.components.talker:Say(GetString(inst, "ANNOUNCE_CHARLIE_ATTACK"))
+        inst.components.talker:Say(GetString(inst, IsCharlieDefeated() and "ANNOUNCE_GRUE_NOCHARLIE_ATTACK" or "ANNOUNCE_CHARLIE_ATTACK"))
     end)
 
     inst:ListenForEvent("resistedgrue", function(inst, data)
-        inst.components.talker:Say(GetString(inst, "ANNOUNCE_CHARLIE_MISSED"))
+        inst.components.talker:Say(GetString(inst, IsCharlieDefeated() and "ANNOUNCE_GRUE_NOCHARLIE_MISSED" or "ANNOUNCE_CHARLIE_MISSED"))
     end)
 
     inst:ListenForEvent("thorns", function(inst, data)
@@ -441,6 +446,124 @@ local Wisecracker = Class(function(self, inst)
 		if lastlightsoutshadowhand == nil or lastlightsoutshadowhand + 15 < t then
 			lastlightsoutshadowhand = t
 			inst.components.talker:Say(GetString(inst, "ANNOUNCE_LIGHTSOUT_SHADOWHAND"))
+		end
+	end)
+
+	inst:ListenForEvent("ms_maxclockworks", function(inst, target)
+		inst.components.talker:Say(GetString(inst, "ANNOUNCE_MAX_CLOCKWORKS"))
+	end)
+    
+    local lastmisted
+    local mistedtask
+    local function ondeconmisted(inst)
+        mistedtask = nil
+        inst.components.talker:Say(GetString(inst, "ANNOUNCE_GOT_DECON_MISTED"))
+    end
+    inst:ListenForEvent("got_decon_misted", function(inst)
+        local t = GetTime()
+        if lastmisted == nil or lastmisted + 15 < t then
+            lastmisted = t
+            if mistedtask then
+                mistedtask:Cancel()
+            end
+            mistedtask = inst:DoTaskInTime(0.5 + math.random() * 0.5, ondeconmisted)
+        end
+    end)
+
+	local lastshadowassist
+	local shadowassisttask
+	local function onshadowassisted(inst)
+		shadowassisttask = nil
+		if TheWorld.Map:IsPointInVaultRoom(inst.Transform:GetWorldPosition()) then
+			inst.components.talker:Say(GetString(inst, "ANNOUNCE_VAULT_SHADOW_ASSIST"))
+		end
+	end
+	inst:ListenForEvent("ms_vaultshadowassist", function(inst)
+		local t = GetTime()
+		if lastshadowassist == nil or lastshadowassist + 90 < t then
+			lastshadowassist = t
+			if shadowassisttask then
+				shadowassisttask:Cancel()
+			end
+			shadowassisttask = inst:DoTaskInTime(2 + math.random() * 2, onshadowassisted)
+		end
+	end)
+
+	local lastsparkfollow
+	local sparkfollowtask
+	local function onsecuritysparkfollow(inst)
+		sparkfollowtask = nil
+        inst.components.talker:Say(GetString(inst, "ANNOUNCE_SECURITY_PULSE_FOLLOWING"))
+	end
+    inst:ListenForEvent("ms_securitysparkfollowing", function(inst)
+		local t = GetTime()
+		if lastsparkfollow == nil or lastsparkfollow + 100 < t
+            and (inst.components.leader == nil or (inst.components.leader:CountFollowers("power_point") == 0) ) then
+			lastsparkfollow = t
+			if sparkfollowtask then
+				sparkfollowtask:Cancel()
+			end
+			sparkfollowtask = inst:DoTaskInTime(1 + math.random() * 1.5, onsecuritysparkfollow)
+		end
+    end)
+
+	local laststompshrouden
+	inst:ListenForEvent("ms_stompshrouden", function(inst)--, shrouden)
+		local t = GetTime()
+		--there's also a shared cd between all players
+		if (shared_laststompshrouden or -math.huge) + 3 < t and
+			(laststompshrouden or -math.huge) + 10 < t
+		then
+			shared_laststompshrouden = t
+			laststompshrouden = t
+			inst.components.talker:Say(GetString(inst, "ANNOUNCE_STOMP_SHROUDEN"))
+		end
+	end)
+
+    local lastdreadstoneexplode
+    local dreadstoneexplodetask
+    local function ondreadstoneexploding(inst)
+        dreadstoneexplodetask = nil
+        inst.components.talker:Say(GetString(inst, "ANNOUNCE_DREADSTONE_SPIKE_EXPLODING"))
+    end
+    inst:ListenForEvent("ms_dreadstonespikeexploding", function(inst)
+        local t = GetTime()
+        if (lastdreadstoneexplode or -math.huge) + 30 < t then
+            lastdreadstoneexplode = t
+			if dreadstoneexplodetask then
+				dreadstoneexplodetask:Cancel()
+			end
+			dreadstoneexplodetask = inst:DoTaskInTime(.5 + math.random() * .3, ondreadstoneexploding)
+        end
+    end)
+
+	local lastringbugarmor
+	inst:ListenForEvent("ms_wintersfeastbugarmorring", function(inst)
+		local t = GetTime()
+		if (lastringbugarmor or -math.huge) + 45 < t then
+			lastringbugarmor = t
+			inst.components.talker:Say(GetString(inst, "ANNOUNCE_ARMOR_WINTERSFEASTBUG_RUNG"))
+		end
+	end)
+
+    inst:ListenForEvent("wintersfeastcandlebegin", function(inst, data)
+        inst.components.talker:Say(GetString(inst, "ANNOUNCE_WINTERSFEASTCANDLE_EVENT_BEGIN"))
+    end)
+
+	local announce_can_iceskate_task, last_announce_can_iceskate_t
+	local function announce_can_iceskate(inst)
+		announce_can_iceskate_task = nil
+		if inst.components.iceskater and inst.components.iceskater:IsEnabled() then
+			last_announce_can_iceskate_t = GetTime()
+			inst.components.talker:Say(GetString(inst, "ANNOUNCE_CAN_ICESKATE"))
+		end
+	end
+	inst:ListenForEvent("ms_announcecaniceskate", function(inst, force)
+		if force or (last_announce_can_iceskate_t or -15) + 15 < GetTime() then
+			if announce_can_iceskate_task then
+				announce_can_iceskate_task:Cancel()
+			end
+			announce_can_iceskate_task = inst:DoTaskInTime(0.5, announce_can_iceskate)
 		end
 	end)
 

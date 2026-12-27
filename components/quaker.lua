@@ -38,6 +38,11 @@ for k, v in pairs(HEAVY_WORK_ACTIONS) do
 end
 local HEAVY_NON_SMASHABLE_TAGS = { "INLIMBO", "playerghost", "irreplaceable", "caveindebris", "outofreach" }
 
+local ENABLED_TUNINGS =
+{
+    ["mole"] = "MOLE_ENABLED",
+    ["rabbit"] = "RABBIT_ENABLED",
+}
 --------------------------------------------------------------------------
 --[[ Member variables ]]
 --------------------------------------------------------------------------
@@ -49,6 +54,7 @@ self.inst = inst
 -- Private
 local _world = TheWorld
 local _ismastersim = _world.ismastersim
+local _activatedplayer = nil
 local _state = nil
 local _debrispersecond = 1 -- how much junk falls
 local _mammalsremaining = 0
@@ -135,7 +141,9 @@ local GetDebris = _ismastersim and function(node_data)
             todrop = droptable[index]
             if todrop == "mole" or todrop == "rabbit" or todrop == "carrat" then
                 -- if it's a small creature, count it, or remove it from the table and try again
-                if _mammalsremaining == 0 then
+                local enabled = ENABLED_TUNINGS[todrop] and TUNING[ENABLED_TUNINGS[todrop]]
+                -- checking false specifically!
+                if enabled == false or _mammalsremaining == 0 then
                     table.remove(droptable, index)
                     todrop = nil
                 end
@@ -213,9 +221,7 @@ local _GroundDetectionUpdate = _ismastersim and function(debris, override_densit
                         elseif v.components.combat ~= nil then
                             v.components.combat:GetAttacked(debris, 30, nil)
                         elseif v.components.inventoryitem ~= nil then
-                            if v.components.mine ~= nil then
-                                v.components.mine:Deactivate()
-                            end
+                            DeactivateInventoryItemBeforeLaunch(v)
                             Launch(v, debris, TUNING.LAUNCH_SPEED_SMALL)
                         end
                     end
@@ -264,7 +270,7 @@ local _GroundDetectionUpdate = _ismastersim and function(debris, override_densit
                 debris.prefab == "carrat" or
                 not (math.random() < .75 or
                     --NOTE: There will always be at least one found within DENSITYRADIUS, ourself!
-                    #TheSim:FindEntities(x, 0, y, density, nil, QUAKEDEBRIS_CANT_TAGS, QUAKEDEBRIS_ONEOF_TAGS) > 1
+                    TheSim:CountEntities(x, 0, z, density, nil, QUAKEDEBRIS_CANT_TAGS, QUAKEDEBRIS_ONEOF_TAGS) > 1
                 ) then
                 --keep it
                 debris.persists = true
@@ -554,8 +560,20 @@ end or nil
 --[[ Private event handlers ]]
 --------------------------------------------------------------------------
 
+local function CanHearQuaker()
+    local player = ThePlayer
+    if player then
+        local x, y, z = player.Transform:GetWorldPosition()
+        if _world.Map:IsPointInCharlieBossArena(x, y, z) then
+            return false
+        end
+    end
+
+    return true
+end
+
 local function OnQuakeSoundIntensityDirty()
-    if _quakesoundintensity:value() > 0 then
+    if _quakesoundintensity:value() > 0 and CanHearQuaker() then
         if not _world.SoundEmitter:PlayingSound("earthquake") then
             _world.SoundEmitter:PlaySound("dontstarve/cave/earthquake", "earthquake")
         end
@@ -566,13 +584,30 @@ local function OnQuakeSoundIntensityDirty()
 end
 
 local function OnMiniQuakeSoundIntensityDirty()
-    if _miniquakesoundintensity:value() then
+    if _miniquakesoundintensity:value() and CanHearQuaker() then
         if not _world.SoundEmitter:PlayingSound("miniearthquake") then
             _world.SoundEmitter:PlaySound("dontstarve/cave/earthquake", "miniearthquake")
             _world.SoundEmitter:SetParameter("miniearthquake", "intensity", 1)
         end
     elseif _world.SoundEmitter:PlayingSound("miniearthquake") then
         _world.SoundEmitter:KillSound("miniearthquake")
+    end
+end
+
+local function player_OnChangeArea(inst, area)
+    OnQuakeSoundIntensityDirty()
+    OnMiniQuakeSoundIntensityDirty()
+end
+
+local function OnPlayerActivated(src, player)
+    _activatedplayer = player
+    player:ListenForEvent("changearea", player_OnChangeArea)
+end
+
+local function OnPlayerDeactivated(src, player)
+    if _activatedplayer == player then
+        _activatedplayer = nil
+        player:ListenForEvent("changearea", player_OnChangeArea)
     end
 end
 
@@ -598,9 +633,11 @@ local OnMiniQuake = _ismastersim and function(src, data)
     _miniquakesoundintensity:set(true)
 
     local pos = data.pos or data.target:GetPosition()
-    local dt = data.duration / data.num
-    for t = 0, data.duration - dt * .5, dt do
-        inst:DoTaskInTime(t, _OnMiniQuakeSpawn, pos, data.rad, data.minrad, data.debrisfn)
+    if _world.Map:CanPointHaveQuaker(pos.x, pos.y, pos.z) then
+        local dt = data.duration / data.num
+        for t = 0, data.duration - dt * .5, dt do
+            inst:DoTaskInTime(t, _OnMiniQuakeSpawn, pos, data.rad, data.minrad, data.debrisfn)
+        end
     end
 
     ShakeAllCamerasWithFilter(CanPlayerHaveQuaker, CAMERASHAKE.FULL, data.duration, .02, .5, data.target, 40)
@@ -610,10 +647,12 @@ local OnMiniQuake = _ismastersim and function(src, data)
 end or nil
 
 local OnExplosion = _ismastersim and function(src, data)
-    if _state == QUAKESTATE.WAITING then
-        SetNextQuake(_quakedata, GetTaskRemaining(_task) - data.damage)
-    elseif _state == QUAKESTATE.WARNING then
-        WarnQuake(inst, _quakedata)
+    if not data.pt or TheWorld.Map:CanPointCauseQuaker(data.pt:Get()) then
+        if _state == QUAKESTATE.WAITING then
+            SetNextQuake(_quakedata, GetTaskRemaining(_task) - data.damage)
+        elseif _state == QUAKESTATE.WARNING then
+            WarnQuake(inst, _quakedata)
+        end
     end
 end or nil
 
@@ -698,6 +737,9 @@ end
 if not TheNet:IsDedicated() then
     inst:ListenForEvent("quakesoundintensitydirty", OnQuakeSoundIntensityDirty)
     inst:ListenForEvent("miniquakesoundintensitydirty", OnMiniQuakeSoundIntensityDirty)
+
+    inst:ListenForEvent("playeractivated", OnPlayerActivated, _world)
+    inst:ListenForEvent("playerdeactivated", OnPlayerDeactivated, _world)
 end
 
 --Register events

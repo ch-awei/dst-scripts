@@ -9,6 +9,7 @@ local prefabs =
 {
     "collapse_small",
     "hermitcrab_teashop_front",
+    "hermitcrabtea_wintersfeast",
 }
 
 local TEA_RECIPES =
@@ -83,6 +84,9 @@ local function UpdateRecipes(inst)
 
     for i, v in ipairs(TEA_RECIPES) do
         inst.components.craftingstation:LearnItem(v, v.."_"..level)
+    end
+    if IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST) then
+        inst.components.craftingstation:LearnItem("hermitcrabtea_wintersfeast", "hermitcrabtea_wintersfeast")
     end
 end
 
@@ -234,7 +238,7 @@ local function OnIgnite(inst, data)
         local strtbl = STRINGS[chatlines]
         local strid = math.random(#strtbl)
         hermitcrab.components.npc_talker:Chatter(chatlines, strid, CHATPRIORITIES.LOW, true)
-        hermitcrab.components.npc_talker:donextline() -- hack, exiting out of limbo resets our queue
+        hermitcrab.components.npc_talker:DoNextLine() -- hack, exiting out of limbo resets our queue
     end
 end
 

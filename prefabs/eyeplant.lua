@@ -95,9 +95,9 @@ local function fn()
 
     inst:AddTag("eyeplant")
     inst:AddTag("veggie")
-	inst:AddTag("lifedrainable")
     inst:AddTag("smallcreature")
     inst:AddTag("hostile")
+    inst:AddTag("plantcreature")
 
     inst.entity:SetPristine()
 
@@ -143,6 +143,8 @@ local function fn()
 
     MakeSmallBurnable(inst)
     MakeMediumPropagator(inst)
+    inst.components.burnable:SetBurnTime(10 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     MakeHauntableIgnite(inst)
 

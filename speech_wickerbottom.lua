@@ -23,6 +23,9 @@ return{
             NOTMERM = "It seems that piscean bipeds only heed the call of their own kind.",
             NOKELP = "only_used_by_wurt",
 --fallback to speech_wilson.lua             HASMERMLEADER = "only_used_by_wurt",
+            NOTAROBOT = "It is the property of the automaton.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
         APPLYELIXIR =
         {
@@ -64,6 +67,9 @@ return{
             HASPET = "One domestic creature is enough for me.",
 			TICOON = "Having two trackers at once could possibly confuse them.",
             BUSY_STATION = "Oh, botheration.",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYSHADOWDRONE_HARVESTER = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYSHADOWDRONE_DEBUFFER = "only_used_by_wx78",
         },
         CARNIVALGAME_FEED =
         {
@@ -199,6 +205,9 @@ return{
             TERRARIUM_COOLDOWN = "Oh that won't do, the intended arborous recipient appears to be missing.",
             NOTAMONKEY = "I believe they're trying to communicate.",
             QUEENBUSY = "She is occupied with other matters at the moment.",
+            CARNIVALGAME_GOLFGAME_NOTREADY = "The mini-golf course requires at least a flaghole to be playable.",
+            KINGSTAFF_COOLDOWN = "The gem is quite stuck.", -- can't give it a new gem because it's on cooldown
+            WINTERSFEASTCANDLE_NOTIME = "Unfortunately there is not enough time tonight. I must start earlier tomorrow evening.", -- Keep in sync with SUSPENDED.
         },
         GIVE_TACKLESKETCH =
 		{
@@ -221,6 +230,7 @@ return{
         HARVEST =
         {
             DOER_ISNT_MODULE_OWNER = "As I thought, I'm unable to glean any information from it.",
+--fallback to speech_wilson.lua             DOER_DOESNT_HAVE_SKILL = "only_used_by_wx78",
         },
         HEAL =
         {
@@ -355,6 +365,9 @@ return{
             NOTAMERM = "I don't believe the locals would take kindly to that.",
             NOTSOULJARHANDLER = "Best not interfere.",
             RESTRICTED = "It's not for me, I'm afraid.",
+            NOTAROBOT = "It is the property of the automaton.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
         SADDLE =
         {
@@ -388,7 +401,20 @@ return{
             NOTMASTERCHEF = "It would be rude of me to tamper with it.",
             NOTSOULJARHANDLER = "Best not interfere.",
             RESTRICTED = "It's not for me, I'm afraid.",
+            NOTAROBOT = "It is the property of the automaton.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
+		STARTMAPDELIVER =
+		{
+--fallback to speech_wilson.lua 			EMPTY = "only_used_by_wx78",
+--fallback to speech_wilson.lua 			INUSE = "only_used_by_wx78",
+--fallback to speech_wilson.lua 			NOSKILL_DRONE = "only_used_by_wx78", 
+		},
+        SWAPBODIES_MAP =
+        {
+--fallback to speech_wilson.lua             NOTARGET = "only_used_by_wx78",
+        },
         TEACH =
         {
             --Recipes/Teacher
@@ -402,6 +428,8 @@ return{
 			MESSAGEBOTTLEMANAGER_NOT_FOUND = "It's much too dark to make any sense of this.",--Likely trying to read messagebottle treasure map in caves
 
             STASH_MAP_NOT_FOUND = "The apes seem to have neglected to mark any particular sites on this map.",-- Likely trying to read stash map  in world without stash                  
+
+            WHIRLPOOL_NOT_FOUND = "Hm, this map is utterly useless.", -- LIkely trying to read whirlpool scroll where the whirlpool doesn't exist.
         },
 		TELLSTORY =
 		{
@@ -417,6 +445,10 @@ return{
         {
 --fallback to speech_wilson.lua             BEDAZZLED = "only_used_by_webber",
         },
+        USEEQUIPPEDITEM =
+        {
+--fallback to speech_wilson.lua             BADPOSITION = "only_used_by_wx78",
+        },
         USEITEMON =
         {
             --GENERIC = "I can't use this on that!",
@@ -429,6 +461,8 @@ return{
 			NOT_MINE = "It does not belong to me.",
 
 			CANNOT_FIX_DRONE = "It is simply irreparable.",
+
+--fallback to speech_wilson.lua             GESTALT_TOO_POWERFUL = "only_used_by_wx78",
         },
 		USEKLAUSSACKKEY =
         {
@@ -641,7 +675,7 @@ return{
     ANNOUNCE_HUNT_START_FORK = "I suspect whatever lies at the end of this trail will be formidable.",
     ANNOUNCE_HUNT_SUCCESSFUL_FORK = "It seems I've managed to track the creature without alerting it.",
     ANNOUNCE_HUNT_WRONG_FORK = "Oh dear... I have the most peculiar sensation that I'm being observed.",
-    ANNOUNCE_HUNT_AVOID_FORK = "This trail will likely yeild less dangerous results.",
+    ANNOUNCE_HUNT_AVOID_FORK = "This trail will likely yield less dangerous results.",
 	ANNOUNCE_INV_FULL = "I can't carry anything more.",
 	ANNOUNCE_KNOCKEDOUT = "Oof, that's one way to get some rest, I suppose.",
 	ANNOUNCE_LOWRESEARCH = "Not a great resource, but there were useful bits.",
@@ -1200,6 +1234,53 @@ return{
 
     -- Year of the Clockwork Knight
     ANNOUNCE_YOTH_ONCOOLDOWN = "It seems the mechanical knights are indisposed at the moment.",
+	-- Post-YOTH
+	ANNOUNCE_MAX_CLOCKWORKS = "Well, yes. The rules of chess are simple. One may have no more than a pair of these pieces.",
+
+    -- wx specific
+--fallback to speech_wilson.lua     ANNOUNCE_WX_SCANNER_HITDOWN_BY_CAT = "only_used_by_wx78",
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_BUILDUP = "only_used_by_wx78", -- Wx is building up charge when getting hit, nearing EMP blast
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_ABOUTTOEXPLODE = "only_used_by_wx78", -- Wx is fully charged and about to release it. Take cover!
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_POSTEXPLOSION = "only_used_by_wx78", -- Wx has exploded and released all the build up, now they can say something about how invigorating it was.
+--fallback to speech_wilson.lua     ANNOUNCE_WX_NIGHTMARECHARGE = "only_used_by_wx78", -- WX ate/used a nightmare fuel, giving them full charge temporarily
+--fallback to speech_wilson.lua 	ANNOUNCE_WX_NIGHTMAREDISCHARGE = "only_used_by_wx78", -- WX's temporary full charge ran out.
+
+    -- Rifts 7
+
+    ANNOUNCE_MITEGLAND_DEBUFF =
+	{
+		"Oh dear... that gland is really disagreeing with me...",
+		"It appears that gland was not safe for consumption after all.",
+	},
+	ANNOUNCE_MITEGLAND_DEBUFF_DONE = "That was a lesson painfully learned.",
+    ANNOUNCE_GOT_DECON_MISTED = "Ah... my mind feels clearer, somehow.",
+	ANNOUNCE_VAULT_SHADOW_ASSIST = "It would seem we are aligned with the shadowy beasts against a common foe.",
+    ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE = "It would seem I am vulnerable to the flames once more.",--fire immunity expired
+    ANNOUNCE_SECURITY_PULSE_FOLLOWING = "It is attracted to this device.", -- Security spark attached to us due to us holding Waymark Compass.
+
+    -- Rifts 8
+
+    -- after the final fight when Charlie goes MIA and isn't the night monster anymore
+	ANNOUNCE_GRUE_NOCHARLIE = "A noise! But no floral scent?",
+	ANNOUNCE_GRUE_NOCHARLIE_ATTACK = "OUCH! Who dares?!",
+--fallback to speech_wilson.lua 	ANNOUNCE_GRUE_NOCHARLIE_MISSED = "only_used_by_winona", --winona specific
+
+	ANNOUNCE_STOMP_SHROUDEN = "What a truly horrid sound.",
+
+    ANNOUNCE_DREADSTONE_SPIKE_EXPLODING = "The formation is reacting to my mental state.", -- exploding because of enlightenment.
+
+    -- Winter's Feast 2026
+
+    ANNOUNCE_ATTACH_BUFF_FREEZEATTACK = "Ah yes, my hands are imbued with an impartable chill.", -- players attack builds up freeze on enemy slightly when attacking
+    ANNOUNCE_DETACH_BUFF_FREEZEATTACK = "Hm. The chill has worn off.", -- it's worn off now.
+
+    ANNOUNCE_ARMOR_WINTERSFEASTBUG_RUNG = "This armor retaliates with a rather unpleasant resonance.",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_TOOMANYBUGS = "I'm afraid no more bugs will be coming.",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_UNDERGROUND = "The hum bug is a surface-dwelling species.", -- can't summon them underground.
+
+    ANNOUNCE_WINTERSFEASTCANDLE_EVENT_BEGIN = "Whatever is jingling seems rather drawn to our candle.", -- the candle event is starting, the bugs are coming (they heard a bunch of jingling)
+
+	ANNOUNCE_CAN_ICESKATE = "A curious enchantment is at work, accompanied by a sudden compulsion to skate.",
 
 	BATTLECRY =
 	{
@@ -1650,7 +1731,12 @@ return{
 		CAVE_BANANA = "All of them are genetically identical.",
 		CAVE_BANANA_COOKED = "Somewhat better.",
 		CAVE_BANANA_TREE = "The seeds must have fallen down a sinkhole.",
-		ROCKY = "Their carapace is made of rocks.",
+        ROCKY =
+        {
+            GENERIC = "Their carapace is made of rocks.",
+            BOULDER = "A large sedimentary rock.", -- in boulder state, it looks like a normal boulder
+            ACID = "The acid rain is demineralizing its exoskeleton.", -- in acid form
+        },
 
 		COMPASS =
 		{
@@ -1667,7 +1753,11 @@ return{
 
         HOUNDSTOOTH = "Made of calcium and brimstone.",
         ARMORSNURTLESHELL = "It is quite capacious.",
-        BAT = "A flying mammal.",
+        BAT =
+        {
+            GENERIC = "A flying mammal.",
+            ACID = "The acid rain has induced a frenzied state.", -- in acid form
+        },
         BATBAT = "Interesting. This weapon appears to be alive.",
         BATWING = "Technically edible.",
         BATWING_COOKED = "Technically edible.",
@@ -2137,6 +2227,13 @@ return{
         CHESSPIECE_WAGBOSS_ROBOT = "A miniature of the homicidal automaton. Hm.",
         CHESSPIECE_WAGBOSS_LUNAR = "This dreadful amalgamation was unprecedented.",
         CHESSPIECE_YOTH = "This mechanical knight demonstrates loyalty to whomever dons the garb of its charge.",
+        CHESSPIECE_VAULT_PILLAR_GUARD = "It proved a marvel of ancient architecture.",
+        CHESSPIECE_BATBOSS_SHADOW = "Its cursed form did not affect its thirst for blood.",
+        CHESSPIECE_ROCKYBOSS_SHADOW = "Destructive and deadly in every form.",
+        CHESSPIECE_WORMBOSS_SHADOW = "A creature with a bottomless appetite.",
+        CHESSPIECE_CHARLIE_BOSS = "It seems she got more than she bargained for.",
+        CHESSPIECE_SHROUDEN = "Will it ever be truly destroyed?",
+        CHESSPIECE_WINTERSFEASTBUG = "These noisy little creatures have proven to be dependable allies.",
 
         CHESSJUNK1 = "The magician's unfinished projects?",
         CHESSJUNK2 = "The magician's unfinished projects?",
@@ -2178,6 +2275,7 @@ return{
         CRITTER_PERDLING = "What a handsome poult you are!",
 		CRITTER_LUNARMOTHLING = "Who wuvs their widdle specimen?",
         CRITTER_BULBIN = "Are you animal or vegetable, dear?",
+        CRITTER_EETS = "It seems to have a liking for confectionary treats such as cakes.",
 
 		CROW =
 		{
@@ -2810,7 +2908,11 @@ return{
         ROCKS = "A handful of assorted rocks.",
         ROOK = "A clockwork castle.",
         ROPE = "A short length of strong hemp rope.",
-        ROTTENEGG = "How unappetizing.",
+        ROTTENEGG =
+        {
+            GENERIC = "How unappetizing.",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
         ROYAL_JELLY = "In the wild this might have produced more queens.",
         JELLYBEAN = "Sweets, emulsified with beeswax.",
         SADDLE_BASIC = "A crude device for equestrianism.",
@@ -2912,7 +3014,11 @@ return{
 			GENERIC = "It appears to be of the warrior caste.",
 			SLEEPING = "A well deserved rest, no doubt.",
 		},
-		SPOILED_FOOD = "It is heavy with bacteria.",
+        SPOILED_FOOD =
+        {
+            GENERIC = "It is heavy with bacteria.",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
         STAGEHAND =
         {
 			AWAKE = "That was an underhanded trick!",
@@ -3370,6 +3476,7 @@ return{
         WINTER_FOOD7 = "Pair it with a good book and you've a cure for the winter blues.", --apple cider
         WINTER_FOOD8 = "A small enchantment keeps it a pleasant temperature.", --hot cocoa
         WINTER_FOOD9 = "I've always harbored a weakness for good 'nog.", --eggnog
+        WINTER_FOOD10 = "It's almost too exciting for me... almost.", --chocolate orange
 
 		WINTERSFEASTOVEN =
 		{
@@ -3446,6 +3553,7 @@ return{
 			CHARGING = "It is storing power.",
 			DESTABILIZING = "We'd best not be around when it goes off.",
 			COOLDOWN = "We must be patient.",
+            RITUAL_SUMMONING = "And there it is. The eye that watches and waits from beyond the realm. Though it seems its long wait has finally come to an end.", -- ritual is actively summoning, shrouden has appeared through the gate in the form of the eye, its looks between players, and charlie.
         },
         ATRIUM_KEY = "The key to that old gateway.",
 		LIFEINJECTOR = "The mold appears to have medicinal properties.",
@@ -4074,7 +4182,11 @@ return{
         FISHMEAT_COOKED = "Beautifully grilled.",
         FISHMEAT_SMALL = "Fish flesh.",
         FISHMEAT_SMALL_COOKED = "A small bit of nourishment.",
-		SPOILED_FISH = "That fish matter is becoming a biohazard.",
+		SPOILED_FISH =
+        {
+            GENERIC = "That fish matter is becoming a biohazard.",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
 
 		FISH_BOX = "A clever contraption to keep seafood fresh.",
         POCKET_SCALE = "I'm always prepared to weigh in.",
@@ -4462,6 +4574,8 @@ return{
 			LORE1 = "It appears the ancient king has forfeited his very essence to the darkness.",
 			LORE2 = "A depiction of an extinction-level event.",
 			LORE3 = "These must be the soldier caste of the ancient insect society.",
+            --
+            LORE1_STALKER = "You've no doubt learned a great deal since then.", -- when the stalker/king is with you, different inspect for the king statue!
 		},
 
         ARCHIVE_RESONATOR = {
@@ -4714,6 +4828,7 @@ return{
 		},
 		CARNIVALDECOR_FIGURE_KIT = "How intriguing! I wonder what's inside?",
 		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "How intriguing! I wonder what's inside?",
+		CARNIVALDECOR_FIGURE_KIT_SEASON3 = "How intriguing! I wonder what's inside?",
 
         CARNIVAL_BALL = "I don't want to see anyone playing with this near any breakables.", --unimplemented
 		CARNIVAL_SEEDPACKET = "A bit of extra fiber added to one's diet never hurts.",
@@ -5296,7 +5411,12 @@ return{
 		SHADOWTHRALL_WINGS = "Its wings seem to be utilized for propulsion, not to remain airborne.",
 		SHADOWTHRALL_MOUTH = "A sensible person would avoid the toothy maw.",
 
-        CHARLIE_NPC = "I'd like to give that young lady a stern talking to!",
+        CHARLIE_NPC =
+        {
+            GENERIC = "I'd like to give that young lady a stern talking to!", -- scene 1, first appearance of charlie to repair the gateway
+            SCENE2 = "I'm afraid we've become complicit in that young lady's dark ritual.", -- scene 2, charlie appears again to socket the key and place the ritual down
+            SCENE3 = "I'm afraid we've become complicit in that young lady's dark ritual.", -- scene 3, the gateway has both keys, and the sacrifice pieces are set up in the ritual, she appears to tell you to activate it
+        },
         CHARLIE_HAND = "It requires materials.",
 
         NITRE_FORMATION = "The acidic rain seems to have caused a chemical reaction, producing these formations.",
@@ -5428,6 +5548,7 @@ return{
         RECORD_WORKTOBEDONE = "I can't imagine where one would find a record press out here.", -- Unused.
         RECORD_HALLOWEDNIGHTS = "Tsk. This type of music inspires all manner of mischief.",
         RECORD_BALATRO = "The music was better back in my day... but let's hear it again.",
+        RECORD_ADVENT = "An appropriately seasonal choice.",
 
         ARCHIVE_ORCHESTRINA_MAIN = "There must be a manual somewhere.",
 
@@ -5846,7 +5967,7 @@ return{
         },
 --fallback to speech_wilson.lua 		VAULT_TELEPORTER_UNDERCONSTRUCTION = "\"This Waymark is under development for a future update.\"",
 		VAULT_ORB = "This orb constitutes an essential component of a particle transfer apparatus.",
-        VAULT_LOBBY_EXIT = "This must indeed be the point of egress from these chambers.",
+        VAULT_LOBBY_EXIT = "Utilizing a rope for my descent might be prudent.",
 		VAULT_CHANDELIER_BROKEN = "It would appear substandard workmanship has permitted this chandelier to fall from its mounting.",
 
 		ANCIENT_HUSK = "It's obvious which of these ancients was the perpetrator.",
@@ -6021,6 +6142,306 @@ return{
 
         YOTH_KNIGHTSTICK = "It simply confers greater swiftness upon one's steps.",
         YOTH_CHAIR_ROCKING_ITEM = "It is a rocking horse, of the sort commonly found in children's nurseries.", -- The chair itself uses WOOD_CHAIR inspect states.
+
+		-- Meta 6
+
+		WX78_DRONE_SCOUT = "We are indebted to this intrepid little scout.",
+		WX78_DRONE_DELIVERY = "The automaton demonstrates an unusual attachment to their belongings.",
+		WX78_DRONE_ZAP = "It permits the automaton to engage their foes from a distance.",
+		WX78_DRONE_ZAP_REMOTE =
+		{
+			GENERIC = "Through signal transmission, the automaton may maneuver the aerial device and discharge electrical shocks.",
+--fallback to speech_wilson.lua 			CANUSE = "only_used_by_wx78",
+		},
+
+        -- All other characters but Wx-78 share one quote.
+        WX78MODULE_RADAR = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+        WX78MODULE_STACKSIZE = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+        WX78MODULE_DIGESTION = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+        WX78MODULE_SCREECH = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+        WX78MODULE_LIGHT2 = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+        WX78MODULE_SHIELDING = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+        WX78MODULE_SPIN = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+		WX78MODULE_CHESS = "They dislike organics, but don't seem opposed to taking inspiration from them.",
+
+        WX78_INVENTORYCONTAINER =
+        {
+            HELD = "only_used_by_wx78", -- Held, and working as a container
+--fallback to speech_wilson.lua 			NOPOWER = "only_used_by_wx78", -- Held but can't open due to wx charge level too low
+            GENERIC = "Once a repository whose capacity challenged the very laws of physics.", -- It was dropped, treat it as if its broken down, and is rummagable
+        },
+
+        WX78_FOODBRICK =
+        {
+            WET = "The automaton has reconstituted spoiled food matter into a compact edible brick.",
+            GENERIC = "The nutrient brick is inedible in its desiccated form.",
+        },
+
+        WX78_BACKUPBODY =
+        {
+            GENERIC = "One of WX's backup chassis.", -- We are examining a claimed body belonging to a WX. We can use their display name if we want to.
+--fallback to speech_wilson.lua             UNCLAIMED = "only_used_by_wx78", -- We are examining an unclaimed body.
+--fallback to speech_wilson.lua             VIEWERS_BODY = "only_used_by_wx78", -- We (WX) are examining our own body.
+        },
+
+        WX78_POSSESSEDBODY = "It's a straightforward instance of spectral machina possession, nothing more.",
+
+        WX78_GESTALTTRAPPER = "It's been reconfigured to permit direct transfer of the entity into the chassis.",
+
+        SHADOW_HEART_VEIN = "This is dark magic indeed.",
+
+        WX78_SHADOWDRONE_DEBUFFER = "It studies enemies, calibrating WX's attack parameters.",
+        WX78_SHADOWDRONE_HARVESTER = "It is a rather industrious little gatherer.",
+
+        -- Rifts 7
+        STALKER_NPC = "Have you nothing to say for yourself?",
+
+        MITEGLAND =
+        {
+            GENERIC = "It gives off a substantial amount of heat.",
+            COLD = "It seems that its reserves of heat are finite.",
+        },
+        MITEGLAND_COOKED = "I suspect it may not be wise to eat such a thing.",
+
+        BROKEN_FUMAROLETOOLITEM = "A sufficient amount of heat should be enough to reconstitute it.", -- character should comment that they could melt the pieces back together by heating it.
+        FUMAROLEAXE =
+		{
+			GENERIC = "It may require repairs soon.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Its temperature has diminished significantly.", -- The next state, its lukewarm, no cracks.
+			WARM = "It keeps its user comfortably warm while working.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It helps perform tasks quickly, if one can withstand the heat.", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEPICKAXE =
+		{
+			GENERIC = "It may require repairs soon.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Its temperature has diminished significantly.", -- The next state, its lukewarm, no cracks.
+			WARM = "It keeps its user comfortably warm while working.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It helps perform tasks quickly, if one can withstand the heat.", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEHAMMER =
+		{
+			GENERIC = "It may require repairs soon.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Its temperature has diminished significantly.", -- The next state, its lukewarm, no cracks.
+			WARM = "It keeps its user comfortably warm while working.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It helps perform tasks quickly, if one can withstand the heat.", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLESHOVEL =
+		{
+			GENERIC = "It may require repairs soon.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Its temperature has diminished significantly.", -- The next state, its lukewarm, no cracks.
+			WARM = "It keeps its user comfortably warm while working.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It helps perform tasks quickly, if one can withstand the heat.", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLE_FARM_HOE =
+		{
+			GENERIC = "It may require repairs soon.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Its temperature has diminished significantly.", -- The next state, its lukewarm, no cracks.
+			WARM = "It keeps its user comfortably warm while working.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It helps perform tasks quickly, if one can withstand the heat.", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        -- This trap is a cluster of rocks gets heated and deals fire damage to creatures (including players!) on top
+        TRAP_FUMAROLE =
+        {
+            HELD = "It never hurts to be prepared, dear.", -- When held in the inventory.
+            GENERIC = "The stones have cooled. It's perfectly safe.", -- Coldest state, the trap is ineffective.
+            WARM = "It's still rather hot.", -- Warm, a bit red hot, it does some damage.
+            HOT = "Stepping on that would be quite detrimental to one's health.", -- Super hot, it's doing full fire damage.
+        },
+
+        HEALINGSALVE_FUMAROLE = "It should provide adequate insulation against high temperatures.",
+
+		VAULT_PILLAR_GUARD = "Goodness, it appears I've activated an ancient security mechanism.",
+		VAULT_PILLAR_GUARD_CRAFTED = "It will guard the surrounding area.",
+		VAULT_PILLAR_GUARD_DORMANT = "At first glance, it appears little more than an ornate pillar.",
+		VAULT_PILLAR_GUARD_DORMANT_CRAFTED = "It clearly requires an energy source.",
+		VAULT_PILLAR_GUARD_CONSTR = "Some materials are still outstanding.",
+		VAULT_PILLAR_GUARD_CONSTR_PLANS = "One must be strategic in its placement.",
+		VAULT_CRAWLER =
+		{
+			GENERIC = "Ah! I believe the solution to my quandary has presented itself.",
+			SOCKETED = "A perfect fit, naturally.",
+		},
+
+        VAULT_DECON_DOOR = "These walls must have been constructed with utmost care to remain in such pristine condition.",
+        VAULT_DECON_MISTER = "It seems designed to expel contaminants from the area.",
+		VAULT_KEY_ACTIVATOR = "This small alcove is lined with a metallic substance, as if to conduct an electrical current...",
+		VAULT_CRAWLER_LEVER = "There's no way to predict what will happen, but the result will be informative, at least.",
+        VAULT_KEY = "I'm wary of just what it might unlock...",
+        VAULT_KEY_PEDESTAL =
+        {
+            GENERIC = "The measures employed to contain it suggest the key is of no small importance.", -- Keystone is on it, ready to take
+            PICKED = "The key has been taken.", -- No more keystone on it, we already took it, or someone else did.
+        },
+        VAULT_ORB_REFINED = "The ancients tapped the orbs power for teleportation.",
+        VAULT_PILLAR_GUARD_PIECE = "This is obviously a component of the ancient security tower.",
+        VAULT_REFINER_PEDESTAL = "A mill of sorts employed by the ancients.",
+
+        VAULT_COMPASS =
+        {
+            GENERIC = "It is guiding us toward something of great importance.", -- Pointing us to the teleporters leading to the key room
+            NOTVAULT = "It is beyond its effective range.", -- We're not in the vault, so its in an ineffective state.
+            KEYROOM = "It appears this is the intended destination.", -- We're already in the key room! Compass marker is in a success state.
+        },
+
+        CEILING_ROPE = "A tried and true means of escape.",
+        VAULT_KEY_EXIT = "Since there is no place to tie a rope, one may not climb back up.",--There's no where to tie a rope. Exit, but no re-entry.
+
+        -- Crow Carnival 2026
+
+        CARNIVALGAME_GOLFGAME_KIT_EASY = "An introductory course, no doubt.",
+        CARNIVALGAME_GOLFGAME_KIT_MEDIUM = "A course of middling difficulty.",
+        CARNIVALGAME_GOLFGAME_KIT_HARD = "For those up for a challenge.",
+        CARNIVALGAME_GOLFGAME_KIT_DIY = "One may use this to create a custom, and hopefully delightful, mini-golf course.",
+
+        CARNIVALGAME_GOLF_TEE =
+        {
+            GENERIC = "A token must be deposited before the machine will dispense a ball.",  -- Ready to take a game token, reference other carnival game strings
+            PLAYING = "A token has been inserted. The match is already in play.", -- The game is active and in play
+            INACTIVE = "The mini-golf course requires at least a flaghole to be playable.", -- The game token slot is covered, due to the course not being fully complete (e.g. hole marker isn't placed)
+        },
+        CARNIVALGAME_GOLF_HOLE = "The objective of the game is to deposit the ball into that hole with as few strokes as possible.",
+
+        CARNIVALGAME_GOLF_TEE_KIT = "Where the ball dropper is placed determines where we begin play.",
+        CARNIVALGAME_GOLF_HOLE_KIT = "The flaghole should be positioned sufficiently far from the start to provide an appropriate challenge.",
+
+        CARNIVALGAME_GOLFCLUB = "Essentially an instrument optimized for low-velocity kinetic transfer.",
+        CARNIVALGAME_GOLFBALL = "A near-perfect sphere, optimized for predictable rolling dynamics.",
+
+        CARNIVALGAME_GOLFPROP_FENCE = "It designates the play area.",
+
+        CARNIVALGAME_GOLFPROP_SPINNER = "Its behavior is simple to describe, but intentionally difficult to accommodate.", -- All 4 spin plates(size/rotation) use the same inspect
+        CARNIVALGAME_GOLFPROP_CUTOUT = "It is both aesthetic marker and deliberate impediment to linear play.", -- All 10 prop wood cutouts use the same inspect
+        CARNIVALGAME_GOLFPROP_MOVINGWALL = "A wall that rises and falls at set intervals.", -- All colored moving walls use this space inspect
+
+        CARNIVALGAME_GOLFPROP_WORMHOLE = "It connects to another on the course, enabling instantaneous transfer between them.", -- a fake wormhole, that lets the ball travel to another random wormhole
+
+        CARNIVALGAME_GOLFPROP_SPRING = "A controlled propulsion platform using stored mechanical energy.", -- spring that pops up to launch the ball
+
+        CARNIVALGAME_GOLFPROP_FAN = "The ball path must be adjusted to account for the wind.", -- fan that blows wind and pushes in a direction
+
+        -- Rifts 8
+
+        ROCKY_BOSS =
+        {
+            GENERIC = "Homarus maximus. One would be wise to avoid its major chela.",
+            BOULDER = "That is no ordinary boulder.", -- in boulder form
+            ACID = "Even this species is affected by the acid.",
+        },
+		ROCKY_BOSS_SHADOW = "It seems the shadow has penetrated its protective armor.",
+        BAT_BOSS =
+        {
+            GENERIC = "Canisvolans sanguinarius.",
+            ACID = "It appears to be in a state of frenzy.",
+        },
+		BAT_BOSS_SHADOW = "It is corrupted now.",
+
+        BATBOSSCAVE =
+        {
+            GENERIC = "It's a bat cave, but larger. The implication is obvious.", -- boss bat is inside,
+            VACANT = "It looks vacant.", -- boss bat is not inside anymore
+        },
+
+        WORM_BOSS_SHADOW = "One can safely assume this deadly creature has become far more dangerous once corrupted.",
+
+        ARMOR_ROCKY = "The creature's carapace now affords us similar protection.",
+        BAT_BOSSCORPSEHAT = "I believe it confers upon its wearer some of its vitality-draining ability.",
+
+        ATRIUM_RITUAL_ORGAN_ROCKY =
+        {
+            GENERIC = "The corrupted major chela.",
+            IN_RITUAL = "The offering is in place.", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_BAT =
+        {
+            GENERIC = "Even its voice was corrupted.",
+            IN_RITUAL = "The offering is in place.", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_WORM =
+        {
+            GENERIC = "There are few darker places than the bowels of a giant corrupted worm.",
+            IN_RITUAL = "The offering is in place.", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+
+		CHARLIE_BOSS = "They have formed an abhorrent triune.",
+		SHROUDEN =
+		{
+			GENERIC = "They are known by many names.",
+			PUDDLE = "The time has come to dispatch this malevolent entity by crushing it underfoot.",
+		},
+
+        CHARLIEARENA_SPIKE = "These formations are rather thorn-like.",
+
+        KING_CANE =
+        {
+            GENERIC = "This staff clearly belonged to an ancient king.", -- has a gem slotted in
+            EMPTY = "It lacks a power source, namely a gem.", -- can socket a gem inside (can be heavy on hint)
+        },
+        QUEEN_TORCH = "This is no ordinary torch.",
+        
+        CHARLIEARENA_TELEPORTER = "It would be prudent to collect everything before entering.",
+
+        MASK_CHARLIE_BOSSHAT = "A cursed relic of the abhorrent triune.",
+
+        -- Halloween 2026
+		FRANKEN_PIG = "Clearly the work of a mind that is equal parts brilliant and depraved.",
+		MUMMY_MERM = "I didn't realize merms practiced mummification rituals.",
+		VAMPIRE_BUNNY = "A hematophagous lagomorph? How odd!",
+        LEAFPILE = "Trees shed leaves to conserve energy for the winter season.",
+        PUMPKIN_BOMB = "I daresay this year's pranks will be quite the sensation.", -- heavy and does knockback on its explosion, sends out pumpkin chunks on explode
+        WITCHBROOM =
+        {
+            GENERIC = "A classic tool of domestic labor.", -- normal version
+            LIVING = "So the old tales were not entirely fanciful!"
+        },
+
+		HALLOWEEN_ORNAMENT_7 = "This porcine ornament should be affixed to a tree.", -- frankenswine
+		HALLOWEEN_ORNAMENT_8 = "Our young merm friend seemed rather keen on hanging this one herself.", -- mummy merm
+		HALLOWEEN_ORNAMENT_9 = "It will go nicely with the seasonal decor.", -- vampire bunnyman
+		HALLOWEEN_ORNAMENT_10 = "A fine bit of ornamentation for the tree.", -- hound batilisk
+
+        -- Winter's Feast 2026
+        WINTERSFEASTCANDLE =
+        {
+            GENERIC = "This candle shall preside over our evening festivities.",
+            UNLIT = "The candle lacks a certain cheer.",
+            SUSPENDED = "Unfortunately there is not enough time tonight. I must start earlier tomorrow evening.", -- Keep in sync with WINTERSFEASTCANDLE_NOTIME.
+            CAVE = "The conditions down here are unsuitable for this candle to be lit.",
+        },
+
+        WINTERSFEASTBUG =
+        {
+            GENERIC = "It is attempting to put out the candle flame!",
+            FRIENDLY = "These bugs have been domesticated.",
+        },
+
+        WINTERSFEASTBUG_SHELL = "This bio-metallic plating produces the insects distinctive resonant tones.",
+        WINTERSFEASTSTOCKING =
+        {
+            GENERIC = "Rather lovely midwinter tree decoration.", -- empty stock, can have a hint to put it on tree
+            FULL = "A surprise is not necessarily a good surprise...", -- full of something (could be nice, or could be bad)
+        },
+        WINTERSFEASTPOKER = "I hope the children won't be waving this around!",
+        WINTERSFEASTBUG_ORNAMENT = "A chiming delight for my favorite season!",
+        WINTERSFEASTBUG_BUGBELL = "These bells summon the bugs to your aid.",
+        SINGINGSHELL_WINTERSFEASTBUG = "It greets passerby with a delightful chime.",
+        SINGINGSHELL_WINTERSFEASTBUG_ITEM = "It greets passerby with a delightful chime.",
+
+        HERMITCRABTEA_WINTERSFEAST = "A suitably balanced concoction of merriment and frost!", -- winter exclusive tea that pearl sells, gives a buff to freeze enemies when attacking when drunk
+
+        ARMOR_WINTERSFEASTBUG = "Harness the protective and resonant properties of a seasonal pest.",
+		ICESKATERHAT =
+		{
+			GENERIC = "Interestingly, this cap does not contain any shark.",
+			BROKEN = "The ice must be replenished for the cap to function.",
+		},
+		ICESKATER_WFHAT = "Some enchantment has clearly been worked into this elfish hat.",
+
+        MAPSCROLL_WHIRLPOOL = "A map detailing a route to a dangerous giant whirlpool.",
     },
 
     DESCRIBE_GENERIC = "A rare occurrence. I don't know what that is.",
@@ -6045,6 +6466,4 @@ return{
     },
 
     WENDY_SKILLTREE_EASTEREGG = "only_used_by_wendy",
-
-
 }

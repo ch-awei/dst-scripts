@@ -1,7 +1,7 @@
 require("stategraphs/commonstates")
 
 local DROPKICK_MUSTHAVE_TAGS = { "_health", "_combat" }
-local DROPKICK_CANT_TAGS = { "INLIMBO", "flight", "invisible", "notarget", "noattack", "playerghost", "shadowthrall", "shadow", "shadowcreature", "shadowchesspiece" }
+local DROPKICK_CANT_TAGS = { "INLIMBO", "flight", "invisible", "notarget", "noattack", "playerghost", "shadowthrall", "shadow", "shadowcreature", "shadowchesspiece", "shadowboss" }
 local DROPKICK_ONEOF_TAGS = { "animal", "character", "monster", "shadowminion" }
 
 local function DoKnockback(inst, target)
@@ -40,11 +40,20 @@ local events = {
 				end)
 			then
 				return
-			elseif not inst.sg:HasAnyStateTag("ability", "electrocute") then
+			elseif not inst.sg:HasAnyStateTag("ability", "electrocute", "knockback") or inst.sg:HasStateTag("caninterrupt") then
 				inst.sg:GoToState("hit")
 			end
         end
     end),
+    EventHandler("knockback", function(inst, data)
+		if not (inst.components.health:IsDead() or inst.sg:HasAnyStateTag("nointerrupt", "noknockback")) then
+			if not data.forcelanded then
+				inst.sg:GoToState("knockback", data)
+			elseif not inst.sg:HasStateTag("ability") then
+				inst.sg:GoToState("knockbacklanded", data)
+			end
+		end
+	end),
     EventHandler("trapped", function(inst)
         inst.sg:GoToState("trapped")
     end),
@@ -173,6 +182,7 @@ local states = {
         },
         onupdate = function(inst, dt)
             if inst.sg.statemem.canhitsomething then
+            	local firsthit = true
                 local x, y, z = inst.Transform:GetWorldPosition()
                 local hitradius = inst:GetPhysicsRadius(0) + TUNING.RABBITKING_ABILITY_DROPKICK_HITRADIUS
                 local ents = TheSim:FindEntities(x, y, z, hitradius + MAX_PHYSICS_RADIUS, DROPKICK_MUSTHAVE_TAGS, DROPKICK_CANT_TAGS, DROPKICK_ONEOF_TAGS)
@@ -180,10 +190,14 @@ local states = {
                     if ent ~= inst and ent:IsValid() and (ent.components.follower == nil or ent.components.follower:GetLeader() ~= inst) and not (ent.components.health ~= nil and ent.components.health:IsDead()) then
                         local range = hitradius + ent:GetPhysicsRadius(0)
                         if ent:GetDistanceSqToPoint(x, y, z) < range * range and DoKnockback(inst, ent) then
+							if firsthit then
+								firsthit = false
+								inst.sg.statemem.canhitsomething = false
+								inst.sg.statemem.hitsomething = true
+								inst.sg:SetTimeout(0)
+							end
                             inst.components.combat:DoAttack(ent)
                             inst.SoundEmitter:PlaySound("rifts4/rabbit_king/dropkick_hit")
-                            inst.sg.statemem.hitsomething = true
-                            inst.sg:SetTimeout(0)
                         end
                     end
                 end
@@ -309,7 +323,7 @@ local states = {
     },
     State{
         name = "burrowaway",
-		tags = { "busy", "noelectrocute" },
+		tags = { "busy", "noelectrocute", "noknockback" },
         onenter = function(inst)
             inst.Physics:Stop()
             if inst.components.inventoryitem then
@@ -342,7 +356,7 @@ local states = {
     },
     State{
         name = "burrowto",
-		tags = { "busy", "noelectrocute" },
+		tags = { "busy", "noelectrocute", "noknockback" },
         onenter = function(inst, data)
             inst.Physics:Stop()
             if inst.components.inventoryitem then
@@ -678,7 +692,7 @@ local states = {
     },
     State{
         name = "fall",
-		tags = { "busy", "stunned", "noelectrocute" },
+		tags = { "busy", "stunned", "noelectrocute", "noknockback" },
         onenter = function(inst)
             inst.Physics:SetDamping(0)
             inst.Physics:SetMotorVel(0,-20+math.random()*10,0)
@@ -723,7 +737,7 @@ local states = {
     },
     State{
         name = "trapped",
-		tags = { "busy", "trapped", "noelectrocute" },
+		tags = { "busy", "trapped", "noelectrocute", "noknockback" },
         onenter = function(inst)
             inst.Physics:Stop()
             inst:ClearBufferedAction()
@@ -823,6 +837,8 @@ nil, --timeline
 		end
 	end,
 })
+
+CommonStates.AddKnockbackStates(states)
 
 CommonStates.AddSinkAndWashAshoreStates(states)
 CommonStates.AddVoidFallStates(states)

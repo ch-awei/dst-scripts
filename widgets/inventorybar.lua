@@ -14,10 +14,12 @@ local TEMPLATES = require "widgets/templates"
 local HUD_ATLAS = "images/hud.xml"
 local HUD2_ATLAS = "images/hud2.xml"
 
-local HUD_CHARACTERS = 
+local HUD_CHARACTERS =
 {
     ["wanda"] = HUD2_ATLAS,
 }
+
+local SourceModifierList = require("util/sourcemodifierlist")
 
 local W = 68
 local SEP = 12
@@ -92,6 +94,8 @@ local Inv = Class(Widget, function(self, owner)
     self.actionstringbody:EnableWordWrap(true)
     self.actionstring:Hide()
 
+    self.hovertile_hide_sources = SourceModifierList(self.inst, false, SourceModifierList.boolean)
+    self.hover_tile_visibility = true
     --default equip slots
 	if TheNet:GetServerGameMode() == "quagmire" then
 		self:AddEquipSlot(EQUIPSLOTS.HANDS, HUD_ATLAS, "equip_slot.tex")
@@ -110,6 +114,9 @@ local Inv = Class(Widget, function(self, owner)
 	self.inst:ListenForEvent("refreshinventory", function() self:Refresh(true) end, self.owner)
     self.inst:ListenForEvent("onplacershown", function() self:OnPlacerChanged(true) end, self.owner)
     self.inst:ListenForEvent("onplacerhidden", function() self:OnPlacerChanged(false) end, self.owner)
+
+    self.inst:ListenForEvent("sethovertilehidemodifier", function(src, data) self:SetHoverTileHideModifier(data.source, data.hidden, data.key) end, self.owner)
+	self.inst:ListenForEvent("blockallactions", function(owner, blocked) self:SetInspectButtonEnabled(not blocked) end, owner)
 
     --NOTE: this is triggered on the swap SOURCE. we need to stop updates because
     --      playercontroller component is removed first, entity remove is delayed.
@@ -288,11 +295,19 @@ local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, 
         self.bg:SetScale(1.22, 1, 1)
         self.bgcover:SetScale(1.22, 1, 1)
 
-        self.inspectcontrol = self.toprow:AddChild(TEMPLATES.IconButton(atlas_name, image_name, STRINGS.UI.HUD.INSPECT_SELF, false, false, function() self.owner.HUD:InspectSelf() end, nil, "self_inspect_mod.tex"))
+        self.inspectcontrol = self.toprow:AddChild(TEMPLATES.IconButton(atlas_name, image_name, STRINGS.UI.HUD.INSPECT_SELF, false, false,
+			function()
+				self.owner.HUD:InspectSelf()
+			end,
+			nil, "self_inspect_mod.tex"))
         self.inspectcontrol.icon:SetScale(.7)
         self.inspectcontrol.icon:SetPosition(-4, 6)
         self.inspectcontrol:SetScale(1.25)
         self.inspectcontrol:SetPosition((total_w - W) * .5 + 3, -7, 0)
+
+		if self.owner.components.playeractionpicker and self.owner.components.playeractionpicker:IsBlockingAllActions() then
+			self:SetInspectButtonEnabled(false)
+		end
     else
         self.bg:SetScale(1.15, 1, 1)
         self.bgcover:SetScale(1.15, 1, 1)
@@ -389,6 +404,17 @@ local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, 
     end
 end
 
+function Inv:SetInspectButtonEnabled(enable)
+	if self.inspectcontrol then
+		self.inspectcontrol:SetClickable(enable)
+		if enable then
+			self.inspectcontrol:Enable()
+		else
+			self.inspectcontrol:Disable()
+		end
+	end
+end
+
 function Inv:Rebuild()
     if self.cursor ~= nil then
         self.cursor:Kill()
@@ -396,6 +422,9 @@ function Inv:Rebuild()
     end
 
     if self.toprow ~= nil then
+		if self.toprow_inv then
+			self.toprow:RemoveChild(self.toprow_inv)
+		end
         self.toprow:Kill()
 		self.inspectcontrol = nil
     end
@@ -405,7 +434,13 @@ function Inv:Rebuild()
     end
 
     self.toprow = self.root:AddChild(Widget("toprow"))
-    self.bottomrow = self.root:AddChild(Widget("toprow"))
+	if self.toprow_inv then
+		self.toprow:AddChild(self.toprow_inv)
+	else
+		self.toprow_inv = self.toprow:AddChild(Widget("toprow_inv"))
+	end
+
+	self.bottomrow = self.root:AddChild(Widget("bottomrow"))
 
     self.inv = {}
     self.equip = {}
@@ -427,6 +462,10 @@ function Inv:Rebuild()
 		RebuildLayout_Quagmire(self, inventory, overflow, do_integrated_backpack, do_self_inspect)
 	else
 		RebuildLayout(self, inventory, overflow, do_integrated_backpack, do_self_inspect)
+	end
+
+	for k, v in pairs(self.toprow_inv.children) do
+		v:RefreshPosition()
 	end
 
     self.actionstring:MoveToFront()
@@ -505,7 +544,10 @@ function Inv:OnUpdate(dt)
         self:Refresh()
     end
 
-	if self.owner.HUD:IsCraftingOpen() or self.owner.HUD:IsSpellWheelOpen() then
+	if self.owner.HUD:IsCraftingOpen() or
+		self.owner.HUD:IsSpellWheelOpen() or
+		self.owner.HUD:IsUpgradeModuleWidgetInputFocus()
+	then
         self.actionstring:Hide()
 		return
 	end
@@ -798,6 +840,7 @@ function Inv:OnControl(control, down)
     end
 
     local isreadonlycontainer = self.active_slot and self.active_slot.container and self.active_slot.container.IsReadOnlyContainer and self.active_slot.container:IsReadOnlyContainer()
+	local isblockingallactions = self.owner.components.playeractionpicker ~= nil and self.owner.components.playeractionpicker:IsBlockingAllActions()
 
     if control == CONTROL_ACCEPT then
         if isreadonlycontainer then
@@ -816,8 +859,12 @@ function Inv:OnControl(control, down)
 			elseif (inv_equippable and GetGameModeProperty("non_item_equips")) or
 				not inv_item.replica.inventoryitem:CanGoInContainer()
 			then
-				self.owner.replica.inventory:DropItemFromInvTile(inv_item)
-				self:CloseControllerInventory()
+				if isblockingallactions then
+					TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_negative")
+				else
+					self.owner.replica.inventory:DropItemFromInvTile(inv_item)
+					self:CloseControllerInventory()
+				end
 				return true
 			end
 		end
@@ -842,8 +889,20 @@ function Inv:OnControl(control, down)
             return true
         end
         if inv_item ~= nil and active_item == nil then
-            if not was_force_single_drop and TheInput:IsControlPressed(CONTROL_PUTSTACK) then
+			if isblockingallactions then
+				TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_negative")
+				return true
+			elseif not was_force_single_drop and TheInput:IsControlPressed(CONTROL_PUTSTACK) then
+				if inv_item.replica.inventoryitem and inv_item.replica.inventoryitem:IsLockedInSlot() and
+					not (inv_item.replica.stackable and inv_item.replica.stackable:IsStack())
+				then
+					TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_negative")
+					return true
+				end
                 self.force_single_drop = true
+			elseif inv_item.replica.inventoryitem and inv_item.replica.inventoryitem:IsLockedInSlot() then
+				TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_negative")
+				return true
             end
 			self:SetAutopausedInternal(false)
 			self.autopause_delay = .5
@@ -856,9 +915,13 @@ function Inv:OnControl(control, down)
             return true
         end
         if inv_item ~= nil and active_item ~= nil then
-			self:SetAutopausedInternal(false)
-			self.autopause_delay = .5
-            self.owner.replica.inventory:ControllerUseItemOnItemFromInvTile(inv_item, active_item)
+			if isblockingallactions then
+				TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_negative")
+			else
+				self:SetAutopausedInternal(false)
+				self.autopause_delay = .5
+				self.owner.replica.inventory:ControllerUseItemOnItemFromInvTile(inv_item, active_item)
+			end
             return true
         end
     end
@@ -961,7 +1024,6 @@ local function GetDropActionString(doer, item)
 end
 
 function Inv:UpdateCursorText()
-    if ThePlayer then ThePlayer.test = self.active_slot end
     local inv_item = self:GetCursorItem()
     local active_item = self.cursortile ~= nil and self.cursortile.item or nil
     if inv_item ~= nil and inv_item.replica.inventoryitem == nil then
@@ -996,6 +1058,7 @@ function Inv:UpdateCursorText()
 
         local isreadonlycontainer = self.active_slot and self.active_slot.container and self.active_slot.container.IsReadOnlyContainer and self.active_slot.container:IsReadOnlyContainer()
         if not isreadonlycontainer then
+			local isblockingallactions = self.owner.components.playeractionpicker ~= nil and self.owner.components.playeractionpicker:IsBlockingAllActions()
             if not self.open then
                 if inv_item ~= nil then
 					--local scheme = TheInput:GetActiveControlScheme(CONTROL_SCHEME_CAM_AND_INV)
@@ -1035,10 +1098,13 @@ function Inv:UpdateCursorText()
 							self_use_ctrl = CONTROL_INVENTORY_USEONSELF
 						end
 
-						table.insert(str, TheInput:GetLocalizedControl(controller_id, examine_ctrl).." "..STRINGS.UI.HUD.INSPECT)
+						if not isblockingallactions then
+							table.insert(str, TheInput:GetLocalizedControl(controller_id, examine_ctrl).." "..STRINGS.UI.HUD.INSPECT)
+						end
 
 						if not is_equip_slot then
-							if not inv_item.replica.inventoryitem:IsGrandOwner(self.owner) then
+							local inventoryitem = inv_item.replica.inventoryitem
+							if not (inventoryitem:IsGrandOwner(self.owner) or inventoryitem:IsLockedInSlot()) then
 								table.insert(str, TheInput:GetLocalizedControl(controller_id, scene_act_ctrl).." "..STRINGS.UI.HUD.TAKE)
 							else
 								local scene_action = self.owner.components.playercontroller:GetItemUseAction(inv_item)
@@ -1050,7 +1116,9 @@ function Inv:UpdateCursorText()
 							if self_action then
 								table.insert(str, TheInput:GetLocalizedControl(controller_id, self_use_ctrl).." "..self_action:GetActionString())
 							end
-							table.insert(str, TheInput:GetLocalizedControl(controller_id, drop_ctrl).." "..GetDropActionString(self.owner, inv_item))
+							if not (isblockingallactions or inventoryitem:IsLockedInSlot()) then
+								table.insert(str, TheInput:GetLocalizedControl(controller_id, drop_ctrl).." "..GetDropActionString(self.owner, inv_item))
+							end
 						else
 							local self_action = self.owner.components.playercontroller:GetItemSelfAction(inv_item)
 							if self_action and self_action.action ~= ACTIONS.UNEQUIP and self_action.action ~= ACTIONS.DROP then
@@ -1058,16 +1126,20 @@ function Inv:UpdateCursorText()
 							end
 							local equippable = inv_item.replica.equippable
 							if not (equippable and equippable:ShouldPreventUnequipping()) then
-								if #self.inv > 0 and not (inv_item:HasTag("heavy") or GetGameModeProperty("non_item_equips")) then
-									table.insert(str, TheInput:GetLocalizedControl(controller_id, self_use_ctrl).." "..STRINGS.UI.HUD.UNEQUIP)
+								if not isblockingallactions then
+									if #self.inv > 0 and not (inv_item:HasTag("heavy") or GetGameModeProperty("non_item_equips")) then
+										table.insert(str, TheInput:GetLocalizedControl(controller_id, self_use_ctrl).." "..STRINGS.UI.HUD.UNEQUIP)
+									end
+									if not inv_item.replica.inventoryitem:IsLockedInSlot() then
+										table.insert(str, TheInput:GetLocalizedControl(controller_id, drop_ctrl).." "..GetDropActionString(self.owner, inv_item))
+									end
 								end
-								table.insert(str, TheInput:GetLocalizedControl(controller_id, drop_ctrl).." "..GetDropActionString(self.owner, inv_item))
 							elseif self_action and self_action.action == ACTIONS.DROP then
 								--V2C: special case handling for how to drop playerfloaters
 								table.insert(str, TheInput:GetLocalizedControl(controller_id, drop_ctrl).." "..self_action:GetActionString())
 							end
 						end
-					elseif show_mod_hint then
+					elseif show_mod_hint and (not isblockingallactions or self.owner.components.playercontroller:GetItemSelfAction(inv_item)) then
 						table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_CAM_AND_INV_MODIFIER))--.." "..STRINGS.UI.HUD.ITEM_ACTIONS)
 					end
                 end
@@ -1076,7 +1148,11 @@ function Inv:UpdateCursorText()
                     --handle the quip slot stuff as a special case because not every item can go there
 					if active_item then
 						local active_equippable = active_item.replica.equippable
-						if active_equippable and active_equippable:EquipSlot() == self.active_slot.equipslot and not active_equippable:IsRestricted(self.owner) then
+						if active_equippable and
+							active_equippable:EquipSlot() == self.active_slot.equipslot and
+							not active_equippable:IsRestricted(self.owner) and
+							not isblockingallactions
+						then
 							if inv_item then
 								local inv_equippable = inv_item.replica.equippable
 								if not (inv_equippable and inv_equippable:ShouldPreventUnequipping()) then
@@ -1094,31 +1170,46 @@ function Inv:UpdateCursorText()
 								--V2C: special case handling for how to drop playerfloaters
 								table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT).." "..self_action:GetActionString())
 							end
-						elseif not (inv_equippable and GetGameModeProperty("non_item_equips")) and
-							inv_item.replica.inventoryitem:CanGoInContainer()
-						then
-                            table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT) .. " " .. STRINGS.UI.HUD.UNEQUIP)
-                        else
-                            table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT) .. " " .. GetDropActionString(self.owner, inv_item))
+						elseif not isblockingallactions then
+							if not (inv_equippable and GetGameModeProperty("non_item_equips")) and
+								inv_item.replica.inventoryitem:CanGoInContainer()
+							then
+								table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT) .. " " .. STRINGS.UI.HUD.UNEQUIP)
+							else--if not inv_item.replica.inventoryitem:IsLockedInSlot() then
+								table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT) .. " " .. GetDropActionString(self.owner, inv_item))
+							end
                         end
                     end
                 else
                     local can_take_active_item = active_item ~= nil and (self.active_slot.container.CanTakeItemInSlot == nil or self.active_slot.container:CanTakeItemInSlot(active_item, self.active_slot.num))
 
-                    if active_item ~= nil and active_item.replica.stackable ~= nil and
-                        ((inv_item ~= nil and inv_item.prefab == active_item.prefab and inv_item.skinname == active_item.skinname) or (inv_item == nil and can_take_active_item)) then
+					local active_item_stackable = active_item and active_item.replica.stackable
+					if active_item_stackable and
+						(	(inv_item and active_item_stackable:CanStackWith(inv_item)) or
+							(inv_item == nil and can_take_active_item)
+						)
+					then
                         table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_PUTSTACK) .. " " .. STRINGS.UI.HUD.PUTONE)
                     end
 
-                    if active_item == nil and inv_item ~= nil and inv_item.replica.stackable ~= nil and inv_item.replica.stackable:IsStack() then
-                        table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_PUTSTACK) .. " " .. STRINGS.UI.HUD.GETHALF)
+					if active_item == nil then
+						local inv_item_stackable = inv_item and inv_item.replica.stackable
+						if inv_item_stackable and inv_item_stackable:IsStack() then
+							table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_PUTSTACK) .. " " .. STRINGS.UI.HUD.GETHALF)
+						end
                     end
 
                     if inv_item ~= nil and active_item == nil then
-                        table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT) .. " " .. STRINGS.UI.HUD.SELECT)
-						table.insert(str, TheInput:GetLocalizedControl(controller_id, VIRTUAL_CONTROL_INV_ACTION_DOWN).." "..GetDropActionString(self.owner, inv_item))
+						if not inv_item.replica.inventoryitem:IsLockedInSlot() then
+							table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT).." "..STRINGS.UI.HUD.SELECT)
+							if not isblockingallactions then
+								table.insert(str, TheInput:GetLocalizedControl(controller_id, VIRTUAL_CONTROL_INV_ACTION_DOWN).." "..GetDropActionString(self.owner, inv_item))
+							end
+						else
+							table.insert(str, " ")
+						end
                     elseif inv_item ~= nil and active_item ~= nil then
-                        if inv_item.prefab == active_item.prefab and inv_item.skinname == active_item.skinname and active_item.replica.stackable ~= nil then
+						if active_item_stackable and active_item_stackable:CanStackWith(inv_item) then
                             table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT) .. " " .. STRINGS.UI.HUD.PUT)
                         elseif can_take_active_item then
                             table.insert(str, TheInput:GetLocalizedControl(controller_id, CONTROL_ACCEPT) .. " " .. STRINGS.UI.HUD.SWAP)
@@ -1374,21 +1465,32 @@ function Inv:RefreshIntegratedContainer()
     end
 end
 
+function Inv:SetHoverTileHideModifier(source, hidden, key)
+    self.hovertile_hide_sources:SetModifier(source, hidden or false, key or source)
+    self:EnableHoverTileVisibility(not self.hovertile_hide_sources:Get())
+end
+
+local PLACER_SOURCE = "deployplacer_hide"
 function Inv:OnPlacerChanged(placer_shown)
-	if self.hovertile ~= nil then 
-		if placer_shown then
+    self:SetHoverTileHideModifier(PLACER_SOURCE, placer_shown)
+end
+
+function Inv:EnableHoverTileVisibility(enable)
+    self.hover_tile_visibility = enable
+    if self.hovertile ~= nil then
+		if enable then
 			if self.hovertile.image ~= nil then
-				self.hovertile.image:Hide() 
+				self.hovertile.image:Show()
 			end
 			if self.hovertile.imagebg ~= nil then
-				self.hovertile.imagebg:Hide() 
+				self.hovertile.imagebg:Show()
 			end
 		else
-			if self.hovertile.image ~= nil then
-				self.hovertile.image:Show() 
+            if self.hovertile.image ~= nil then
+				self.hovertile.image:Hide()
 			end
 			if self.hovertile.imagebg ~= nil then
-				self.hovertile.imagebg:Show() 
+				self.hovertile.imagebg:Hide()
 			end
 		end
 	end
@@ -1453,6 +1555,7 @@ function Inv:OnNewActiveItem(item)
         self.hovertile = self.owner.HUD.controls.mousefollow:AddChild(ItemTile(item))
         self.hovertile.isactivetile = true
         self.hovertile:StartDrag()
+        self:EnableHoverTileVisibility(self.hover_tile_visibility)
     end
 end
 

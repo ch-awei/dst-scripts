@@ -2031,6 +2031,147 @@ local PREFABS =
     ["hermithouse_laundry_shorts"] = true,
     ["hermit_chair_rocking"] = true,
 
+    -- [[ Meta 6 ]]
+
+    ["wx78_drone_scout"] = true,
+    ["wx78_drone_delivery"] = true,
+    ["wx78_drone_delivery_small"] = true,
+    ["wx78_drone_zap"] = true,
+    ["wx78_drone_zap_remote"] = true,
+
+    ["wx78module_radar"] = true,
+    ["wx78module_stacksize"] = true,
+    ["wx78module_light2"] = true,
+    ["wx78module_digestion"] = true,
+    ["wx78module_screech"] = true,
+    ["wx78module_spin"] = true,
+    ["wx78module_shielding"] = true,
+	["wx78module_chess"] = true,
+
+    ["wx78_backupbody_inventory"] = true,
+
+    ["wx78_foodbrick"] = true,
+    ["wx78_gestalttrapper"] = true,
+
+    ["wx78_shadowdrone_debuffer"] = true,
+    ["wx78_shadowdrone_harvester"] = true,
+
+    -- [[ Rifts 7 ]]
+
+    ["mitegland"] = true,
+    ["mitegland_cooked"] = true,
+
+    ["fumaroleaxe"] = true,
+    ["fumarolepickaxe"] = true,
+    ["fumaroleshovel"] = true,
+    ["fumarolehammer"] = true,
+    ["fumarole_farm_hoe"] = true,
+
+    ["trap_fumarole"] = true,
+
+    ["vault_key"] = true,
+    ["vault_decon_door"] = true,
+    ["vault_decon_mister"] = true,
+    ["vault_crawler"] = true,
+    ["vault_crawler_socket"] = true,
+    ["vault_pillar_guard"] = true,
+    ["vault_key_activator"] = true,
+    ["vault_crawler_lever"] = true,
+    ["vault_compass"] = true,
+    ["vault_key_pedestal"] = true,
+    ["vault_refiner_pedestal"] = true,
+    ["vault_orb_refined"] = true,
+    ["vault_pillar_guard_piece_1"] = true,
+    ["vault_pillar_guard_piece_2"] = true,
+    ["vault_pillar_guard_piece_3"] = true,
+
+    ["healingsalve_fumarole"] = true,
+    ["chesspiece_vault_pillar_guard"] = true,
+
+    -- [[ Rifts 8 ]]
+
+    -- ["stalker_npc"] = true,
+
+    ["atrium_ritual_organ_bat"] = true,
+    ["atrium_ritual_organ_worm"] = true,
+    ["atrium_ritual_organ_rocky"] = true,
+
+    ["rocky_boss"] = true,
+    ["bat_boss"] = true,
+    ["batbosscave"] = true,
+
+    ["rocky_boss_shadow"] = true,
+    ["bat_boss_shadow"] = true,
+    ["worm_boss_shadow"] = true,
+
+    ["charlie_boss"] = true,
+    ["charlie_boss_projectile"] = true,
+
+    ["bat_bosscorpsehat"] = true,
+    ["armor_rocky"] = true,
+
+    ["charlie_boss_runner"] = true,
+
+    ["shadowhand_shrouded"] = true,
+
+    ["king_cane"] = true,
+    ["queen_torch"] = true,
+
+    ["shrouden"] = true,
+
+    ["chesspiece_batboss_shadow"] = true,
+    ["chesspiece_rockyboss_shadow"] = true,
+    ["chesspiece_wormboss_shadow"] = true,
+    ["chesspiece_charlie_boss"] = true,
+    ["chesspiece_shrouden"] = true,
+
+    ["mask_charlie_bosshat"] = true,
+
+    -- [[ Halloween 2026 ]]
+
+    ["pumpkin_bomb"] = true,
+    ["leafpile"] = true,
+    ["witchbroom"] = true,
+
+    ["halloween_ornament_7"] = true,
+    ["halloween_ornament_8"] = true,
+    ["halloween_ornament_9"] = true,
+    ["halloween_ornament_10"] = true,
+
+    ["turf_vent"] = true, -- this one was missed.
+
+    -- [[ Winter's Feast 2026 ]]
+
+    -- these were missed from last year
+    ["winter_ornament_boss_celestialrevenant"] = true,
+    ["winter_ornament_boss_warbot"] = true,
+    ["winter_ornament_boss_celestialscion"] = true,
+
+    ["wintersfeastbug"] = true,
+    ["wintersfeastbug_shell"] = true,
+    ["wintersfeastcandle"] = true,
+    ["wintersfeaststocking"] = true,
+    ["wintersfeastbug_ornament"] = true,
+    ["armor_wintersfeastbug"] = true,
+    ["wintersfeastbug_bugbell"] = true,
+    ["chesspiece_wintersfeastbug"] = true,
+    ["iceskater_wfhat"] = true,
+
+    ["winter_ornament_boss_vault_guard"] = true,
+    ["winter_ornament_boss_shadow_worm"] = true,
+    ["winter_ornament_boss_shadow_rocky"] = true,
+    ["winter_ornament_boss_shadow_houndbat"] = true,
+    ["winter_ornament_boss_charlie"] = true,
+    ["winter_ornament_boss_shrouden"] = true,
+
+    ["winter_food10"] = true,
+
+    ["iceskaterhat"] = true,
+
+    ["mapscroll_sharkboi"] = true,
+    ["mapscroll_crabking"] = true,
+    ["mapscroll_pirate"] = true,
+
     -----------------------------------------------
 
     --["archive_switch"] = true, proxy for archive_switch_base

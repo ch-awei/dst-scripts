@@ -24,7 +24,13 @@ Follow = Class(BehaviourNode, function(self, inst, target, min_dist, target_dist
 	    self.target_dist = target_dist
 	end
 
-    self.canrun = canrun ~= false
+    if type(canrun) == "function" then
+        self.canrunfn = canrun
+        self.canrun = nil
+    else
+        self.canrun = canrun ~= false
+    end
+
     self.alwayseval = alwayseval ~= false
     self.inlimbo_invalid = inlimbo_invalid
     self.currenttarget = nil
@@ -77,13 +83,15 @@ function Follow:Visit()
     --cached in case we need to use this multiple times
     local dist_sq, target_pos
 
-    if self.status == READY then
-		local prev_target = self.currenttarget
-        self.currenttarget = self:GetTarget()
+    local prev_target = self.currenttarget
+    self.currenttarget = self:GetTarget()
+    local targetswitched = prev_target ~= self.currenttarget
+    local wasrunning = self.status == RUNNING
+    if self.status == READY or targetswitched then
         if self.currenttarget ~= nil then
             dist_sq, target_pos = _distsq(self.inst, self.currenttarget)
 
-			if prev_target ~= self.currenttarget or self.alwayseval then
+			if targetswitched or self.alwayseval then
 				self:EvaluateDistances()
 			end
 
@@ -97,9 +105,15 @@ function Follow:Visit()
                 self.action = "APPROACH"
             else
                 self.status = FAILED
+                if wasrunning then
+                    self.inst.components.locomotor:Stop()
+                end
             end
         else
             self.status = FAILED
+            if wasrunning then
+                self.inst.components.locomotor:Stop()
+            end
         end
     end
 
@@ -131,7 +145,11 @@ function Follow:Visit()
             if different_platforms then
                 max_dist = 0
             end
-            if self.canrun and (dist_sq > max_dist * max_dist or self.inst.sg:HasStateTag("running")) then
+            local canrun = self.canrun
+            if self.canrunfn then
+                canrun = self.canrunfn(self.inst)
+            end
+            if canrun and (dist_sq > max_dist * max_dist or self.inst.sg:HasStateTag("running")) then
                 self.inst.components.locomotor:GoToPoint(target_pos, nil, true)
             else
                 self.inst.components.locomotor:GoToPoint(target_pos)
@@ -145,7 +163,11 @@ function Follow:Visit()
                 return
             end
             local angle = self.inst:GetAngleToPoint(target_pos)
-            if self.canrun then
+            local canrun = self.canrun
+            if self.canrunfn then
+                canrun = self.canrunfn(self.inst)
+            end
+            if canrun then
                 self.inst.components.locomotor:RunInDirection(angle + 180)
             else
                 self.inst.components.locomotor:WalkInDirection(angle + 180)

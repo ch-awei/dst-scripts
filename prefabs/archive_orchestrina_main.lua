@@ -421,6 +421,13 @@ local function mainfn()
 
     inst.testforlockbox = testforlockbox
 
+    -- For key room exit
+    local teleporter = inst:AddComponent("teleporter")
+    teleporter.overrideteleportarrivestate = "abyss_drop"
+    teleporter.offset = 3
+    teleporter:SetEnabled(false)
+    TheWorld:PushEvent("ms_register_virtualroom_entity", {inst = inst, roomsetname = VIRTUALROOMSETS.VAULT, context = VIRTUALROOMCONTEXT.MARKER})
+
     return inst
 end
 

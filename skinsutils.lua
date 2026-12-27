@@ -50,6 +50,7 @@ local function GetSpecialItemCategories()
 		MISC_ITEMS,
 		CLOTHING,
 		EMOTE_ITEMS,
+        IDLEANIMATIONS_ITEMS,
 		EMOJI_ITEMS,
 		BEEFALO_CLOTHING,
 	}
@@ -339,6 +340,31 @@ function IsPackABundle(item_key)
 	
 	memoized_is_a_bundle[item_key] = value
     return (value > 0), value
+end
+
+function GetSurvivorsFromPacks(iap_defs)
+	local survivors = {}
+
+	for _,iap in ipairs(iap_defs) do
+		local sub_packs = _GetSubPacks(iap.item_type)
+		for sub_pack,_ in pairs(sub_packs) do
+			if string.sub(sub_pack, 1, 15) == "pack_character_" then
+				local survivor_id = string.sub(sub_pack, 16)
+				survivors[survivor_id] = true
+			end
+		end
+	end
+
+	local survivors_list = {}
+	for survivor_id,_ in pairs(survivors) do
+		table.insert(survivors_list, survivor_id)
+	end
+
+	return survivors_list
+end
+
+function DoesPackUnlockSurvivor(item_key, character)	
+	return DoesPackHaveItem( item_key, character .. "_none" )
 end
 
 function GetPriceFromIAPDef( iap_def, sale_active )
@@ -648,6 +674,12 @@ function GetEventIconForItem(item)
 	return nil
 end
 
+local SKIN_NAME_REDIRECTS = {
+    -- NOTES(JBK): This is a hack for a discrepency between itemdefs and what the game has for the prefab naming.
+    -- Instead of adjusting the game the itemdef should be changed but it is too late for that now.
+    wx78_drone_delivery_small = "wx78_drone_delivery",
+}
+
 function GetSkinUsableOnString(item_type, popup_txt)
 	local skin_data = GetSkinData(item_type)
 
@@ -655,8 +687,29 @@ function GetSkinUsableOnString(item_type, popup_txt)
 
 	local usable_on_str
 	if skin_data ~= nil and skin_data.base_prefab ~= nil then
+        local skin_only_item = CRAFTING_RECIPE_UNLOCKED_SKIN[item_type]
+        if not skin_only_item then
+            local recipe = AllRecipes[skin_data.base_prefab]
+            if not recipe then
+                if skin_data.granted_items then
+                    local granted_skin_data = GetSkinData(skin_data.granted_items[1])
+                    if granted_skin_data then
+                        recipe = AllRecipes[granted_skin_data.base_prefab]
+                    end
+                end
+            end
+            if recipe and recipe.unlocks_from_skin then
+                skin_only_item = true
+            end
+        end
         local item1_str, item2_str, item3_str
         item1_str = STRINGS.NAMES[string.upper(skin_data.base_prefab)]
+        if not item1_str then
+            local redirect = SKIN_NAME_REDIRECTS[skin_data.base_prefab]
+            if redirect then
+                item1_str = STRINGS.NAMES[string.upper(redirect)]
+            end
+        end
         if skin_data.granted_items ~= nil then
             local granted_skin_data = GetSkinData(skin_data.granted_items[1])
             if granted_skin_data ~= nil and granted_skin_data.base_prefab ~= nil then
@@ -677,7 +730,11 @@ function GetSkinUsableOnString(item_type, popup_txt)
             end
         end
         if item2_str == nil then
-            usable_on_str = subfmt(popup_txt and STRINGS.UI.SKINSSCREEN.USABLE_ON_POPUP or STRINGS.UI.SKINSSCREEN.USABLE_ON, { skin = skin_str, item = item1_str })
+            if skin_only_item then
+                usable_on_str = subfmt(popup_txt and STRINGS.UI.SKINSSCREEN.ALLOWS_CRAFTING_POPUP or STRINGS.UI.SKINSSCREEN.ALLOWS_CRAFTING, { skin = skin_str, item = item1_str })
+            else
+                usable_on_str = subfmt(popup_txt and STRINGS.UI.SKINSSCREEN.USABLE_ON_POPUP or STRINGS.UI.SKINSSCREEN.USABLE_ON, { skin = skin_str, item = item1_str })
+            end
         elseif item3_str == nil then
             usable_on_str = subfmt(popup_txt and STRINGS.UI.SKINSSCREEN.USABLE_ON_MULTIPLE_POPUP or STRINGS.UI.SKINSSCREEN.USABLE_ON_MULTIPLE, { skin = skin_str, item1 = item1_str, item2 = item2_str })
         else
@@ -686,6 +743,35 @@ function GetSkinUsableOnString(item_type, popup_txt)
 	end
 
 	return usable_on_str or ""
+end
+
+function GetSkinUsableOnString_WithFallback(item)
+	local str = ""
+	local unlockable_character = item and item:match("^(.+)_none$")
+
+	if unlockable_character then -- Unlocks a playable character
+		str = subfmt(STRINGS.SKINTYPES["unlockable_survivor"], { survivor = STRINGS.CHARACTER_NAMES[unlockable_character] })
+	else -- Regular item skin
+		str = GetSkinUsableOnString(item, false)
+	end
+
+    if str == "" then -- Base skin (hands, body, etc)
+        str = GetSkinTypeString(item)
+    end
+
+    return str
+end
+
+function GetSkinTypeString(item)
+    local data = GetSkinData(item)
+	local skin_type = data and data.type or "FALLBACK"
+
+	-- Get a survivor-specific beard string
+	if data and data.type == "beard" then
+		skin_type = item:match("(.+beard)") -- webber_beard or wilson_beard
+	end
+
+    return STRINGS.SKINTYPES[skin_type]
 end
 
 function IsUserCommerceAllowedOnItemData(item_data)
@@ -784,6 +870,26 @@ function GetTypeForItem(item)
 end
 
 
+function GetPrefabSkinsForReleaseGroup(releasegroup)
+    local allprefabskins = {}
+
+    for prefab, skins in pairs(PREFAB_SKINS) do
+        for _, skin in ipairs(skins) do
+            if GetReleaseGroup(skin) == releasegroup then
+                local prefabskins = allprefabskins[prefab]
+                if not prefabskins then
+                    prefabskins = {}
+                    allprefabskins[prefab] = prefabskins
+                end
+                table.insert(prefabskins, skin)
+            end
+        end
+    end
+
+    return allprefabskins
+end
+
+
 function DoesItemHaveTag(item, tag)
 	local tags = nil
 	if CLOTHING[item] then
@@ -792,6 +898,8 @@ function DoesItemHaveTag(item, tag)
 		tags = MISC_ITEMS[item].skin_tags
 	elseif EMOTE_ITEMS[item] then
 		tags = EMOTE_ITEMS[item].skin_tags
+    elseif IDLEANIMATIONS_ITEMS[item] then
+        tags = IDLEANIMATIONS_ITEMS[item].skin_tags
 	else
 		if Prefabs[item] ~= nil then
 			tags = Prefabs[item].skin_tags
@@ -1346,6 +1454,11 @@ function ShouldDisplayItemInCollection(item_type)
 	if ITEM_DISPLAY_BLACKLIST[item_type] then
         return false
     end
+    if SKINOVERRIDES[item_type] then
+        if not TheInventory:CheckOwnership(item_type) then
+            return false
+        end
+    end
 	local rarity = GetRarityForItem(item_type)
 	if rarity == "Event" or rarity == "ProofOfPurchase" or rarity == "Resurrected" or rarity == "Loyal" or rarity == "Timeless" then
 		return TheInventory:CheckOwnership(item_type)
@@ -1374,7 +1487,7 @@ function IsDefaultSkinOwned( item_key )
 end
 
 function IsDefaultSkin( item_key )
-    return IsDefaultClothing( item_key ) or IsDefaultBeefClothing( item_key ) or IsDefaultCharacterSkin( item_key )
+    return IsDefaultClothing( item_key ) or IsDefaultBeefClothing( item_key ) or IsDefaultMisc( item_key ) or IsDefaultCharacterSkin( item_key )
 end
 
 function IsPrefabSkinned( prefab )
@@ -1967,7 +2080,7 @@ function GetBoxPopupLayoutDetails( num_item_types )
 	elseif num_item_types == 38 or num_item_types == 30 then
 		columns = 10
 		resize_root_small = true
-	elseif num_item_types == 41 or num_item_types == 42 or num_item_types == 47 then
+	elseif num_item_types == 41 or num_item_types == 42 or num_item_types == 47 or num_item_types == 49 then
 		columns = 10
 		resize_root_small_higher = true
     elseif num_item_types == 64 or num_item_types == 50 then

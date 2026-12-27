@@ -8,6 +8,10 @@ ACTION_FILTER_PRIORITIES =
 	default = -99,
 }
 
+local function BlockAllActionsFilter()--inst, action)
+	return false
+end
+
 local PlayerActionPicker = Class(function(self, inst)
     self.inst = inst
     self.map = TheWorld.Map
@@ -16,8 +20,23 @@ local PlayerActionPicker = Class(function(self, inst)
     self.rightclickoverride = nil
     self.pointspecialactionsfn = nil
     self.actionfilterstack = {} -- only the highest priority filter is active
+	self.blockallactionsstack = {} -- even higher priority than actionfilterstack
     self.actionfilter = nil
 end)
+
+function PlayerActionPicker:OnRemoveFromEntity()
+	for k, v in pairs(self.containers) do
+		self.inst:RemoveEventCallback("onremove", v, k)
+	end
+	for _, v in ipairs(self.blockallactionsstack) do
+		if v.onremovefn then
+			self.inst:RemoveEventCallback("onremove", v.onremovefn, v.source)
+		end
+	end
+	if self:IsBlockingAllActions() then
+		self.inst:PushEvent("blockallactions", false)
+	end
+end
 
 function PlayerActionPicker:RegisterContainer(container)
     if container ~= nil and self.containers[container] == nil then
@@ -40,18 +59,43 @@ function PlayerActionPicker:HasContainerWidgetAction()
 end
 
 function PlayerActionPicker:OnUpdateActionFilterStack()
-    local num = #self.actionfilterstack
-    if num > 0 then
-        local topfilter = self.actionfilterstack[num]
-        for i = num - 1, 1, -1 do
-            local filter = self.actionfilterstack[i]
-            if filter.priority > topfilter.priority then
-                topfilter = filter
-            end
-        end
-        self.actionfilter = topfilter.fn
-    else
-        self.actionfilter = nil
+	local newfilter
+
+	if #self.blockallactionsstack > 0 then
+		newfilter = BlockAllActionsFilter
+	else
+		local num = #self.actionfilterstack
+		if num > 0 then
+			local topfilter = self.actionfilterstack[num]
+			for i = num - 1, 1, -1 do
+				local filter = self.actionfilterstack[i]
+				if filter.priority > topfilter.priority then
+					topfilter = filter
+				end
+			end
+			newfilter = topfilter.fn
+		end
+	end
+
+	local old = self.actionfilter
+	if newfilter ~= old then
+		self.actionfilter = newfilter
+		if newfilter == BlockAllActionsFilter then
+			if self.inst.HUD then
+				if self.inst.HUD:IsSpellWheelOpen() then
+					self.inst.HUD:CloseSpellWheel()
+				end
+				self.inst.HUD.controls:BlockCraftingActions(true)
+				self.inst.components.playercontroller:CancelAOETargeting()
+				self.inst.components.playercontroller:CancelPlacement()
+			end
+			self.inst:PushEvent("blockallactions", true)
+		elseif old == BlockAllActionsFilter then
+			if self.inst.HUD then
+				self.inst.HUD.controls:BlockCraftingActions(false)
+			end
+			self.inst:PushEvent("blockallactions", false)
+		end
     end
 end
 
@@ -69,10 +113,39 @@ function PlayerActionPicker:PopActionFilter(filterfn)
                 return
             end
         end
-    else
+	elseif #self.actionfilterstack > 0 then
         table.remove(self.actionfilterstack, #self.actionfilterstack)
         self:OnUpdateActionFilterStack()
     end
+end
+
+function PlayerActionPicker:PushBlockAllActionsFilter(source, reason)
+	source = source or self.inst
+	local onremovefn = source ~= self.inst and function(source) self:PopBlockAllActionsFilter(source, reason) end or nil
+	if onremovefn then
+		self.inst:ListenForEvent("onremove", onremovefn, source)
+	end
+	table.insert(self.blockallactionsstack, { source = source, reason = reason, onremovefn = onremovefn })
+	self:OnUpdateActionFilterStack()
+end
+
+function PlayerActionPicker:PopBlockAllActionsFilter(source, reason)
+	source = source or self.inst
+	for i = #self.blockallactionsstack, 1, -1 do
+		local v = self.blockallactionsstack[i]
+		if v.source == source and v.reason == reason then
+			if v.onremovefn then
+				self.inst:RemoveEventCallback("onremove", v.onremovefn, source)
+			end
+			table.remove(self.blockallactionsstack, i)
+			self:OnUpdateActionFilterStack()
+			return
+		end
+	end
+end
+
+function PlayerActionPicker:IsBlockingAllActions()
+	return self.actionfilter == BlockAllActionsFilter
 end
 
 local function OrderByPriority(l, r)
@@ -147,7 +220,7 @@ function PlayerActionPicker:GetUseItemActions(target, useitem, right)
     return self:SortActionList(actions, target, useitem)
 end
 
-function PlayerActionPicker:GetSteeringActions(inst, pos, right)
+function PlayerActionPicker:GetSteeringActions(_, pos, right)
     -- Boat steering
     if self.inst:HasTag("steeringboat") then
         if right then
@@ -162,13 +235,13 @@ function PlayerActionPicker:GetSteeringActions(inst, pos, right)
     return nil
 end
 
-function PlayerActionPicker:GetCannonAimActions(inst, pos, right)
+function PlayerActionPicker:GetCannonAimActions(_, pos, right)
     local boatcannonuser = self.inst.components.boatcannonuser
     if boatcannonuser ~= nil and boatcannonuser:GetCannon() ~= nil then
         if right then
             return self:SortActionList({ ACTIONS.BOAT_CANNON_STOP_AIMING }, pos)
         else
-            if inst == ThePlayer then
+			if self.inst.HUD then
                 pos = boatcannonuser:GetAimPos()
                 if pos == nil then
                     return nil
@@ -179,6 +252,29 @@ function PlayerActionPicker:GetCannonAimActions(inst, pos, right)
     end
 
     return nil
+end
+
+function PlayerActionPicker:GetGolfAimActions(pos, right)
+	if self.inst:HasTag("golf_aiming") then
+		if right then
+			return self:SortActionList({ ACTIONS.GOLF_STOP_AIMING }, pos)
+		end
+
+		local club = self.inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+		local target = club and club.components.golfclub_reticule and club.components.golfclub_reticule:GetTarget()
+		if target then
+			if self.inst.HUD then
+				pos = self.inst.components.playercontroller.reticule and self.inst.components.playercontroller.reticule.targetpos
+				if pos == nil then
+					return nil
+				end
+			end
+			return self:SortActionList({ ACTIONS.GOLF_START_CHARGING }, pos)
+		end
+		return {}
+	elseif self.inst:HasTag("golf_charging") then
+		return {}
+	end
 end
 
 function PlayerActionPicker:GetPointActions(pos, useitem, right, target)
@@ -234,15 +330,53 @@ end
 function PlayerActionPicker:GetInventoryActions(useitem, right)
     local actions = {}
 
-	if not self.inst.components.playercontroller:IsControlPressed(CONTROL_FORCE_TRADE) then
+	if self:IsBlockingAllActions() then
+		local container = useitem.replica.container
+		if container == nil or useitem:HasTag("portablestorage") or TheNet:IsServerPaused() then
+			return actions
+		elseif container.type == "hand_inv" then
+			local equippable = useitem.replica.equippable
+			if not (equippable and equippable:IsEquipped()) then
+				return actions
+			end
+		end
+
+		useitem:CollectActions("INVENTORY", self.inst, actions, right)
+		local canrummage
+		for _, v in ipairs(actions) do
+			if v == ACTIONS.RUMMAGE then
+				canrummage = true
+				actions[1] = BufferedAction(self.inst, nil, v, useitem)
+				actions[1].options.instant = true
+				break
+			end
+		end
+		for i = canrummage and 2 or 1, #actions do
+			actions[i] = nil
+		end
+		return actions
+	end
+
+	local drop = false
+	local stack_mod = self.inst.components.playercontroller:IsControlPressed(CONTROL_FORCE_STACK)
+	if self.inst.components.playercontroller:IsControlPressed(CONTROL_FORCE_TRADE) then
+		local inventoryitem = useitem.replica.inventoryitem
+		if not (inventoryitem and inventoryitem:IsLockedInSlot()) then
+			drop = true
+		elseif stack_mod then
+			local stackable = useitem.replica.stackable
+			drop = stackable ~= nil and stackable:IsStack()
+		end
+	end
+	if not drop then
 		useitem:CollectActions("INVENTORY", self.inst, actions, right)
 	else
-		actions = {ACTIONS.DROP}
+		table.insert(actions, ACTIONS.DROP)
 	end
 
     local sorted_acts = self:SortActionList(actions, nil, useitem)
 
-    if not self.inst.components.playercontroller:IsControlPressed(CONTROL_FORCE_STACK) then
+	if not stack_mod then
         for i, v in ipairs(sorted_acts) do
             if v.action == ACTIONS.DROP then
                 v.options.wholestack = true
@@ -288,6 +422,11 @@ function PlayerActionPicker:GetLeftClickActions(position, target)
     if cannon_aim_actions ~= nil then
         return cannon_aim_actions
     end
+
+	local golf_aim_actions = self:GetGolfAimActions(position, false)
+	if golf_aim_actions then
+		return golf_aim_actions
+	end
 
     --if we're specifically using an item, see if we can use it on the target entity
     if useitem ~= nil then
@@ -368,6 +507,11 @@ function PlayerActionPicker:GetRightClickActions(position, target, spellbook)
     if cannon_aim_actions ~= nil then
         return cannon_aim_actions
     end
+
+	local golf_aim_actions = self:GetGolfAimActions(position, true)
+	if golf_aim_actions then
+		return golf_aim_actions
+	end
 
     local actions = nil
     local useitem = self.inst.replica.inventory:GetActiveItem()
@@ -514,15 +658,25 @@ function PlayerActionPicker:DoGetMouseActions(position, target, spellbook)
     local lmb = not isaoetargeting and self:GetLeftClickActions(position, target)[1] or nil
     local rmb = not wantsaoetargeting and self:GetRightClickActions(position, target, spellbook)[1] or nil
 
-	--@V2C: Filtering out local UI actions that we do not really want as explicit actions.
-	--e.g. CLOSESPELLBOOK we can just [Esc] or R.Click anywhere to achieve the same thing,
-	--     so we'd rather not have the player highlighted with an action prompt.
-	--     (NOTE: We still generate these actions so that they block lower priority ones.)
-	if rmb and rmb.action == ACTIONS.CLOSESPELLBOOK and rmb.target == rmb.doer then
-		rmb = nil
+	if rmb then
+		if rmb.action == ACTIONS.CLOSESPELLBOOK and rmb.target == rmb.doer then
+			--@V2C: Filtering out local UI actions that we do not really want as explicit actions.
+			--e.g. CLOSESPELLBOOK we can just [Esc] or R.Click anywhere to achieve the same thing,
+			--     so we'd rather not have the player highlighted with an action prompt.
+			--     (NOTE: We still generate these actions so that they block lower priority ones.)
+			rmb = nil
+		elseif lmb and lmb.action == rmb.action then
+			--V2C: Remove duplicate action, unless invobject is different.
+			--     e.g. CHARGE_FROM can be used on self OR on invobject
+			local lmbobj = lmb.invobject ~= lmb.doer and lmb.invobject or nil
+			local rmbobj = rmb.invobject ~= rmb.doer and rmb.invobject or nil
+			if lmbobj == rmbobj then
+				rmb = nil
+			end
+		end
 	end
 
-    return lmb, rmb ~= nil and (lmb == nil or lmb.action ~= rmb.action) and rmb or nil
+	return lmb, rmb
 end
 
 return PlayerActionPicker

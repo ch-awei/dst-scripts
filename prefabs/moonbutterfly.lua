@@ -141,6 +141,7 @@ local function fn()
     inst:AddTag("small_livestock")
     inst:AddTag("deployedplant")
     inst:AddTag("lunar_aligned")
+    inst:AddTag("plantcreature")
 
     inst:DoPeriodicTask(.1, OnUpdateFlicker, nil, GetTime())
     OnUpdateFlicker(inst)
@@ -178,6 +179,8 @@ local function fn()
 
     MakeSmallBurnableCharacter(inst, "butterfly_body")
     MakeTinyFreezableCharacter(inst, "butterfly_body")
+    inst.components.burnable:SetBurnTime(6 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     inst:AddComponent("inspectable")
 

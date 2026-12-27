@@ -382,6 +382,7 @@ local function fn()
     inst:AddTag("seastack")
     inst:AddTag("veggie")
     inst:AddTag("waterplant")       -- So that plants don't try to affect each other
+    inst:AddTag("plantcreature")
 
     inst.AnimState:SetBank("barnacle_plant")
     inst.AnimState:SetBuild("barnacle_plant_colour_swaps")
@@ -407,8 +408,6 @@ local function fn()
 
     MakeInventoryFloatable(inst, "med", 0.1, {1.1, 0.9, 1.1})
     inst.components.floater:SetIsObstacle()
-    inst.components.floater.bob_percent = 0
-    inst.components.floater.splash = false
 
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
@@ -478,6 +477,8 @@ local function fn()
 
     MakeMediumBurnable(inst)
     inst.components.burnable.nocharring = true
+    inst.components.burnable:SetBurnTime(20 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     MakeMediumPropagator(inst)
     MakeLargeFreezableCharacter(inst)

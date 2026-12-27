@@ -432,6 +432,10 @@ end
 -- When calling GetActionFailString, must pass actual instance of entity if it might be used when ghost
 -- Otherwise, handing inst.prefab directly to the function call is okay
 function GetActionFailString(inst, action, reason)
+    if reason == "ITEMMIMIC" then
+        action = "GENERIC" -- Funnel all responses to this one.
+    end
+
     local character =
         type(inst) == "string"
         and inst
@@ -616,6 +620,26 @@ end
 
 function do_search_subwords(...)
     return string_search_subwords(...)
+end
+
+function search_match( search, str )
+    search = search:gsub(" ", "")
+    str = str:gsub(" ", "")
+
+    --Simple find in strings for multi word search
+    if string.find( str, search, 1, true ) ~= nil then
+        return true
+    end
+    local sub_len = string.len(search)
+
+    if sub_len > 3 then
+        if do_search_subwords( search, str, sub_len, 1 ) then return true end
+
+        --Try again with 1 fewer character
+        if do_search_subwords( search, str, sub_len - 1, 1 ) then return true end
+    end
+
+    return false
 end
 
 function GetMortalityStringFor(target)

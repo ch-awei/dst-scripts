@@ -1,3 +1,5 @@
+local SourceModifierList = require("util/sourcemodifierlist")
+
 local function on_equipped(inst, data)
     local self = inst.components.itemmimic
 
@@ -39,14 +41,19 @@ local function on_unequipped(inst, data)
 end
 
 local function turn_evil_redirect(inst, owner)
-    inst.components.itemmimic:TurnEvil(owner)
+    if ShouldItemMimicBeRevealedFor(inst, owner, nil) then
+        inst.components.itemmimic:TurnEvil(owner)
+    end
 end
 
-local function interacted_with_redirect(inst, owner)
-    if owner and owner.components.talker then
-        owner.components.talker:Say(GetActionFailString(owner, "GENERIC", "ITEMMIMIC"))
+local function interacted_with_redirect(inst)
+    local owner = inst.components.inventoryitem and inst.components.inventoryitem:GetGrandOwner() or nil
+    if ShouldItemMimicBeRevealedFor(inst, owner, nil) then
+        if owner and owner.components.talker then
+            owner.components.talker:Say(GetActionFailString(owner, "GENERIC", "ITEMMIMIC"))
+        end
+        inst.components.itemmimic:TurnEvil(owner)
     end
-    inst.components.itemmimic:TurnEvil(owner)
 end
 
 local function on_put_in_inventory(inst, data)
@@ -92,14 +99,25 @@ local ACCEPTABLE_ACTIONS =
 local ItemMimic = Class(function(self, inst)
     self.inst = inst
 
+    self.pausesources = SourceModifierList(inst, false, SourceModifierList.boolean)
+
     -- Machine reactions (to cover "free" light sources, mostly)
     self._on_interacted_with = function(inst2)
-        local doer = (inst2.components.inventoryitem ~= nil and inst2.components.inventoryitem:GetGrandOwner())
-        inst2:DoTaskInTime(10*FRAMES, interacted_with_redirect, doer)
+        inst2:DoTaskInTime(10*FRAMES, interacted_with_redirect)
     end
     inst:ListenForEvent("machineturnedon", self._on_interacted_with)
     inst:ListenForEvent("machineturnedoff", self._on_interacted_with)
     inst:ListenForEvent("percentusedchange", self._on_interacted_with)
+
+    self.OnRefreshPauseStates = function(inst, data)
+        local owner = data and data.owner or inst.components.inventoryitem and inst.components.inventoryitem:GetGrandOwner() or nil
+        if (data == nil or not data.forceadd) and ShouldItemMimicBeRevealedFor(inst, owner, nil) then
+            self:RemovePauseSource(self.inst, "socket_shadow_mimicry") -- HACK coupling these components together.
+        else
+            self:AddPauseSource(self.inst, "socket_shadow_mimicry") -- HACK coupling these components together.
+        end
+    end
+    inst:ListenForEvent("itemmimic_refreshpausestates", self.OnRefreshPauseStates)
 
     -- Equippable reactions
     self._on_do_attack = function(owner, data)
@@ -110,7 +128,9 @@ local ItemMimic = Class(function(self, inst)
     end
 
     self._on_owner_attacked = function(owner, data)
-        self.inst:DoTaskInTime(5*FRAMES, turn_evil_redirect, owner)
+		if ShouldProcOnAttackedOrBlocked(inst, owner, data) then
+			self.inst:DoTaskInTime(5*FRAMES, turn_evil_redirect, owner)
+		end
     end
     inst:ListenForEvent("equipped", on_equipped)
     inst:ListenForEvent("unequipped", on_unequipped)
@@ -128,33 +148,96 @@ local ItemMimic = Class(function(self, inst)
 
     local auto_reveal_task_time = TUNING.ITEMMIMIC_AUTO_REVEAL_BASE + math.random() * TUNING.ITEMMIMIC_AUTO_REVEAL_RAND
     self._auto_reveal_task = inst:DoTaskInTime(auto_reveal_task_time, on_timed_out)
+
+    if self.inst.components.inventoryitem then
+        self.hasitemsource = true
+        MakeComponentAnInventoryItemSource(self)
+    end
 end)
+
+function ItemMimic:OnRemoveFromEntity()
+    if self.hasitemsource then
+        RemoveComponentInventoryItemSource(self)
+        self.hasitemsource = nil
+    end
+end
+
+--------------------------------------------------------------------------
+-- MakeComponentAnInventoryItemSource
+
+function ItemMimic:OnItemSourceRemoved(owner)
+    self.OnRefreshPauseStates(self.inst)
+end
+
+function ItemMimic:OnItemSourceNewOwner(owner)
+    self.OnRefreshPauseStates(self.inst)
+end
+
+--------------------------------------------------------------------------
+
+function ItemMimic:AddPauseSource(source, reason)
+    self.pausesources:SetModifier(source, true, reason)
+    if self._auto_reveal_task then
+        self.reveal_time_remaining = GetTaskRemaining(self._auto_reveal_task)
+        self._auto_reveal_task:Cancel()
+        self._auto_reveal_task = nil
+    end
+end
+
+function ItemMimic:RemovePauseSource(source, reason)
+    self.pausesources:RemoveModifier(source, reason)
+    if not self.pausesources:Get() then
+        if self.reveal_time_remaining then
+            if self._auto_reveal_task then
+                self._auto_reveal_task:Cancel()
+                self._auto_reveal_task = nil
+            end
+            self._auto_reveal_task = self.inst:DoTaskInTime(self.reveal_time_remaining, on_timed_out)
+            self.reveal_time_remaining = nil
+        end
+    end
+end
 
 function ItemMimic:TurnEvil(target)
     if self.inst.components.inventoryitem then
         local owner = self.inst.components.inventoryitem:GetGrandOwner()
         if owner then
-            local holder_component = owner.components.inventory or owner.components.container
-            if holder_component then
-                holder_component:DropItem(self.inst)
+            local container = owner.components.inventory or owner.components.container
+            if container then
+                container:DropItem(self.inst)
             end
         end
     end
 
+    local shoulddrainsanity = ShouldItemMimicBeRevealedFor(self.inst, target, nil)
+
     local replaced = ReplacePrefab(self.inst, "itemmimic_revealed")
+    if self.noloot then
+        replaced:SetNoLoot(self.noloot)
+    end
     replaced:ForceFacePoint(self.inst.Transform:GetWorldPosition())
     replaced:PushEvent("jump", target)
 
     if target and target.sg and target:IsValid() then
         target:PushEvent("startled")
-        if target.components.sanity and not GetGameModeProperty("no_sanity") then
-            target.components.sanity:DoDelta(-TUNING.SANITY_SMALL)
+        if shoulddrainsanity then
+            if target.components.sanity and not GetGameModeProperty("no_sanity") then
+                target.components.sanity:DoDelta(-TUNING.SANITY_SMALL)
+            end
         end
     end
 end
 
+function ItemMimic:SetNoLoot(noloot)
+    self.noloot = noloot
+end
+
 -- Update reaction
 function ItemMimic:LongUpdate(dt)
+    if self.pausesources:Get() then
+        return
+    end
+
     if self._auto_reveal_task then
         local remaining = GetTaskRemaining(self._auto_reveal_task) - dt
         self._auto_reveal_task:Cancel()
@@ -171,9 +254,12 @@ end
 function ItemMimic:OnSave()
     local savedata = {
         add_component_if_missing = true,
+        noloot = self.noloot,
     }
 
-    if self._auto_reveal_task then
+    if self.reveal_time_remaining then
+        savedata.reveal_time_remaining = self.reveal_time_remaining
+    elseif self._auto_reveal_task then
         savedata.reveal_time_remaining = GetTaskRemaining(self._auto_reveal_task)
     end
 
@@ -181,13 +267,20 @@ function ItemMimic:OnSave()
 end
 
 function ItemMimic:OnLoad(data)
-    if data and data.reveal_time_remaining then
-        if self._auto_reveal_task then
-            self._auto_reveal_task:Cancel()
-            self._auto_reveal_task = nil
-        end
+    if data then
+        self:SetNoLoot(data.noloot)
+        if data.reveal_time_remaining then
+            if self._auto_reveal_task then
+                self._auto_reveal_task:Cancel()
+                self._auto_reveal_task = nil
+            end
 
-        self._auto_reveal_task = self.inst:DoTaskInTime(data.reveal_time_remaining, on_timed_out)
+            if not self.pausesources:Get() then
+                self._auto_reveal_task = self.inst:DoTaskInTime(data.reveal_time_remaining, on_timed_out)
+            else
+                self.reveal_time_remaining = data.reveal_time_remaining
+            end
+        end
     end
 end
 

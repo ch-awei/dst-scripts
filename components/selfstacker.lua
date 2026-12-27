@@ -9,10 +9,6 @@ local SelfStacker = Class(function(self, inst)
 
     -- NOTES(JBK): Recommended to explicitly add tag to prefab pristine state.
     self.inst:AddTag("selfstacker")
-
-    self.isvalidpartnerfn = function(item)
-        return item.prefab == self.inst.prefab and item.skinname == self.inst.skinname and item.components.selfstacker:CanSelfStack()
-    end
 end)
 
 function SelfStacker:SetIgnoreMovingFast(ignorespeedcheck)
@@ -25,7 +21,7 @@ function SelfStacker:CanSelfStack()
     (self.inst.components.burnable == nil or not self.inst.components.burnable:IsBurning()) and
 	(self.inst.components.stackable and not self.inst.components.stackable:IsFull()) and
 	(self.inst.components.inventoryitem and not self.inst.components.inventoryitem:IsHeld()) and
-	(self.ignoremovingfast or Vector3(self.inst.Physics:GetVelocity()):LengthSq() < 1) and not
+	(self.ignoremovingfast or Vec3Util_LengthSq(self.inst.Physics:GetVelocity()) < 1) and not
 	self.stackpartner
 end
 
@@ -39,9 +35,12 @@ end
 
 local SELFSTACKER_MUST_TAGS = { "selfstacker" }
 local SELFSTACKER_CANT_TAGS = { "outofreach"  }
+local function IsValidPartnerFn(item, inst)
+    return inst.components.stackable:CanStackWith(item)
+end
 
 function SelfStacker:FindItemToStackWith()
-	self.stackpartner = FindEntity(self.inst, self.searchradius, self.isvalidpartnerfn, SELFSTACKER_MUST_TAGS, SELFSTACKER_CANT_TAGS)
+	self.stackpartner = FindEntity(self.inst, self.searchradius, IsValidPartnerFn, SELFSTACKER_MUST_TAGS, SELFSTACKER_CANT_TAGS)
 
 	if self.stackpartner then
 		self.stackpartner.components.selfstacker.stackpartner = self.inst
@@ -62,6 +61,10 @@ function SelfStacker:DoStack()
 	end
 end
 
+local function DoStack(inst, self)
+    self:DoStack()
+end
+
 function SelfStacker:OnEntityWake()
 	self.stackpartner = nil
 	if self:CanSelfStack() then
@@ -69,7 +72,7 @@ function SelfStacker:OnEntityWake()
             self.stacktask:Cancel()
             self.stacktask = nil
         end
-		self.stacktask = self.inst:DoTaskInTime(math.random() * .1, function() self:DoStack() end)
+		self.stacktask = self.inst:DoTaskInTime(math.random() * .1, DoStack, self)
 	end
 end
 

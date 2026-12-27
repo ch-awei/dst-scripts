@@ -26,6 +26,18 @@ table.insert(prefs, CreatePrefabSkin("abigail_creepy",
 	granted_items = { "abigail_flower_creepy", },
 }))
 
+table.insert(prefs, CreatePrefabSkin("abigail_dessert",
+{
+	base_prefab = "abigail",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) abigail_init_fn(inst, "abigail_dessert", skin_custom) end,
+	skin_tags = { "ABIGAIL", "DESSERT", "CRAFTABLE", },
+	release_group = 189,
+	granted_items = { "abigail_flower_dessert", },
+}))
+
 table.insert(prefs, CreatePrefabSkin("abigail_flower_ancient",
 {
 	base_prefab = "abigail_flower",
@@ -48,6 +60,18 @@ table.insert(prefs, CreatePrefabSkin("abigail_flower_creepy",
 	init_fn = function(inst, skin_custom) abigail_flower_init_fn(inst, "abigail_creepy", skin_custom) end,
 	skin_tags = { },
 	release_group = 154,
+}))
+
+table.insert(prefs, CreatePrefabSkin("abigail_flower_dessert",
+{
+	base_prefab = "abigail_flower",
+	type = "item",
+	build_name_override = "abigail_dessert",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) abigail_flower_init_fn(inst, "abigail_dessert", skin_custom) end,
+	skin_tags = { },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("abigail_flower_formal",
@@ -456,6 +480,17 @@ table.insert(prefs, CreatePrefabSkin("amulet_blue_relic",
 	release_group = 164,
 }))
 
+table.insert(prefs, CreatePrefabSkin("amulet_blue_shadow",
+{
+	base_prefab = "blueamulet",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) blueamulet_init_fn(inst, "amulet_blue_shadow", skin_custom) end,
+	skin_tags = { "AMULET_BLUE", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("amulet_green_relic",
 {
 	base_prefab = "greenamulet",
@@ -465,6 +500,17 @@ table.insert(prefs, CreatePrefabSkin("amulet_green_relic",
 	init_fn = function(inst, skin_custom) greenamulet_init_fn(inst, "amulet_green_relic", skin_custom) end,
 	skin_tags = { "AMULET_GREEN", "RELIC", "CRAFTABLE", },
 	release_group = 164,
+}))
+
+table.insert(prefs, CreatePrefabSkin("amulet_green_shadow",
+{
+	base_prefab = "greenamulet",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) greenamulet_init_fn(inst, "amulet_green_shadow", skin_custom) end,
+	skin_tags = { "AMULET_GREEN", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("amulet_orange_planet",
@@ -488,6 +534,17 @@ table.insert(prefs, CreatePrefabSkin("amulet_orange_relic",
 	release_group = 164,
 }))
 
+table.insert(prefs, CreatePrefabSkin("amulet_orange_shadow",
+{
+	base_prefab = "orangeamulet",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) orangeamulet_init_fn(inst, "amulet_orange_shadow", skin_custom) end,
+	skin_tags = { "AMULET_ORANGE", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("amulet_purple_relic",
 {
 	base_prefab = "purpleamulet",
@@ -497,6 +554,17 @@ table.insert(prefs, CreatePrefabSkin("amulet_purple_relic",
 	init_fn = function(inst, skin_custom) purpleamulet_init_fn(inst, "amulet_purple_relic", skin_custom) end,
 	skin_tags = { "AMULET_PURPLE", "RELIC", "CRAFTABLE", },
 	release_group = 164,
+}))
+
+table.insert(prefs, CreatePrefabSkin("amulet_purple_shadow",
+{
+	base_prefab = "purpleamulet",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) purpleamulet_init_fn(inst, "amulet_purple_shadow", skin_custom) end,
+	skin_tags = { "AMULET_PURPLE", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("amulet_red_heart",
@@ -542,6 +610,17 @@ table.insert(prefs, CreatePrefabSkin("amulet_red_rose",
 	release_group = 155,
 }))
 
+table.insert(prefs, CreatePrefabSkin("amulet_red_shadow",
+{
+	base_prefab = "amulet",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) amulet_init_fn(inst, "amulet_red_shadow", skin_custom) end,
+	skin_tags = { "AMULET_RED", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("amulet_yellow_an",
 {
 	base_prefab = "yellowamulet",
@@ -583,6 +662,17 @@ table.insert(prefs, CreatePrefabSkin("amulet_yellow_relic",
 	init_fn = function(inst, skin_custom) yellowamulet_init_fn(inst, "amulet_yellow_relic", skin_custom) end,
 	skin_tags = { "AMULET_YELLOW", "RELIC", "CRAFTABLE", },
 	release_group = 164,
+}))
+
+table.insert(prefs, CreatePrefabSkin("amulet_yellow_shadow",
+{
+	base_prefab = "yellowamulet",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) yellowamulet_init_fn(inst, "amulet_yellow_shadow", skin_custom) end,
+	skin_tags = { "AMULET_YELLOW", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("anchor_nautical",
@@ -783,6 +873,16 @@ table.insert(prefs, CreatePrefabSkin("armor_marble_valkyrie",
 	release_group = 103,
 }))
 
+table.insert(prefs, CreatePrefabSkin("armor_rocky_spikey",
+{
+	base_prefab = "armor_rocky",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) armor_rocky_init_fn(inst, "armor_rocky_spikey", skin_custom) end,
+	skin_tags = { "ARMORROCKY", "CRAFTABLE", },
+	release_group = 187,
+}))
+
 table.insert(prefs, CreatePrefabSkin("armor_ruins_an",
 {
 	base_prefab = "armorruins",
@@ -813,6 +913,17 @@ table.insert(prefs, CreatePrefabSkin("armor_ruins_bulky",
 	init_fn = function(inst, skin_custom) armorruins_init_fn(inst, "armor_ruins_bulky", skin_custom) end,
 	skin_tags = { "ARMORRUINS", "LAVA", "CRAFTABLE", },
 	release_group = 51,
+}))
+
+table.insert(prefs, CreatePrefabSkin("armor_ruins_chess",
+{
+	base_prefab = "armorruins",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) armorruins_init_fn(inst, "armor_ruins_chess", skin_custom) end,
+	skin_tags = { "ARMORRUINS", "CHESS", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("armor_ruins_leaf",
@@ -920,6 +1031,38 @@ table.insert(prefs, CreatePrefabSkin("armor_trunkvest_winter_quilted",
 	init_fn = function(inst, skin_custom) trunkvest_winter_init_fn(inst, "armor_trunkvest_winter_quilted", skin_custom) end,
 	skin_tags = { "TRUNKVEST_WINTER", "WINTER", "CRAFTABLE", },
 	release_group = 160,
+}))
+
+table.insert(prefs, CreatePrefabSkin("armor_voidcloth_ribbon",
+{
+	base_prefab = "armor_voidcloth",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) armor_voidcloth_init_fn(inst, "armor_voidcloth_ribbon", skin_custom) end,
+	skin_tags = { "ARMOR_VOIDCLOTH", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("armor_voidcloth_spooky",
+{
+	base_prefab = "armor_voidcloth",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) armor_voidcloth_init_fn(inst, "armor_voidcloth_spooky", skin_custom) end,
+	skin_tags = { "ARMOR_VOIDCLOTH", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("armor_wood_advent",
+{
+	base_prefab = "armorwood",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) armorwood_init_fn(inst, "armor_wood_advent", skin_custom) end,
+	skin_tags = { "ARMORWOOD", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("armor_wood_fangedcollar",
@@ -1055,6 +1198,17 @@ table.insert(prefs, CreatePrefabSkin("axe_northern",
 	release_group = 86,
 }))
 
+table.insert(prefs, CreatePrefabSkin("axe_rose",
+{
+	base_prefab = "axe",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) axe_init_fn(inst, "axe_rose", skin_custom) end,
+	skin_tags = { "AXE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("axe_victorian",
 {
 	base_prefab = "axe",
@@ -1064,6 +1218,16 @@ table.insert(prefs, CreatePrefabSkin("axe_victorian",
 	init_fn = function(inst, skin_custom) axe_init_fn(inst, "axe_victorian", skin_custom) end,
 	skin_tags = { "AXE", "VICTORIAN", "CRAFTABLE", },
 	release_group = 43,
+}))
+
+table.insert(prefs, CreatePrefabSkin("backpack_advent",
+{
+	base_prefab = "backpack",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) backpack_init_fn(inst, "backpack_advent", skin_custom) end,
+	skin_tags = { "BACKPACK", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("backpack_babybeef",
@@ -1326,6 +1490,17 @@ table.insert(prefs, CreatePrefabSkin("backpack_hound",
 	release_group = 78,
 }))
 
+table.insert(prefs, CreatePrefabSkin("backpack_invisible",
+{
+	base_prefab = "backpack",
+	type = "item",
+	rarity = "Classy",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) backpack_init_fn(inst, "backpack_invisible", skin_custom) end,
+	skin_tags = { "INVISIBLE", "BACKPACK", "CRAFTABLE", },
+	release_group = 179,
+}))
+
 table.insert(prefs, CreatePrefabSkin("backpack_koalefant",
 {
 	base_prefab = "backpack",
@@ -1494,6 +1669,17 @@ table.insert(prefs, CreatePrefabSkin("backpack_mandrake_resurrected",
 	release_group = 167,
 }))
 
+table.insert(prefs, CreatePrefabSkin("backpack_minigolf",
+{
+	base_prefab = "backpack",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) backpack_init_fn(inst, "backpack_minigolf", skin_custom) end,
+	skin_tags = { "CAWNIVAL", "BACKPACK", "CRAFTABLE", },
+	release_group = 183,
+}))
+
 table.insert(prefs, CreatePrefabSkin("backpack_mushy",
 {
 	base_prefab = "backpack",
@@ -1616,6 +1802,17 @@ table.insert(prefs, CreatePrefabSkin("beargervest_rose",
 	release_group = 158,
 }))
 
+table.insert(prefs, CreatePrefabSkin("beargervest_shadow",
+{
+	base_prefab = "beargervest",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) beargervest_init_fn(inst, "beargervest_shadow", skin_custom) end,
+	skin_tags = { "BEARGERVEST", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("beargervest_yule",
 {
 	base_prefab = "beargervest",
@@ -1699,6 +1896,17 @@ table.insert(prefs, CreatePrefabSkin("bedroll_furry_quilt_orange_honey",
 	init_fn = function(inst, skin_custom) bedroll_furry_init_fn(inst, "bedroll_furry_quilt_orange_honey", skin_custom) end,
 	skin_tags = { "BEDROLL", "CRAFTABLE", "ORANGE", },
 	release_group = 123,
+}))
+
+table.insert(prefs, CreatePrefabSkin("bedroll_furry_quilt_polkadot_blue_agean",
+{
+	base_prefab = "bedroll_furry",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) bedroll_furry_init_fn(inst, "bedroll_furry_quilt_polkadot_blue_agean", skin_custom) end,
+	skin_tags = { "BEDROLL", "CRAFTABLE", "BLUE", },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("bedroll_furry_quilt_red_polkadot",
@@ -1798,6 +2006,16 @@ table.insert(prefs, CreatePrefabSkin("beebox_house",
 	release_group = 87,
 }))
 
+table.insert(prefs, CreatePrefabSkin("beebox_insect",
+{
+	base_prefab = "beebox",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) beebox_init_fn(inst, "beebox_insect", skin_custom) end,
+	skin_tags = { "BEEBOX", "INSECT", "CRAFTABLE", },
+	release_group = 180,
+}))
+
 table.insert(prefs, CreatePrefabSkin("beebox_victorian",
 {
 	base_prefab = "beebox",
@@ -1828,6 +2046,16 @@ table.insert(prefs, CreatePrefabSkin("beefalohat_klaus",
 	init_fn = function(inst, skin_custom) beefalohat_init_fn(inst, "beefalohat_klaus", skin_custom) end,
 	skin_tags = { "BEEFALOHAT", "WINTER", "CRAFTABLE", },
 	release_group = 82,
+}))
+
+table.insert(prefs, CreatePrefabSkin("beefalohat_moosegoose",
+{
+	base_prefab = "beefalohat",
+	type = "item",
+	rarity = "ProofOfPurchase",
+	init_fn = function(inst, skin_custom) beefalohat_init_fn(inst, "beefalohat_moosegoose", skin_custom) end,
+	skin_tags = { "BEEFALOHAT", "CRAFTABLE", },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("beefalohat_mystical",
@@ -1882,6 +2110,16 @@ table.insert(prefs, CreatePrefabSkin("beehat_mourning",
 	skin_tags = { "BEEHAT", "CRAFTABLE", },
 	marketable = true,
 	release_group = 50,
+}))
+
+table.insert(prefs, CreatePrefabSkin("beehat_ninja",
+{
+	base_prefab = "beehat",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) beehat_init_fn(inst, "beehat_ninja", skin_custom) end,
+	skin_tags = { "BEEHAT", "CRAFTABLE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("beehat_sunhat",
@@ -2207,6 +2445,16 @@ table.insert(prefs, CreatePrefabSkin("birdtrap_an",
 	release_group = 158,
 }))
 
+table.insert(prefs, CreatePrefabSkin("birdtrap_insect",
+{
+	base_prefab = "birdtrap",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) birdtrap_init_fn(inst, "birdtrap_insect", skin_custom) end,
+	skin_tags = { "BIRDTRAP", "INSECT", "CRAFTABLE", },
+	release_group = 189,
+}))
+
 table.insert(prefs, CreatePrefabSkin("boat_grass_pirate",
 {
 	base_prefab = "boat_grass",
@@ -2275,6 +2523,30 @@ table.insert(prefs, CreatePrefabSkin("boat_pirate_skin_item",
 	init_fn = function(inst, skin_custom) boat_item_init_fn(inst, "boat_pirate_skin", skin_custom) end,
 	skin_tags = { },
 	release_group = 156,
+}))
+
+table.insert(prefs, CreatePrefabSkin("boat_shadow",
+{
+	base_prefab = "boat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) boat_init_fn(inst, "boat_shadow", skin_custom) end,
+	skin_tags = { "BOAT", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+	granted_items = { "walkingplank_shadow", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("boat_shadow_item",
+{
+	base_prefab = "boat_item",
+	type = "item",
+	build_name_override = "boat_shadow",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) boat_item_init_fn(inst, "boat_shadow", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("boat_tesla",
@@ -2399,6 +2671,16 @@ table.insert(prefs, CreatePrefabSkin("bookstation_house",
 	release_group = 169,
 }))
 
+table.insert(prefs, CreatePrefabSkin("boomerang_advent",
+{
+	base_prefab = "boomerang",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) boomerang_init_fn(inst, "boomerang_advent", skin_custom) end,
+	skin_tags = { "BOOMERANG", "CRAFTABLE", "ADVENT", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("boomerang_bananarang",
 {
 	base_prefab = "boomerang",
@@ -2429,6 +2711,17 @@ table.insert(prefs, CreatePrefabSkin("boomerang_tiger",
 	init_fn = function(inst, skin_custom) boomerang_init_fn(inst, "boomerang_tiger", skin_custom) end,
 	skin_tags = { "BOOMERANG", "CRAFTABLE", "YOTP", },
 	release_group = 80,
+}))
+
+table.insert(prefs, CreatePrefabSkin("brush_advent",
+{
+	base_prefab = "brush",
+	type = "item",
+	build_name_override = "beefalobrush_advent",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) brush_init_fn(inst, "beefalobrush_advent", skin_custom) end,
+	skin_tags = { "BRUSH", "CRAFTABLE", "ADVENT", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("bugnet_frog",
@@ -2691,6 +2984,16 @@ table.insert(prefs, CreatePrefabSkin("bushhat_swamp",
 	granted_items = { "berrybush_swamp", "berrybush_waxed_swamp", "dug_berrybush_swamp", "dug_berrybush_waxed_swamp", },
 }))
 
+table.insert(prefs, CreatePrefabSkin("campfire_advent",
+{
+	base_prefab = "campfire",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst) campfire_init_fn(inst, "campfire_advent", Vector3(0, -10, 0)) end,
+	skin_tags = { "ADVENT", "CAMPFIRE", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("campfire_cabin",
 {
 	base_prefab = "campfire",
@@ -2727,6 +3030,20 @@ table.insert(prefs, CreatePrefabSkin("cane_candycane",
 	fx_prefab = { "cane_candy_fx", },
 	release_group = 82,
 	granted_items = { "orangestaff_candycane", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("cane_chess",
+{
+	base_prefab = "cane",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	prefabs = { "cane_chess_fx", },
+	init_fn = function(inst, skin_custom) cane_init_fn(inst, "cane_chess", skin_custom) end,
+	skin_tags = { "CANE", "CHESS", "CRAFTABLE", },
+	fx_prefab = { "", "cane_chess_fx", },
+	release_group = 186,
+	granted_items = { "orangestaff_chess", },
 }))
 
 table.insert(prefs, CreatePrefabSkin("cane_harlequin",
@@ -2782,6 +3099,28 @@ table.insert(prefs, CreatePrefabSkin("cane_victorian",
 	fx_prefab = { "cane_victorian_fx", },
 	release_group = 43,
 	granted_items = { "orangestaff_victorian", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("cartographydesk_advent",
+{
+	base_prefab = "cartographydesk",
+	type = "item",
+	rarity = "Loyal",
+	prefabs = { "cartographydesk_advent_glow_fx", },
+	init_fn = function(inst, skin_custom) cartographydesk_init_fn(inst, "cartographydesk_advent", skin_custom) end,
+	skin_tags = { "CARTOGRAPHYDESK", "CRAFTABLE", "ADVENT", },
+	fx_prefab = { "cartographydesk_advent_glow_fx", },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("catcoonhat_advent",
+{
+	base_prefab = "catcoonhat",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) catcoonhat_init_fn(inst, "catcoonhat_advent", skin_custom) end,
+	skin_tags = { "CATCOONHAT", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("catcoonhat_clown",
@@ -2941,6 +3280,17 @@ table.insert(prefs, CreatePrefabSkin("chair_stool_handmade",
 	release_group = 148,
 }))
 
+table.insert(prefs, CreatePrefabSkin("chair_stool_rose",
+{
+	base_prefab = "wood_stool",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wood_stool_init_fn(inst, "chair_stool_rose", skin_custom) end,
+	skin_tags = { "WOOD_STOOL", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("chair_stool_western",
 {
 	base_prefab = "wood_stool",
@@ -3053,9 +3403,20 @@ table.insert(prefs, CreatePrefabSkin("coldfirepit_an",
 	base_prefab = "coldfirepit",
 	type = "item",
 	rarity = "Loyal",
-	init_fn = function(inst, skin_custom) coldfirepit_init_fn(inst, "coldfirepit_an", skin_custom) end,
+	init_fn = function(inst) coldfirepit_init_fn(inst, "coldfirepit_an", Vector3(0, 0, 0)) end,
 	skin_tags = { "COLDFIREPIT", "ARTNOUVEAU", "CRAFTABLE", },
 	release_group = 150,
+}))
+
+table.insert(prefs, CreatePrefabSkin("coldfirepit_chess",
+{
+	base_prefab = "coldfirepit",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst) coldfirepit_init_fn(inst, "coldfirepit_chess", Vector3(0, -30, 0)) end,
+	skin_tags = { "COLDFIREPIT", "CHESS", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("coldfirepit_flower",
@@ -3254,6 +3615,17 @@ table.insert(prefs, CreatePrefabSkin("decor_centerpiece_handmade",
 	release_group = 148,
 }))
 
+table.insert(prefs, CreatePrefabSkin("decor_centerpiece_rose",
+{
+	base_prefab = "decor_centerpiece",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) decor_centerpiece_init_fn(inst, "decor_centerpiece_rose", skin_custom) end,
+	skin_tags = { "DECOR_CENTERPIECE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("decor_centerpiece_western",
 {
 	base_prefab = "decor_centerpiece",
@@ -3307,6 +3679,17 @@ table.insert(prefs, CreatePrefabSkin("decor_flowervase_handmade",
 	init_fn = function(inst, skin_custom) decor_flowervase_init_fn(inst, "decor_flowervase_handmade", skin_custom) end,
 	skin_tags = { "DECOR_FLOWERVASE", "BUILDERS", "CRAFTABLE", },
 	release_group = 148,
+}))
+
+table.insert(prefs, CreatePrefabSkin("decor_flowervase_rose",
+{
+	base_prefab = "decor_flowervase",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) decor_flowervase_init_fn(inst, "decor_flowervase_rose", skin_custom) end,
+	skin_tags = { "DECOR_FLOWERVASE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("decor_flowervase_western",
@@ -3364,6 +3747,17 @@ table.insert(prefs, CreatePrefabSkin("decor_lamp_handmade",
 	release_group = 148,
 }))
 
+table.insert(prefs, CreatePrefabSkin("decor_lamp_rose",
+{
+	base_prefab = "decor_lamp",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) decor_lamp_init_fn(inst, "decor_lamp_rose", skin_custom) end,
+	skin_tags = { "DECOR_LAMP", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("decor_lamp_western",
 {
 	base_prefab = "decor_lamp",
@@ -3373,6 +3767,16 @@ table.insert(prefs, CreatePrefabSkin("decor_lamp_western",
 	init_fn = function(inst, skin_custom) decor_lamp_init_fn(inst, "decor_lamp_western", skin_custom) end,
 	skin_tags = { "DECOR_LAMP", "WESTERN", "CRAFTABLE", },
 	release_group = 158,
+}))
+
+table.insert(prefs, CreatePrefabSkin("decor_phonograph_advent",
+{
+	base_prefab = "phonograph",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) phonograph_init_fn(inst, "decor_phonograph_advent", skin_custom) end,
+	skin_tags = { "PHONOGRAPH", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("decor_phonograph_cawnival",
@@ -3417,6 +3821,17 @@ table.insert(prefs, CreatePrefabSkin("decor_phonograph_handmade",
 	init_fn = function(inst, skin_custom) phonograph_init_fn(inst, "decor_phonograph_handmade", skin_custom) end,
 	skin_tags = { "PHONOGRAPH", "BUILDERS", "CRAFTABLE", },
 	release_group = 148,
+}))
+
+table.insert(prefs, CreatePrefabSkin("decor_phonograph_rose",
+{
+	base_prefab = "phonograph",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) phonograph_init_fn(inst, "decor_phonograph_rose", skin_custom) end,
+	skin_tags = { "PHONOGRAPH", "CRAFTABLE", "ROSE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("decor_phonograph_western",
@@ -3474,6 +3889,17 @@ table.insert(prefs, CreatePrefabSkin("decor_pictureframe_handmade",
 	release_group = 148,
 }))
 
+table.insert(prefs, CreatePrefabSkin("decor_pictureframe_rose",
+{
+	base_prefab = "decor_pictureframe",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) decor_pictureframe_init_fn(inst, "decor_pictureframe_rose", skin_custom) end,
+	skin_tags = { "DECOR_PICTUREFRAME", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("decor_pictureframe_western",
 {
 	base_prefab = "decor_pictureframe",
@@ -3527,6 +3953,17 @@ table.insert(prefs, CreatePrefabSkin("decor_portraitframe_handmade",
 	init_fn = function(inst, skin_custom) decor_portraitframe_init_fn(inst, "decor_portraitframe_handmade", skin_custom) end,
 	skin_tags = { "DECOR_PORTRAITFRAME", "BUILDERS", "CRAFTABLE", },
 	release_group = 148,
+}))
+
+table.insert(prefs, CreatePrefabSkin("decor_portraitframe_rose",
+{
+	base_prefab = "decor_portraitframe",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) decor_portraitframe_init_fn(inst, "decor_portraitframe_rose", skin_custom) end,
+	skin_tags = { "DECOR_PORTRAITFRAME", "CRAFTABLE", "ROSE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("decor_portraitframe_western",
@@ -3619,6 +4056,144 @@ table.insert(prefs, CreatePrefabSkin("dock_woodposts_carved_item",
 	init_fn = function(inst, skin_custom) dock_woodposts_item_init_fn(inst, "dock_woodposts_carved", skin_custom) end,
 	skin_tags = { },
 	release_group = 142,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chessblack",
+{
+	base_prefab = "dock_woodposts",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_init_fn(inst, "dock_woodposts_chessblack", skin_custom) end,
+	skin_tags = { "DOCK_WOODPOSTS", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chessblack2",
+{
+	base_prefab = "dock_woodposts",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_init_fn(inst, "dock_woodposts_chessblack2", skin_custom) end,
+	skin_tags = { "DOCK_WOODPOSTS", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chessblack2_item",
+{
+	base_prefab = "dock_woodposts_item",
+	type = "item",
+	build_name_override = "dock_woodposts_chessblack2",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_item_init_fn(inst, "dock_woodposts_chessblack2", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chessblack3",
+{
+	base_prefab = "dock_woodposts",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_init_fn(inst, "dock_woodposts_chessblack3", skin_custom) end,
+	skin_tags = { "DOCK_WOODPOSTS", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chessblack3_item",
+{
+	base_prefab = "dock_woodposts_item",
+	type = "item",
+	build_name_override = "dock_woodposts_chessblack3",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_item_init_fn(inst, "dock_woodposts_chessblack3", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chessblack_item",
+{
+	base_prefab = "dock_woodposts_item",
+	type = "item",
+	build_name_override = "dock_woodposts_chessblack",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_item_init_fn(inst, "dock_woodposts_chessblack", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chesswhite",
+{
+	base_prefab = "dock_woodposts",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_init_fn(inst, "dock_woodposts_chesswhite", skin_custom) end,
+	skin_tags = { "DOCK_WOODPOSTS", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chesswhite2",
+{
+	base_prefab = "dock_woodposts",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_init_fn(inst, "dock_woodposts_chesswhite2", skin_custom) end,
+	skin_tags = { "DOCK_WOODPOSTS", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chesswhite2_item",
+{
+	base_prefab = "dock_woodposts_item",
+	type = "item",
+	build_name_override = "dock_woodposts_chesswhite2",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_item_init_fn(inst, "dock_woodposts_chesswhite2", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chesswhite3",
+{
+	base_prefab = "dock_woodposts",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_init_fn(inst, "dock_woodposts_chesswhite3", skin_custom) end,
+	skin_tags = { "DOCK_WOODPOSTS", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chesswhite3_item",
+{
+	base_prefab = "dock_woodposts_item",
+	type = "item",
+	build_name_override = "dock_woodposts_chesswhite3",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_item_init_fn(inst, "dock_woodposts_chesswhite3", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("dock_woodposts_chesswhite_item",
+{
+	base_prefab = "dock_woodposts_item",
+	type = "item",
+	build_name_override = "dock_woodposts_chesswhite",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) dock_woodposts_item_init_fn(inst, "dock_woodposts_chesswhite", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("dock_woodposts_decorated",
@@ -4138,6 +4713,38 @@ table.insert(prefs, CreatePrefabSkin("earmuffshat_deerclops",
 	release_group = 82,
 }))
 
+table.insert(prefs, CreatePrefabSkin("eets_e_basic",
+{
+	base_prefab = "critter_eets",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) critter_eets_init_fn(inst, "eets_e_basic", skin_custom) end,
+	skin_tags = { "EETS", "CRAFTABLE", },
+	release_group = 182,
+}))
+
+table.insert(prefs, CreatePrefabSkin("eets_e_basic_builder",
+{
+	base_prefab = "critter_eets_builder",
+	type = "item",
+	build_name_override = "eets_e_basic",
+	rarity = "Loyal",
+	init_fn = function(inst) critter_builder_init_fn(inst, "eets_e_basic" ) end,
+	skin_tags = { },
+	release_group = 182,
+}))
+
+table.insert(prefs, CreatePrefabSkin("endtable_advent",
+{
+	base_prefab = "endtable",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) endtable_init_fn(inst, "endtable_advent", skin_custom) end,
+	skin_tags = { "ENDTABLE", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+	granted_items = { "stagehand_advent", },
+}))
+
 table.insert(prefs, CreatePrefabSkin("endtable_carpet",
 {
 	base_prefab = "endtable",
@@ -4171,6 +4778,18 @@ table.insert(prefs, CreatePrefabSkin("endtable_cawnival_alt",
 	skin_tags = { "ENDTABLE", "CRAFTABLE", },
 	release_group = 129,
 	granted_items = { "stagehand_cawnival_alt", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("endtable_chess",
+{
+	base_prefab = "endtable",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) endtable_init_fn(inst, "endtable_chess", skin_custom) end,
+	skin_tags = { "ENDTABLE", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+	granted_items = { "stagehand_chess", },
 }))
 
 table.insert(prefs, CreatePrefabSkin("endtable_dragonfly",
@@ -4474,6 +5093,17 @@ table.insert(prefs, CreatePrefabSkin("fence_gate_gothic",
 	release_group = 129,
 }))
 
+table.insert(prefs, CreatePrefabSkin("fence_gate_hallowed",
+{
+	base_prefab = "fence_gate",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_gate_init_fn(inst, "fence_gate_hallowed", skin_custom) end,
+	skin_tags = { "FENCE_GATE", "CRAFTABLE", "HALLOWED", },
+	release_group = 187,
+}))
+
 table.insert(prefs, CreatePrefabSkin("fence_gate_picketbrown",
 {
 	base_prefab = "fence_gate",
@@ -4505,6 +5135,17 @@ table.insert(prefs, CreatePrefabSkin("fence_gate_picketwhite",
 	init_fn = function(inst, skin_custom) fence_gate_init_fn(inst, "fence_gate_picketwhite", skin_custom) end,
 	skin_tags = { "YOTC", "FENCE_GATE", "CRAFTABLE", },
 	release_group = 87,
+}))
+
+table.insert(prefs, CreatePrefabSkin("fence_gate_rose",
+{
+	base_prefab = "fence_gate",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_gate_init_fn(inst, "fence_gate_rose", skin_custom) end,
+	skin_tags = { "FENCE_GATE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("fence_gate_shell",
@@ -4597,6 +5238,29 @@ table.insert(prefs, CreatePrefabSkin("fence_gothic_item",
 	release_group = 129,
 }))
 
+table.insert(prefs, CreatePrefabSkin("fence_hallowed",
+{
+	base_prefab = "fence",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_init_fn(inst, "fence_hallowed", skin_custom) end,
+	skin_tags = { "FENCE", "CRAFTABLE", "HALLOWED", },
+	release_group = 187,
+}))
+
+table.insert(prefs, CreatePrefabSkin("fence_hallowed_item",
+{
+	base_prefab = "fence_item",
+	type = "item",
+	build_name_override = "fence_hallowed",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_item_init_fn(inst, "fence_hallowed", skin_custom) end,
+	skin_tags = { },
+	release_group = 187,
+}))
+
 table.insert(prefs, CreatePrefabSkin("fence_picketbrown",
 {
 	base_prefab = "fence",
@@ -4664,6 +5328,29 @@ table.insert(prefs, CreatePrefabSkin("fence_picketwhite_item",
 	init_fn = function(inst, skin_custom) fence_item_init_fn(inst, "fence_picketwhite", skin_custom) end,
 	skin_tags = { },
 	release_group = 87,
+}))
+
+table.insert(prefs, CreatePrefabSkin("fence_rose",
+{
+	base_prefab = "fence",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_init_fn(inst, "fence_rose", skin_custom) end,
+	skin_tags = { "FENCE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
+table.insert(prefs, CreatePrefabSkin("fence_rose_item",
+{
+	base_prefab = "fence_item",
+	type = "item",
+	build_name_override = "fence_rose",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_item_init_fn(inst, "fence_rose", skin_custom) end,
+	skin_tags = { },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("fence_shell",
@@ -4794,6 +5481,18 @@ table.insert(prefs, CreatePrefabSkin("fencegate_gothic_item",
 	release_group = 129,
 }))
 
+table.insert(prefs, CreatePrefabSkin("fencegate_hallowed_item",
+{
+	base_prefab = "fence_gate_item",
+	type = "item",
+	build_name_override = "fence_gate_hallowed",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_gate_item_init_fn(inst, "fence_gate_hallowed", skin_custom) end,
+	skin_tags = { },
+	release_group = 187,
+}))
+
 table.insert(prefs, CreatePrefabSkin("fencegate_picketbrown_item",
 {
 	base_prefab = "fence_gate_item",
@@ -4828,6 +5527,18 @@ table.insert(prefs, CreatePrefabSkin("fencegate_picketwhite_item",
 	init_fn = function(inst, skin_custom) fence_gate_item_init_fn(inst, "fence_gate_picketwhite", skin_custom) end,
 	skin_tags = { },
 	release_group = 87,
+}))
+
+table.insert(prefs, CreatePrefabSkin("fencegate_rose_item",
+{
+	base_prefab = "fence_gate_item",
+	type = "item",
+	build_name_override = "fence_gate_rose",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) fence_gate_item_init_fn(inst, "fence_gate_rose", skin_custom) end,
+	skin_tags = { },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("fencegate_shell_item",
@@ -4876,6 +5587,37 @@ table.insert(prefs, CreatePrefabSkin("fencegate_victorianbronze_item",
 	init_fn = function(inst, skin_custom) fence_gate_item_init_fn(inst, "fence_gate_victorianbronze", skin_custom) end,
 	skin_tags = { },
 	release_group = 113,
+}))
+
+table.insert(prefs, CreatePrefabSkin("firepit_advent",
+{
+	base_prefab = "firepit",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst) firepit_init_fn(inst, "firepit_advent", Vector3(0, -30, 0)) end,
+	skin_tags = { "FIREPIT", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("firepit_baker",
+{
+	base_prefab = "firepit",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst) firepit_init_fn(inst, "firepit_baker", Vector3(0, -30, 0)) end,
+	skin_tags = { "FIREPIT", "CRAFTABLE", },
+	release_group = 187,
+}))
+
+table.insert(prefs, CreatePrefabSkin("firepit_chess",
+{
+	base_prefab = "firepit",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst) firepit_init_fn(inst, "firepit_chess", Vector3(0, -30, 0)) end,
+	skin_tags = { "FIREPIT", "CHESS", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("firepit_fanged",
@@ -4997,6 +5739,28 @@ table.insert(prefs, CreatePrefabSkin("firestaff_bee",
 	release_group = 27,
 }))
 
+table.insert(prefs, CreatePrefabSkin("firestaff_chess",
+{
+	base_prefab = "firestaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) firestaff_init_fn(inst, "firestaff_chess", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("firestaff_dessert",
+{
+	base_prefab = "firestaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) firestaff_init_fn(inst, "firestaff_dessert", skin_custom) end,
+	skin_tags = { },
+	release_group = 189,
+}))
+
 table.insert(prefs, CreatePrefabSkin("firestaff_flamelash",
 {
 	base_prefab = "firestaff",
@@ -5103,6 +5867,17 @@ table.insert(prefs, CreatePrefabSkin("firesuppressor_robot",
 	init_fn = function(inst, skin_custom) firesuppressor_init_fn(inst, "firesuppressor_robot", skin_custom) end,
 	skin_tags = { "FIRESUPPRESSOR", "YOTP", "CRAFTABLE", },
 	release_group = 80,
+}))
+
+table.insert(prefs, CreatePrefabSkin("firesuppressor_shadow",
+{
+	base_prefab = "firesuppressor",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) firesuppressor_init_fn(inst, "firesuppressor_shadow", skin_custom) end,
+	skin_tags = { "FIRESUPPRESSOR", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("fishbox_nautical",
@@ -5257,6 +6032,17 @@ table.insert(prefs, CreatePrefabSkin("footballhat_combathelm2",
 	release_group = 51,
 }))
 
+table.insert(prefs, CreatePrefabSkin("footballhat_dessert",
+{
+	base_prefab = "footballhat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) footballhat_init_fn(inst, "footballhat_dessert", skin_custom) end,
+	skin_tags = { "FOOTBALLHAT", "DESSERT", "CRAFTABLE", },
+	release_group = 189,
+}))
+
 table.insert(prefs, CreatePrefabSkin("footballhat_hockey",
 {
 	base_prefab = "footballhat",
@@ -5287,6 +6073,18 @@ table.insert(prefs, CreatePrefabSkin("footballhat_western",
 	init_fn = function(inst, skin_custom) footballhat_init_fn(inst, "footballhat_western", skin_custom) end,
 	skin_tags = { "FOOTBALLHAT", "WESTERN", "CRAFTABLE", },
 	release_group = 167,
+}))
+
+table.insert(prefs, CreatePrefabSkin("gemsocket_chess",
+{
+	base_prefab = "gemsocket",
+	type = "item",
+	build_name_override = "telebase_chess",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) gemsocket_init_fn(inst, "telebase_chess", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("gemsocket_crystal",
@@ -5448,6 +6246,16 @@ table.insert(prefs, CreatePrefabSkin("goggleshat_fedora",
 	release_group = 158,
 }))
 
+table.insert(prefs, CreatePrefabSkin("golden_farmhoe_advent",
+{
+	base_prefab = "golden_farm_hoe",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) golden_farm_hoe_init_fn(inst, "golden_farmhoe_advent", skin_custom) end,
+	skin_tags = { "ADVENT", "GOLDENFARMHOE", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("golden_farmhoe_garden",
 {
 	base_prefab = "golden_farm_hoe",
@@ -5468,6 +6276,16 @@ table.insert(prefs, CreatePrefabSkin("golden_farmhoe_invisible",
 	init_fn = function(inst, skin_custom) golden_farm_hoe_init_fn(inst, "golden_farmhoe_invisible", skin_custom) end,
 	skin_tags = { "INVISIBLE", "GOLDENFARMHOE", "CRAFTABLE", },
 	release_group = 117,
+}))
+
+table.insert(prefs, CreatePrefabSkin("goldenaxe_advent",
+{
+	base_prefab = "goldenaxe",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) goldenaxe_init_fn(inst, "goldenaxe_advent", skin_custom) end,
+	skin_tags = { "ADVENT", "GOLDENAXE", "CRAFTABLE", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("goldenaxe_invisible",
@@ -5492,6 +6310,16 @@ table.insert(prefs, CreatePrefabSkin("goldenaxe_northern",
 	release_group = 88,
 }))
 
+table.insert(prefs, CreatePrefabSkin("goldenpickaxe_advent",
+{
+	base_prefab = "goldenpickaxe",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) goldenpickaxe_init_fn(inst, "goldenpickaxe_advent", skin_custom) end,
+	skin_tags = { "ADVENT", "GOLDENPICKAXE", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("goldenpickaxe_invisible",
 {
 	base_prefab = "goldenpickaxe",
@@ -5514,6 +6342,16 @@ table.insert(prefs, CreatePrefabSkin("goldenpickaxe_northern",
 	release_group = 88,
 }))
 
+table.insert(prefs, CreatePrefabSkin("goldenpitchfork_advent",
+{
+	base_prefab = "goldenpitchfork",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) goldenpitchfork_init_fn(inst, "goldenpitchfork_advent", skin_custom) end,
+	skin_tags = { "GOLDENPITCHFORK", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("goldenpitchfork_invisible",
 {
 	base_prefab = "goldenpitchfork",
@@ -5523,6 +6361,16 @@ table.insert(prefs, CreatePrefabSkin("goldenpitchfork_invisible",
 	init_fn = function(inst, skin_custom) goldenpitchfork_init_fn(inst, "goldenpitchfork_invisible", skin_custom) end,
 	skin_tags = { "GOLDENPITCHFORK", "INVISIBLE", "CRAFTABLE", },
 	release_group = 136,
+}))
+
+table.insert(prefs, CreatePrefabSkin("goldenshovel_advent",
+{
+	base_prefab = "goldenshovel",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) goldenshovel_init_fn(inst, "goldenshovel_advent", skin_custom) end,
+	skin_tags = { "ADVENT", "GOLDENSHOVEL", "CRAFTABLE", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("goldenshovel_invisible",
@@ -5653,6 +6501,17 @@ table.insert(prefs, CreatePrefabSkin("greenstaff_an",
 	release_group = 142,
 }))
 
+table.insert(prefs, CreatePrefabSkin("greenstaff_chess",
+{
+	base_prefab = "greenstaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) greenstaff_init_fn(inst, "greenstaff_chess", skin_custom) end,
+	skin_tags = { "CHESS", "GREENSTAFF", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("greenstaff_clockwork",
 {
 	base_prefab = "greenstaff",
@@ -5672,6 +6531,27 @@ table.insert(prefs, CreatePrefabSkin("greenstaff_planet",
 	init_fn = function(inst, skin_custom) greenstaff_init_fn(inst, "greenstaff_planet", skin_custom) end,
 	skin_tags = { "GREENSTAFF", "PLANETS", "CRAFTABLE", },
 	release_group = 171,
+}))
+
+table.insert(prefs, CreatePrefabSkin("hambat_dessert",
+{
+	base_prefab = "hambat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) hambat_init_fn(inst, "hambat_dessert", skin_custom) end,
+	skin_tags = { "HAMBAT", "DESSERT", "CRAFTABLE", },
+	release_group = 189,
+}))
+
+table.insert(prefs, CreatePrefabSkin("hambat_frozen",
+{
+	base_prefab = "hambat",
+	type = "item",
+	rarity = "ProofOfPurchase",
+	init_fn = function(inst, skin_custom) hambat_init_fn(inst, "hambat_frozen", skin_custom) end,
+	skin_tags = { "HAMBAT", "CRAFTABLE", },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("hambat_nautical",
@@ -5894,6 +6774,16 @@ table.insert(prefs, CreatePrefabSkin("hat_hutch_costumep",
 	granted_items = { "researchlab4_hutch_costumep", },
 }))
 
+table.insert(prefs, CreatePrefabSkin("hat_ice_pengulls",
+{
+	base_prefab = "icehat",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) icehat_init_fn(inst, "hat_ice_pengulls", skin_custom) end,
+	skin_tags = { "ICEHAT", "CRAFTABLE", },
+	release_group = 181,
+}))
+
 table.insert(prefs, CreatePrefabSkin("hat_ice_shark",
 {
 	base_prefab = "icehat",
@@ -5924,6 +6814,16 @@ table.insert(prefs, CreatePrefabSkin("hat_woodcarved_swamp",
 	init_fn = function(inst, skin_custom) woodcarvedhat_init_fn(inst, "hat_woodcarved_swamp", skin_custom) end,
 	skin_tags = { "WOODCARVEDHAT", "SWAMP", "CRAFTABLE", },
 	release_group = 171,
+}))
+
+table.insert(prefs, CreatePrefabSkin("hatbat_bosscorpse_vampire",
+{
+	base_prefab = "bat_bosscorpsehat",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) bat_bosscorpsehat_init_fn(inst, "hatbat_bosscorpse_vampire", skin_custom) end,
+	skin_tags = { "HATBATBOSSCORPSE", "CRAFTABLE", },
+	release_group = 187,
 }))
 
 table.insert(prefs, CreatePrefabSkin("heatrock_fantasy",
@@ -6255,6 +7155,17 @@ table.insert(prefs, CreatePrefabSkin("hivehat_joker",
 	release_group = 166,
 }))
 
+table.insert(prefs, CreatePrefabSkin("hivehat_shadow",
+{
+	base_prefab = "hivehat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) hivehat_init_fn(inst, "hivehat_shadow", skin_custom) end,
+	skin_tags = { "HIVEHAT", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("hutch_fantasy",
 {
 	base_prefab = "hutch",
@@ -6301,6 +7212,18 @@ table.insert(prefs, CreatePrefabSkin("hutch_swamp",
 	skin_tags = { "SWAMP", "HUTCH", "CRAFTABLE", },
 	release_group = 171,
 	granted_items = { "hutch_fishbowl_swamp", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("icebox_advent",
+{
+	base_prefab = "icebox",
+	type = "item",
+	rarity = "Loyal",
+	prefabs = { "icebox_advent_fx", },
+	init_fn = function(inst, skin_custom) icebox_init_fn(inst, "icebox_advent", skin_custom) end,
+	skin_tags = { "ADVENT", "ICEBOX", "CRAFTABLE", },
+	fx_prefab = { "icebox_advent_fx", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("icebox_coffin",
@@ -6386,6 +7309,28 @@ table.insert(prefs, CreatePrefabSkin("icestaff_bee",
 	init_fn = function(inst, skin_custom) icestaff_init_fn(inst, "icestaff_bee", skin_custom) end,
 	skin_tags = { },
 	release_group = 27,
+}))
+
+table.insert(prefs, CreatePrefabSkin("icestaff_chess",
+{
+	base_prefab = "icestaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) icestaff_init_fn(inst, "icestaff_chess", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("icestaff_dessert",
+{
+	base_prefab = "icestaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) icestaff_init_fn(inst, "icestaff_dessert", skin_custom) end,
+	skin_tags = { },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("icestaff_gungnir",
@@ -6488,6 +7433,16 @@ table.insert(prefs, CreatePrefabSkin("insanityrock_gothic",
 	release_group = 136,
 }))
 
+table.insert(prefs, CreatePrefabSkin("king_cane_scorpion",
+{
+	base_prefab = "king_cane",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) king_cane_init_fn(inst, "king_cane_scorpion", skin_custom) end,
+	skin_tags = { "KINGCANE", "CRAFTABLE", },
+	release_group = 187,
+}))
+
 table.insert(prefs, CreatePrefabSkin("kitten_black",
 {
 	base_prefab = "critter_kitten",
@@ -6553,6 +7508,17 @@ table.insert(prefs, CreatePrefabSkin("krampus_sack_garden",
 	init_fn = function(inst, skin_custom) krampus_sack_init_fn(inst, "krampus_sack_garden", skin_custom) end,
 	skin_tags = { "KRAMPUS_SACK", "COTTAGE", "CRAFTABLE", },
 	release_group = 156,
+}))
+
+table.insert(prefs, CreatePrefabSkin("krampus_sack_shadow",
+{
+	base_prefab = "krampus_sack",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) krampus_sack_init_fn(inst, "krampus_sack_shadow", skin_custom) end,
+	skin_tags = { "KRAMPUS_SACK", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("krampus_sack_voidbag",
@@ -6645,6 +7611,19 @@ table.insert(prefs, CreatePrefabSkin("lantern_crystal",
 	skin_tags = { "LANTERN", "CRYSTAL", "CRAFTABLE", },
 	fx_prefab = { "lantern_crystal_fx_held", "lantern_crystal_fx_ground", },
 	release_group = 95,
+}))
+
+table.insert(prefs, CreatePrefabSkin("lantern_dessert",
+{
+	base_prefab = "lantern",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	prefabs = { "lantern_dessert_fx_held", "lantern_dessert_fx_ground", },
+	init_fn = function(inst) lantern_init_fn(inst, "lantern_dessert", { "glowflake", "lantern_dessert_fx" }, Vector3(67, -7, 0)) end,
+	skin_tags = { "LANTERN", "DESSERT", "CRAFTABLE", },
+	fx_prefab = { "lantern_dessert_fx_held", "lantern_dessert_fx_ground", },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("lantern_flower",
@@ -7009,6 +7988,17 @@ table.insert(prefs, CreatePrefabSkin("magician_chest_shadow",
 	release_group = 155,
 }))
 
+table.insert(prefs, CreatePrefabSkin("magician_chest_shadow_resurrected",
+{
+	base_prefab = "magician_chest",
+	type = "item",
+	build_name_override = "magician_chest_shadow",
+	rarity = "Resurrected",
+	init_fn = function(inst, skin_custom) magician_chest_init_fn(inst, "magician_chest_shadow", skin_custom) end,
+	skin_tags = { "MAGICIAN_CHEST", "CRAFTABLE", },
+	release_group = 180,
+}))
+
 table.insert(prefs, CreatePrefabSkin("mast_crabking",
 {
 	base_prefab = "mast",
@@ -7181,6 +8171,29 @@ table.insert(prefs, CreatePrefabSkin("mast_rose_item",
 	init_fn = function(inst, skin_custom) mast_item_init_fn(inst, "mast_rose", skin_custom) end,
 	skin_tags = { },
 	release_group = 72,
+}))
+
+table.insert(prefs, CreatePrefabSkin("mast_shadow",
+{
+	base_prefab = "mast",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) mast_init_fn(inst, "mast_shadow", skin_custom) end,
+	skin_tags = { "MAST", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("mast_shadow_item",
+{
+	base_prefab = "mast_item",
+	type = "item",
+	build_name_override = "mast_shadow",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) mast_item_init_fn(inst, "mast_shadow", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("mastupgrade_lightningrod_item_nautical",
@@ -7441,6 +8454,73 @@ table.insert(prefs, CreatePrefabSkin("minerhat_western",
 	release_group = 167,
 }))
 
+table.insert(prefs, CreatePrefabSkin("minisign_advent",
+{
+	base_prefab = "minisign",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst) minisign_init_fn(inst, "minisign_advent", "sign_mini_advent" ) end,
+	skin_tags = { "ADVENT", "MINISIGN", "CRAFTABLE", },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("minisign_advent_drawn",
+{
+	base_prefab = "minisign_drawn",
+	type = "item",
+	build_name_override = "minisign_advent",
+	rarity = "Loyal",
+	init_fn = function(inst) minisign_drawn_init_fn(inst, "minisign_advent", "sign_mini_advent" ) end,
+	skin_tags = { },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("minisign_advent_item",
+{
+	base_prefab = "minisign_item",
+	type = "item",
+	build_name_override = "minisign_advent",
+	rarity = "Loyal",
+	init_fn = function(inst) minisign_item_init_fn(inst, "minisign_advent", "sign_mini_advent" ) end,
+	skin_tags = { },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("minisign_cawnival",
+{
+	base_prefab = "minisign",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst) minisign_init_fn(inst, "minisign_cawnival", "sign_mini_cawnival" ) end,
+	skin_tags = { "CAWNIVAL", "MINISIGN", "CRAFTABLE", },
+	release_group = 183,
+}))
+
+table.insert(prefs, CreatePrefabSkin("minisign_cawnival_drawn",
+{
+	base_prefab = "minisign_drawn",
+	type = "item",
+	build_name_override = "minisign_cawnival",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst) minisign_drawn_init_fn(inst, "minisign_cawnival", "sign_mini_cawnival" ) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
+table.insert(prefs, CreatePrefabSkin("minisign_cawnival_item",
+{
+	base_prefab = "minisign_item",
+	type = "item",
+	build_name_override = "minisign_cawnival",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst) minisign_item_init_fn(inst, "minisign_cawnival", "sign_mini_cawnival" ) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
 table.insert(prefs, CreatePrefabSkin("minisign_fantasy",
 {
 	base_prefab = "minisign",
@@ -7693,6 +8773,18 @@ table.insert(prefs, CreatePrefabSkin("moondial_an",
 	release_group = 158,
 }))
 
+table.insert(prefs, CreatePrefabSkin("moonstaff_chess",
+{
+	base_prefab = "opalstaff",
+	type = "item",
+	build_name_override = "starstaff_chess",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) opalstaff_init_fn(inst, "starstaff_chess", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("moonstaff_crystal",
 {
 	base_prefab = "opalstaff",
@@ -7837,6 +8929,17 @@ table.insert(prefs, CreatePrefabSkin("mushroom_light_an",
 	release_group = 140,
 }))
 
+table.insert(prefs, CreatePrefabSkin("mushroom_light_cawnival",
+{
+	base_prefab = "mushroom_light",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) mushroom_light_init_fn(inst, "mushroom_light_cawnival", skin_custom) end,
+	skin_tags = { "MUSHROOM_LIGHT", "CAWNIVAL", "CRAFTABLE", },
+	release_group = 183,
+}))
+
 table.insert(prefs, CreatePrefabSkin("mushroom_light_festive",
 {
 	base_prefab = "mushroom_light",
@@ -7915,6 +9018,19 @@ table.insert(prefs, CreatePrefabSkin("nightsword_curve",
 	skin_tags = { "NIGHTSWORD", "CRAFTABLE", },
 	fx_prefab = { "nightsword_curve_fx", },
 	release_group = 95,
+}))
+
+table.insert(prefs, CreatePrefabSkin("nightsword_dessert",
+{
+	base_prefab = "nightsword",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	prefabs = { "nightsword_dessert_fx", },
+	init_fn = function(inst, skin_custom) nightsword_init_fn(inst, "nightsword_dessert", skin_custom) end,
+	skin_tags = { "DESSERT", "NIGHTSWORD", "CRAFTABLE", },
+	fx_prefab = { "nightsword_dessert_fx", },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("nightsword_lightsbane",
@@ -8091,6 +9207,19 @@ table.insert(prefs, CreatePrefabSkin("orangestaff_candycane",
 	release_group = 82,
 }))
 
+table.insert(prefs, CreatePrefabSkin("orangestaff_chess",
+{
+	base_prefab = "orangestaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	prefabs = { "cane_chess_fx", },
+	init_fn = function(inst, skin_custom) orangestaff_init_fn(inst, "orangestaff_chess", skin_custom) end,
+	skin_tags = { },
+	fx_prefab = { "", "cane_chess_fx", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("orangestaff_harlequin",
 {
 	base_prefab = "orangestaff",
@@ -8175,6 +9304,16 @@ table.insert(prefs, CreatePrefabSkin("panflute_harlequin",
 	release_group = 116,
 }))
 
+table.insert(prefs, CreatePrefabSkin("panflute_insect",
+{
+	base_prefab = "panflute",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) panflute_init_fn(inst, "panflute_insect", skin_custom) end,
+	skin_tags = { "PANFLUTE", "CRAFTABLE", "INSECT", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("panflute_swamp",
 {
 	base_prefab = "panflute",
@@ -8184,6 +9323,16 @@ table.insert(prefs, CreatePrefabSkin("panflute_swamp",
 	init_fn = function(inst, skin_custom) panflute_init_fn(inst, "panflute_swamp", skin_custom) end,
 	skin_tags = { "PANFLUTE", "SWAMP", "CRAFTABLE", },
 	release_group = 171,
+}))
+
+table.insert(prefs, CreatePrefabSkin("parasol_polkadot",
+{
+	base_prefab = "grass_umbrella",
+	type = "item",
+	rarity = "ProofOfPurchase",
+	init_fn = function(inst, skin_custom) grass_umbrella_init_fn(inst, "parasol_polkadot", skin_custom) end,
+	skin_tags = { "GRASS_UMBRELLA", "CRAFTABLE", },
+	release_group = 184,
 }))
 
 table.insert(prefs, CreatePrefabSkin("parasol_spring",
@@ -8429,6 +9578,27 @@ table.insert(prefs, CreatePrefabSkin("piggyback_nose",
 	release_group = 88,
 }))
 
+table.insert(prefs, CreatePrefabSkin("piggyback_shadow",
+{
+	base_prefab = "piggyback",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) piggyback_init_fn(inst, "piggyback_shadow", skin_custom) end,
+	skin_tags = { "PIGGYBACK", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("pighouse_advent",
+{
+	base_prefab = "pighouse",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) pighouse_init_fn(inst, "pighouse_advent", skin_custom) end,
+	skin_tags = { "ADVENT", "PIGHOUSE", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("pighouse_cabin",
 {
 	base_prefab = "pighouse",
@@ -8451,6 +9621,17 @@ table.insert(prefs, CreatePrefabSkin("pighouse_gothic",
 	release_group = 129,
 }))
 
+table.insert(prefs, CreatePrefabSkin("pighouse_hallowed",
+{
+	base_prefab = "pighouse",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) pighouse_init_fn(inst, "pighouse_hallowed", skin_custom) end,
+	skin_tags = { "HALLOWED", "PIGHOUSE", "CRAFTABLE", },
+	release_group = 187,
+}))
+
 table.insert(prefs, CreatePrefabSkin("pighouse_logcabin",
 {
 	base_prefab = "pighouse",
@@ -8462,6 +9643,16 @@ table.insert(prefs, CreatePrefabSkin("pighouse_logcabin",
 	release_group = 73,
 }))
 
+table.insert(prefs, CreatePrefabSkin("pitchfork_fork",
+{
+	base_prefab = "pitchfork",
+	type = "item",
+	rarity = "ProofOfPurchase",
+	init_fn = function(inst, skin_custom) pitchfork_init_fn(inst, "pitchfork_fork", skin_custom) end,
+	skin_tags = { "PITCHFORK", "CRAFTABLE", },
+	release_group = 184,
+}))
+
 table.insert(prefs, CreatePrefabSkin("pitchfork_invisible",
 {
 	base_prefab = "pitchfork",
@@ -8471,6 +9662,17 @@ table.insert(prefs, CreatePrefabSkin("pitchfork_invisible",
 	init_fn = function(inst, skin_custom) pitchfork_init_fn(inst, "pitchfork_invisible", skin_custom) end,
 	skin_tags = { "PITCHFORK", "INVISIBLE", "CRAFTABLE", },
 	release_group = 117,
+}))
+
+table.insert(prefs, CreatePrefabSkin("pitchfork_rose",
+{
+	base_prefab = "pitchfork",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) pitchfork_init_fn(inst, "pitchfork_rose", skin_custom) end,
+	skin_tags = { "PITCHFORK", "CRAFTABLE", "ROSE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("portable_blender_porcelain",
@@ -8749,6 +9951,37 @@ table.insert(prefs, CreatePrefabSkin("portable_spicer_survivor_item",
 	release_group = 164,
 }))
 
+table.insert(prefs, CreatePrefabSkin("pottedfern_advent",
+{
+	base_prefab = "pottedfern",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) pottedfern_init_fn(inst, "pottedfern_advent", skin_custom) end,
+	skin_tags = { "POTTEDFERN", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+	granted_items = { "pottedfern_advent2", "pottedfern_advent3", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("pottedfern_advent2",
+{
+	base_prefab = "pottedfern",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) pottedfern_init_fn(inst, "pottedfern_advent2", skin_custom) end,
+	skin_tags = { "POTTEDFERN", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("pottedfern_advent3",
+{
+	base_prefab = "pottedfern",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) pottedfern_init_fn(inst, "pottedfern_advent3", skin_custom) end,
+	skin_tags = { "POTTEDFERN", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("pottedfern_cotl",
 {
 	base_prefab = "pottedfern",
@@ -8978,6 +10211,16 @@ table.insert(prefs, CreatePrefabSkin("puppy_winter_builder",
 	release_group = 22,
 }))
 
+table.insert(prefs, CreatePrefabSkin("queen_torch_lotus",
+{
+	base_prefab = "queen_torch",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) queen_torch_init_fn(inst, "queen_torch_lotus", skin_custom) end,
+	skin_tags = { "QUEENTORCH", "CRAFTABLE", },
+	release_group = 187,
+}))
+
 table.insert(prefs, CreatePrefabSkin("rabbithouse_carrat",
 {
 	base_prefab = "rabbithouse",
@@ -9131,6 +10374,16 @@ table.insert(prefs, CreatePrefabSkin("razor_straight",
 	release_group = 107,
 }))
 
+table.insert(prefs, CreatePrefabSkin("record_advent",
+{
+	base_prefab = "record",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst) record_init_fn(inst, "record_advent", "dontstarve/music/gramaphone_wintersfeast2026") end,
+	skin_tags = { "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("record_creepyforest",
 {
 	base_prefab = "record",
@@ -9193,6 +10446,17 @@ table.insert(prefs, CreatePrefabSkin("researchlab2_alchemytable",
 	release_group = 125,
 }))
 
+table.insert(prefs, CreatePrefabSkin("researchlab2_chess",
+{
+	base_prefab = "researchlab2",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) researchlab2_init_fn(inst, "researchlab2_chess", skin_custom) end,
+	skin_tags = { "CHESS", "ALCHEMY", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("researchlab2_crystal",
 {
 	base_prefab = "researchlab2",
@@ -9235,6 +10499,17 @@ table.insert(prefs, CreatePrefabSkin("researchlab2_science",
 	init_fn = function(inst, skin_custom) researchlab2_init_fn(inst, "researchlab2_science", skin_custom) end,
 	skin_tags = { "ALCHEMY", "CRAFTABLE", },
 	release_group = 155,
+}))
+
+table.insert(prefs, CreatePrefabSkin("researchlab2_science_resurrected",
+{
+	base_prefab = "researchlab2",
+	type = "item",
+	build_name_override = "researchlab2_science",
+	rarity = "Resurrected",
+	init_fn = function(inst, skin_custom) researchlab2_init_fn(inst, "researchlab2_science", skin_custom) end,
+	skin_tags = { "ALCHEMY", "CRAFTABLE", },
+	release_group = 180,
 }))
 
 table.insert(prefs, CreatePrefabSkin("researchlab3_adventure",
@@ -9430,6 +10705,39 @@ table.insert(prefs, CreatePrefabSkin("researchlab4_merchant",
 	release_group = 125,
 }))
 
+table.insert(prefs, CreatePrefabSkin("researchlab4_minigolf_green",
+{
+	base_prefab = "researchlab4",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) researchlab4_init_fn(inst, "researchlab4_minigolf_green", skin_custom) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
+table.insert(prefs, CreatePrefabSkin("researchlab4_minigolf_purple",
+{
+	base_prefab = "researchlab4",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) researchlab4_init_fn(inst, "researchlab4_minigolf_purple", skin_custom) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
+table.insert(prefs, CreatePrefabSkin("researchlab4_minigolf_red",
+{
+	base_prefab = "researchlab4",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) researchlab4_init_fn(inst, "researchlab4_minigolf_red", skin_custom) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
 table.insert(prefs, CreatePrefabSkin("researchlab4_tophat_circus",
 {
 	base_prefab = "researchlab4",
@@ -9492,6 +10800,17 @@ table.insert(prefs, CreatePrefabSkin("researchlab4_witch_pyre",
 	init_fn = function(inst, skin_custom) researchlab4_init_fn(inst, "researchlab4_witch_pyre", skin_custom) end,
 	skin_tags = { },
 	release_group = 50,
+}))
+
+table.insert(prefs, CreatePrefabSkin("researchlab_chess",
+{
+	base_prefab = "researchlab",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) researchlab_init_fn(inst, "researchlab_chess", skin_custom) end,
+	skin_tags = { "SCIENCEMACHINE", "CHESS", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("researchlab_gothic",
@@ -9784,6 +11103,17 @@ table.insert(prefs, CreatePrefabSkin("round_table_handmade",
 	release_group = 148,
 }))
 
+table.insert(prefs, CreatePrefabSkin("round_table_rose",
+{
+	base_prefab = "wood_table_round",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wood_table_round_init_fn(inst, "round_table_rose", skin_custom) end,
+	skin_tags = { "WOOD_TABLE_ROUND", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("round_table_western",
 {
 	base_prefab = "wood_table_round",
@@ -9816,6 +11146,17 @@ table.insert(prefs, CreatePrefabSkin("ruins_bat_arcane",
 	release_group = 142,
 }))
 
+table.insert(prefs, CreatePrefabSkin("ruins_bat_chess",
+{
+	base_prefab = "ruins_bat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) ruins_bat_init_fn(inst, "ruins_bat_chess", skin_custom) end,
+	skin_tags = { "RUINS_BAT", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("ruins_bat_heavy",
 {
 	base_prefab = "ruins_bat",
@@ -9846,6 +11187,17 @@ table.insert(prefs, CreatePrefabSkin("ruinshat_arcane",
 	init_fn = function(inst, skin_custom) ruinshat_init_fn(inst, "ruinshat_arcane", skin_custom) end,
 	skin_tags = { "YOTC", "RUINSHAT", "CRAFTABLE", },
 	release_group = 88,
+}))
+
+table.insert(prefs, CreatePrefabSkin("ruinshat_chess",
+{
+	base_prefab = "ruinshat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) ruinshat_init_fn(inst, "ruinshat_chess", skin_custom) end,
+	skin_tags = { "CHESS", "RUINSHAT", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("ruinsrelic_chair_tesla",
@@ -9897,6 +11249,26 @@ table.insert(prefs, CreatePrefabSkin("saddle_basic_yotbalt",
 	init_fn = function(inst, skin_custom) saddle_basic_init_fn(inst, "saddle_basic_yotb", skin_custom) end,
 	skin_tags = { "SADDLE_BASIC", "CRAFTABLE", },
 	release_group = 128,
+}))
+
+table.insert(prefs, CreatePrefabSkin("saddle_race_advent",
+{
+	base_prefab = "saddle_race",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) saddle_race_init_fn(inst, "saddle_race_advent", skin_custom) end,
+	skin_tags = { "SADDLE_RACE", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("saddle_war_advent",
+{
+	base_prefab = "saddle_war",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) saddle_war_init_fn(inst, "saddle_war_advent", skin_custom) end,
+	skin_tags = { "SADDLE_WAR", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
 }))
 
 table.insert(prefs, CreatePrefabSkin("saltbox_kitchen",
@@ -9961,6 +11333,17 @@ table.insert(prefs, CreatePrefabSkin("sanityrock_gothic",
 	init_fn = function(inst, skin_custom) sanityrock_init_fn(inst, "sanityrock_gothic", skin_custom) end,
 	skin_tags = { "SANITYROCK", "GOTHIC", "CRAFTABLE", },
 	release_group = 136,
+}))
+
+table.insert(prefs, CreatePrefabSkin("sculptingtable_chess",
+{
+	base_prefab = "sculptingtable",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) sculptingtable_init_fn(inst, "sculptingtable_chess", skin_custom) end,
+	skin_tags = { "SCULPTINGTABLE", "CHESS", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("sculptingtable_gothic",
@@ -10070,6 +11453,27 @@ table.insert(prefs, CreatePrefabSkin("shovel_northern",
 	init_fn = function(inst, skin_custom) shovel_init_fn(inst, "shovel_northern", skin_custom) end,
 	skin_tags = { "YOTC", "SHOVEL", "CRAFTABLE", },
 	release_group = 86,
+}))
+
+table.insert(prefs, CreatePrefabSkin("shovel_rose",
+{
+	base_prefab = "shovel",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) shovel_init_fn(inst, "shovel_rose", skin_custom) end,
+	skin_tags = { "SHOVEL", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
+table.insert(prefs, CreatePrefabSkin("shovel_spoon",
+{
+	base_prefab = "shovel",
+	type = "item",
+	rarity = "ProofOfPurchase",
+	init_fn = function(inst, skin_custom) shovel_init_fn(inst, "shovel_spoon", skin_custom) end,
+	skin_tags = { "SHOVEL", "CRAFTABLE", },
+	release_group = 184,
 }))
 
 table.insert(prefs, CreatePrefabSkin("shovel_victorian",
@@ -10434,6 +11838,30 @@ table.insert(prefs, CreatePrefabSkin("spear_bee",
 	granted_items = { "firestaff_bee", "icestaff_bee", },
 }))
 
+table.insert(prefs, CreatePrefabSkin("spear_chess",
+{
+	base_prefab = "spear",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) spear_init_fn(inst, "spear_chess", skin_custom) end,
+	skin_tags = { "SPEAR", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+	granted_items = { "firestaff_chess", "icestaff_chess", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("spear_dessert",
+{
+	base_prefab = "spear",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) spear_init_fn(inst, "spear_dessert", skin_custom) end,
+	skin_tags = { "SPEAR", "DESSERT", "CRAFTABLE", },
+	release_group = 189,
+	granted_items = { "firestaff_dessert", "icestaff_dessert", },
+}))
+
 table.insert(prefs, CreatePrefabSkin("spear_forge_gungnir",
 {
 	base_prefab = "spear",
@@ -10711,6 +12139,17 @@ table.insert(prefs, CreatePrefabSkin("spicepack_survivor",
 	release_group = 164,
 }))
 
+table.insert(prefs, CreatePrefabSkin("stagehand_advent",
+{
+	base_prefab = "stagehand",
+	type = "item",
+	build_name_override = "endtable_advent",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) stagehand_init_fn(inst, "endtable_advent", skin_custom) end,
+	skin_tags = { },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("stagehand_carpet",
 {
 	base_prefab = "stagehand",
@@ -10744,6 +12183,18 @@ table.insert(prefs, CreatePrefabSkin("stagehand_cawnival_alt",
 	release_group = 129,
 }))
 
+table.insert(prefs, CreatePrefabSkin("stagehand_chess",
+{
+	base_prefab = "stagehand",
+	type = "item",
+	build_name_override = "endtable_chess",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) stagehand_init_fn(inst, "endtable_chess", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("stagehand_dragonfly",
 {
 	base_prefab = "stagehand",
@@ -10764,6 +12215,18 @@ table.insert(prefs, CreatePrefabSkin("stagehand_vintage",
 	init_fn = function(inst, skin_custom) stagehand_init_fn(inst, "endtable_vintage", skin_custom) end,
 	skin_tags = { },
 	release_group = 122,
+}))
+
+table.insert(prefs, CreatePrefabSkin("starstaff_chess",
+{
+	base_prefab = "yellowstaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) yellowstaff_init_fn(inst, "starstaff_chess", skin_custom) end,
+	skin_tags = { "YELLOWSTAFF", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+	granted_items = { "moonstaff_chess", },
 }))
 
 table.insert(prefs, CreatePrefabSkin("starstaff_crystal",
@@ -10834,6 +12297,29 @@ table.insert(prefs, CreatePrefabSkin("steeringwheel_nautical_item",
 	release_group = 123,
 }))
 
+table.insert(prefs, CreatePrefabSkin("steeringwheel_shadow",
+{
+	base_prefab = "steeringwheel",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) steeringwheel_init_fn(inst, "steeringwheel_shadow", skin_custom) end,
+	skin_tags = { "STEERINGWHEEL", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("steeringwheel_shadow_item",
+{
+	base_prefab = "steeringwheel_item",
+	type = "item",
+	build_name_override = "steeringwheel_shadow",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) steeringwheel_item_init_fn(inst, "steeringwheel_shadow", skin_custom) end,
+	skin_tags = { },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("steeringwheel_tesla",
 {
 	base_prefab = "steeringwheel",
@@ -10876,6 +12362,17 @@ table.insert(prefs, CreatePrefabSkin("steeringwheel_wagstaff_item",
 	init_fn = function(inst, skin_custom) steeringwheel_item_init_fn(inst, "steeringwheel_wagstaff", skin_custom) end,
 	skin_tags = { },
 	release_group = 133,
+}))
+
+table.insert(prefs, CreatePrefabSkin("stone_chair_rose",
+{
+	base_prefab = "stone_chair",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) stone_chair_init_fn(inst, "stone_chair_rose", skin_custom) end,
+	skin_tags = { "STONE_CHAIR", "CRAFTABLE", "ROSE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("stone_chair_shell",
@@ -11010,6 +12507,17 @@ table.insert(prefs, CreatePrefabSkin("stonetable_round_victorianbronze",
 	release_group = 158,
 }))
 
+table.insert(prefs, CreatePrefabSkin("stonetable_square_rose",
+{
+	base_prefab = "stone_table_square",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) stone_table_square_init_fn(inst, "stonetable_square_rose", skin_custom) end,
+	skin_tags = { "STONE_TABLE_SQUARE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("stonetable_square_shell",
 {
 	base_prefab = "stone_table_square",
@@ -11112,6 +12620,16 @@ table.insert(prefs, CreatePrefabSkin("succulent_potted_bearclaw",
 	release_group = 158,
 }))
 
+table.insert(prefs, CreatePrefabSkin("succulent_potted_kleimug",
+{
+	base_prefab = "succulent_potted",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) succulent_potted_init_fn(inst, "succulent_potted_kleimug", skin_custom) end,
+	skin_tags = { "SUCCULENT_POTTED", "CRAFTABLE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("supertacklecontainer_shell",
 {
 	base_prefab = "supertacklecontainer",
@@ -11167,6 +12685,17 @@ table.insert(prefs, CreatePrefabSkin("tacklecontainer_shiny",
 	release_group = 176,
 }))
 
+table.insert(prefs, CreatePrefabSkin("telebase_chess",
+{
+	base_prefab = "telebase",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) telebase_init_fn(inst, "telebase_chess", skin_custom) end,
+	skin_tags = { "TELEBASE", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("telebase_crystal",
 {
 	base_prefab = "telebase",
@@ -11197,6 +12726,17 @@ table.insert(prefs, CreatePrefabSkin("telebase_mystical",
 	init_fn = function(inst, skin_custom) telebase_init_fn(inst, "telebase_mystical", skin_custom) end,
 	skin_tags = { "TELEBASE", "MYSTICAL", "CRAFTABLE", },
 	release_group = 167,
+}))
+
+table.insert(prefs, CreatePrefabSkin("telestaff_chess",
+{
+	base_prefab = "telestaff",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) telestaff_init_fn(inst, "telestaff_chess", skin_custom) end,
+	skin_tags = { "TELESTAFF", "CHESS", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("telestaff_crystal",
@@ -11264,6 +12804,17 @@ table.insert(prefs, CreatePrefabSkin("tent_beach",
 	release_group = 122,
 }))
 
+table.insert(prefs, CreatePrefabSkin("tent_chess",
+{
+	base_prefab = "tent",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) tent_init_fn(inst, "tent_chess", skin_custom) end,
+	skin_tags = { "TENT", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("tent_circus",
 {
 	base_prefab = "tent",
@@ -11304,6 +12855,28 @@ table.insert(prefs, CreatePrefabSkin("tent_spider",
 	init_fn = function(inst, skin_custom) tent_init_fn(inst, "tent_spider", skin_custom) end,
 	skin_tags = { "TENT", "HALLOWED", "CRAFTABLE", },
 	release_group = 173,
+}))
+
+table.insert(prefs, CreatePrefabSkin("thurible_chess",
+{
+	base_prefab = "thurible",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) thurible_init_fn(inst, "thurible_chess", skin_custom) end,
+	skin_tags = { "THURIBLE", "CHESS", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("thurible_shadow",
+{
+	base_prefab = "thurible",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) thurible_init_fn(inst, "thurible_shadow", skin_custom) end,
+	skin_tags = { "THURIBLE", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("tophat_chef",
@@ -11387,6 +12960,42 @@ table.insert(prefs, CreatePrefabSkin("tophat_merchant",
 	granted_items = { "researchlab4_merchant", },
 }))
 
+table.insert(prefs, CreatePrefabSkin("tophat_minigolf_green",
+{
+	base_prefab = "tophat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) tophat_init_fn(inst, "tophat_minigolf_green", skin_custom) end,
+	skin_tags = { "CAWNIVAL", "TOPHAT", "CRAFTABLE", },
+	release_group = 183,
+	granted_items = { "researchlab4_minigolf_green", "walrushat_minigolf_green", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("tophat_minigolf_purple",
+{
+	base_prefab = "tophat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) tophat_init_fn(inst, "tophat_minigolf_purple", skin_custom) end,
+	skin_tags = { "CAWNIVAL", "TOPHAT", "CRAFTABLE", },
+	release_group = 183,
+	granted_items = { "researchlab4_minigolf_purple", "walrushat_minigolf_purple", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("tophat_minigolf_red",
+{
+	base_prefab = "tophat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) tophat_init_fn(inst, "tophat_minigolf_red", skin_custom) end,
+	skin_tags = { "CAWNIVAL", "TOPHAT", "CRAFTABLE", },
+	release_group = 183,
+	granted_items = { "researchlab4_minigolf_red", "walrushat_minigolf_red", },
+}))
+
 table.insert(prefs, CreatePrefabSkin("tophat_spiked",
 {
 	base_prefab = "tophat",
@@ -11435,6 +13044,18 @@ table.insert(prefs, CreatePrefabSkin("tophat_wizard",
 	granted_items = { "researchlab4_tophat_wizard", },
 }))
 
+table.insert(prefs, CreatePrefabSkin("torch_advent",
+{
+	base_prefab = "torch",
+	type = "item",
+	rarity = "Loyal",
+	prefabs = { "torchfire_advent", },
+	init_fn = function(inst, skin_custom) torch_init_fn(inst, "torch_advent", skin_custom) end,
+	skin_tags = { "ADVENT", "TORCH", "CRAFTABLE", },
+	fx_prefab = { "torchfire_advent", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("torch_barber",
 {
 	base_prefab = "torch",
@@ -11471,6 +13092,19 @@ table.insert(prefs, CreatePrefabSkin("torch_carrat_alt",
 	skin_tags = { "YOTC", "TORCH", "CRAFTABLE", },
 	fx_prefab = { "torchfire_carrat", },
 	release_group = 114,
+}))
+
+table.insert(prefs, CreatePrefabSkin("torch_cawnival",
+{
+	base_prefab = "torch",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	prefabs = { "torchfire_cawnival", },
+	init_fn = function(inst, skin_custom) torch_init_fn(inst, "torch_cawnival", skin_custom) end,
+	skin_tags = { "CAWNIVAL", "TORCH", "CRAFTABLE", },
+	fx_prefab = { "torchfire_cawnival", },
+	release_group = 183,
 }))
 
 table.insert(prefs, CreatePrefabSkin("torch_nautical",
@@ -12215,6 +13849,28 @@ table.insert(prefs, CreatePrefabSkin("umbrella_spider",
 	release_group = 50,
 }))
 
+table.insert(prefs, CreatePrefabSkin("voidclothhat_ribbon",
+{
+	base_prefab = "voidclothhat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) voidclothhat_init_fn(inst, "voidclothhat_ribbon", skin_custom) end,
+	skin_tags = { "VOIDCLOTHHAT", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("voidclothhat_spooky",
+{
+	base_prefab = "voidclothhat",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) voidclothhat_init_fn(inst, "voidclothhat_spooky", skin_custom) end,
+	skin_tags = { "VOIDCLOTHHAT", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("w_radio_basic",
 {
 	base_prefab = "w_radio",
@@ -12233,6 +13889,16 @@ table.insert(prefs, CreatePrefabSkin("wagdrone_rolling_fancy",
 	init_fn = function(inst, skin_custom) wagdrone_rolling_init_fn(inst, "wagdrone_rolling_fancy", skin_custom) end,
 	skin_tags = { "WAGDRONE_ROLLING", },
 	release_group = 167,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wagdrone_rolling_fire",
+{
+	base_prefab = "wagdrone_rolling",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) wagdrone_rolling_init_fn(inst, "wagdrone_rolling_fire", skin_custom) end,
+	skin_tags = { "WAGDRONE_ROLLING", },
+	release_group = 185,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wagdrone_rolling_spikey",
@@ -12278,6 +13944,18 @@ table.insert(prefs, CreatePrefabSkin("walkingplank_pirate_skin",
 	init_fn = function(inst, skin_custom) walkingplank_init_fn(inst, "boat_pirate_skin", skin_custom) end,
 	skin_tags = { "WALKINGPLANK", "PIRATE", "CRAFTABLE", },
 	release_group = 156,
+}))
+
+table.insert(prefs, CreatePrefabSkin("walkingplank_shadow",
+{
+	base_prefab = "walkingplank",
+	type = "item",
+	build_name_override = "boat_shadow",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) walkingplank_init_fn(inst, "boat_shadow", skin_custom) end,
+	skin_tags = { "WALKINGPLANK", "SHADOW", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("walkingplank_tesla",
@@ -12345,6 +14023,29 @@ table.insert(prefs, CreatePrefabSkin("wall_hay_cornitem",
 	init_fn = function(inst, skin_custom) wall_hay_item_init_fn(inst, "wall_hay_corn", skin_custom) end,
 	skin_tags = { },
 	release_group = 159,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wall_hay_hallowed",
+{
+	base_prefab = "wall_hay",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wall_hay_init_fn(inst, "wall_hay_hallowed", skin_custom) end,
+	skin_tags = { "WALL_HAY", "HALLOWED", "CRAFTABLE", },
+	release_group = 187,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wall_hay_halloweditem",
+{
+	base_prefab = "wall_hay_item",
+	type = "item",
+	build_name_override = "wall_hay_hallowed",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wall_hay_item_init_fn(inst, "wall_hay_hallowed", skin_custom) end,
+	skin_tags = { },
+	release_group = 187,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wall_moonrock_victorian",
@@ -12570,6 +14271,29 @@ table.insert(prefs, CreatePrefabSkin("wall_stone_gothicitem",
 	release_group = 129,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wall_stone_rose",
+{
+	base_prefab = "wall_stone",
+	type = "item",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wall_stone_init_fn(inst, "wall_stone_rose", skin_custom) end,
+	skin_tags = { "WALL_STONE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wall_stone_roseitem",
+{
+	base_prefab = "wall_stone_item",
+	type = "item",
+	build_name_override = "wall_stone_rose",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wall_stone_item_init_fn(inst, "wall_stone_rose", skin_custom) end,
+	skin_tags = { },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wall_stone_shell",
 {
 	base_prefab = "wall_stone",
@@ -12639,6 +14363,16 @@ table.insert(prefs, CreatePrefabSkin("wall_wood_ornateitem",
 	release_group = 134,
 }))
 
+table.insert(prefs, CreatePrefabSkin("walrushat_advent",
+{
+	base_prefab = "walrushat",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) walrushat_init_fn(inst, "walrushat_advent", skin_custom) end,
+	skin_tags = { "WALRUSHAT", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
 table.insert(prefs, CreatePrefabSkin("walrushat_blue",
 {
 	base_prefab = "walrushat",
@@ -12672,6 +14406,39 @@ table.insert(prefs, CreatePrefabSkin("walrushat_ceremonial",
 	release_group = 168,
 }))
 
+table.insert(prefs, CreatePrefabSkin("walrushat_minigolf_green",
+{
+	base_prefab = "walrushat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) walrushat_init_fn(inst, "walrushat_minigolf_green", skin_custom) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
+table.insert(prefs, CreatePrefabSkin("walrushat_minigolf_purple",
+{
+	base_prefab = "walrushat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) walrushat_init_fn(inst, "walrushat_minigolf_purple", skin_custom) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
+table.insert(prefs, CreatePrefabSkin("walrushat_minigolf_red",
+{
+	base_prefab = "walrushat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) walrushat_init_fn(inst, "walrushat_minigolf_red", skin_custom) end,
+	skin_tags = { },
+	release_group = 183,
+}))
+
 table.insert(prefs, CreatePrefabSkin("walrushat_party",
 {
 	base_prefab = "walrushat",
@@ -12680,6 +14447,18 @@ table.insert(prefs, CreatePrefabSkin("walrushat_party",
 	init_fn = function(inst, skin_custom) walrushat_init_fn(inst, "walrushat_party", skin_custom) end,
 	skin_tags = { "WALRUSHAT", "CRAFTABLE", },
 	release_group = 167,
+}))
+
+table.insert(prefs, CreatePrefabSkin("walter_20s",
+{
+	base_prefab = "walter",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "TWENTIES", "BASE", "WALTER", },
+	bigportrait_anim = { build = "bigportraits/walter_20s.xml", symbol = "walter_20s_oval.tex"},
+	skins = { ghost_skin = "ghost_walter", normal_skin = "walter_20s", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("walter_ancient",
@@ -12754,6 +14533,18 @@ table.insert(prefs, CreatePrefabSkin("walter_formal",
 	release_group = 98,
 }))
 
+table.insert(prefs, CreatePrefabSkin("walter_hazard",
+{
+	base_prefab = "walter",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_walter", normal_skin = "walter_hazard", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("walter_ice",
 {
 	base_prefab = "walter",
@@ -12799,6 +14590,18 @@ table.insert(prefs, CreatePrefabSkin("walter_none",
 	skin_tags = { "BASE", "WALTER", },
 	skins = { ghost_skin = "ghost_walter", normal_skin = "walter", },
 	release_group = 98,
+}))
+
+table.insert(prefs, CreatePrefabSkin("walter_pirate",
+{
+	base_prefab = "walter",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "PIRATE", "BASE", "WALTER", },
+	bigportrait_anim = { build = "bigportraits/walter_pirate.xml", symbol = "walter_pirate_oval.tex"},
+	skins = { ghost_skin = "ghost_walter", normal_skin = "walter_pirate", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("walter_rose",
@@ -12871,6 +14674,17 @@ table.insert(prefs, CreatePrefabSkin("walter_yule",
 	bigportrait_anim = { build = "bigportraits/walter_yule.xml", symbol = "walter_yule_oval.tex"},
 	skins = { ghost_skin = "ghost_walter", normal_skin = "walter_yule", },
 	release_group = 150,
+}))
+
+table.insert(prefs, CreatePrefabSkin("walterhat_20s",
+{
+	base_prefab = "walterhat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) walterhat_init_fn(inst, "walterhat_20s", skin_custom) end,
+	skin_tags = { "TWENTIES", "WALTERHAT", "CRAFTABLE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("walterhat_ancient",
@@ -12960,6 +14774,17 @@ table.insert(prefs, CreatePrefabSkin("walterhat_nature",
 	init_fn = function(inst, skin_custom) walterhat_init_fn(inst, "walterhat_nature", skin_custom) end,
 	skin_tags = { "VARG", "WALTERHAT", "CRAFTABLE", },
 	release_group = 121,
+}))
+
+table.insert(prefs, CreatePrefabSkin("walterhat_pirate",
+{
+	base_prefab = "walterhat",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) walterhat_init_fn(inst, "walterhat_pirate", skin_custom) end,
+	skin_tags = { "PIRATE", "WALTERHAT", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("walterhat_rose",
@@ -13086,6 +14911,19 @@ table.insert(prefs, CreatePrefabSkin("wanda_formal",
 	release_group = 123,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wanda_hazard",
+{
+	base_prefab = "wanda",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wanda_build", normal_skin = "wanda_hazard", old_skin = "wanda_hazard_old", young_skin = "wanda_hazard_young", },
+	has_alternate_for_skirt = { "wanda_hazard_old", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wanda_ice",
 {
 	base_prefab = "wanda",
@@ -13164,6 +15002,21 @@ table.insert(prefs, CreatePrefabSkin("wanda_none",
 	release_group = 123,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wanda_pirate",
+{
+	base_prefab = "wanda",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "PIRATE", "BASE", "WANDA", },
+	bigportrait_anim = { build = "bigportraits/wanda_pirate.xml", symbol = "wanda_pirate_oval.tex"},
+	skins = { ghost_skin = "ghost_wanda_build", normal_skin = "wanda_pirate", old_skin = "wanda_pirate_old", young_skin = "wanda_pirate_young", },
+	has_alternate_for_body = { "wanda_pirate_old", },
+	has_alternate_for_skirt = { "wanda_pirate_old", },
+	feet_cuff_size = { wanda_pirate_old = 1, wanda_pirate = 1, wanda_pirate_young = 1, },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wanda_rose",
 {
 	base_prefab = "wanda",
@@ -13209,6 +15062,36 @@ table.insert(prefs, CreatePrefabSkin("wanda_steampunk",
 	release_group = 123,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wanda_survivor",
+{
+	base_prefab = "wanda",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "SURVIVOR", "BASE", "WANDA", },
+	bigportrait_anim = { build = "bigportraits/wanda_survivor.xml", symbol = "wanda_survivor_oval.tex"},
+	skins = { ghost_skin = "ghost_wanda_build", normal_skin = "wanda_survivor", old_skin = "wanda_survivor_old", young_skin = "wanda_survivor_young", },
+	has_alternate_for_body = { "wanda_survivor_old", },
+	has_alternate_for_skirt = { "wanda_survivor_old", },
+	feet_cuff_size = { wanda_survivor = 1, wanda_survivor_old = 1, wanda_survivor_young = 1, },
+	release_group = 186,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wanda_victorian",
+{
+	base_prefab = "wanda",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "VICTORIAN", "BASE", "WANDA", },
+	bigportrait_anim = { build = "bigportraits/wanda_victorian.xml", symbol = "wanda_victorian_oval.tex"},
+	skins = { ghost_skin = "ghost_wanda_build", normal_skin = "wanda_victorian", old_skin = "wanda_victorian_old", young_skin = "wanda_victorian_young", },
+	has_alternate_for_body = { "wanda_victorian_old", },
+	has_alternate_for_skirt = { "wanda_victorian_old", },
+	feet_cuff_size = { wanda_victorian_old = 1, wanda_victorian_young = 1, wanda_victorian = 1, },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wanda_western",
 {
 	base_prefab = "wanda",
@@ -13222,6 +15105,21 @@ table.insert(prefs, CreatePrefabSkin("wanda_western",
 	has_alternate_for_skirt = { "wanda_western_old", },
 	feet_cuff_size = { wanda_western = 1, wanda_western_old = 1, wanda_western_young = 1, },
 	release_group = 167,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wanda_whiterabbit",
+{
+	base_prefab = "wanda",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "HALLOWED", "BASE", "WANDA", },
+	bigportrait_anim = { build = "bigportraits/wanda_whiterabbit.xml", symbol = "wanda_whiterabbit_oval.tex"},
+	skins = { ghost_skin = "ghost_wanda_build", normal_skin = "wanda_whiterabbit", old_skin = "wanda_whiterabbit_old", young_skin = "wanda_whiterabbit_young", },
+	has_alternate_for_body = { "wanda_whiterabbit_old", },
+	has_alternate_for_skirt = { "wanda_whiterabbit_old", },
+	feet_cuff_size = { wanda_whiterabbit = 1, wanda_whiterabbit_young = 1, wanda_whiterabbit_old = 1, },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wanda_yule",
@@ -13280,6 +15178,16 @@ table.insert(prefs, CreatePrefabSkin("wardrobe_heart",
 	init_fn = function(inst, skin_custom) wardrobe_init_fn(inst, "wardrobe_heart", skin_custom) end,
 	skin_tags = { "WARDROBE", "YOTP", "CRAFTABLE", },
 	release_group = 56,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wardrobe_insect",
+{
+	base_prefab = "wardrobe",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) wardrobe_init_fn(inst, "wardrobe_insect", skin_custom) end,
+	skin_tags = { "WARDROBE", "INSECT", "CRAFTABLE", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wardrobe_vine",
@@ -13384,6 +15292,18 @@ table.insert(prefs, CreatePrefabSkin("warly_formal",
 	bigportrait_anim = { build = "bigportraits/warly_formal.xml", symbol = "warly_formal_oval.tex"},
 	skins = { ghost_skin = "ghost_warly_build", normal_skin = "warly_formal", },
 	release_group = 148,
+}))
+
+table.insert(prefs, CreatePrefabSkin("warly_hazard",
+{
+	base_prefab = "warly",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_warly_build", normal_skin = "warly_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("warly_ice",
@@ -13517,6 +15437,16 @@ table.insert(prefs, CreatePrefabSkin("warly_yule",
 	release_group = 160,
 }))
 
+table.insert(prefs, CreatePrefabSkin("waterballoon_insect",
+{
+	base_prefab = "waterballoon",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) waterballoon_init_fn(inst, "waterballoon_insect", skin_custom) end,
+	skin_tags = { "WATERBALLOON", "CRAFTABLE", "INSECT", },
+	release_group = 184,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wateringcan_cactus",
 {
 	base_prefab = "wateringcan",
@@ -13638,6 +15568,18 @@ table.insert(prefs, CreatePrefabSkin("wathgrithr_deerclops_p",
 	release_group = 105,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wathgrithr_dessert",
+{
+	base_prefab = "wathgrithr",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "DESSERT", "BASE", "WATHGRITHR", },
+	bigportrait_anim = { build = "bigportraits/wathgrithr_dessert.xml", symbol = "wathgrithr_dessert_oval.tex"},
+	skins = { ghost_skin = "ghost_wathgrithr_build", normal_skin = "wathgrithr_dessert", },
+	release_group = 189,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wathgrithr_formal",
 {
 	base_prefab = "wathgrithr",
@@ -13672,6 +15614,18 @@ table.insert(prefs, CreatePrefabSkin("wathgrithr_gladiator",
 	bigportrait_anim = { build = "bigportraits/wathgrithr_gladiator.xml", symbol = "wathgrithr_gladiator_oval.tex"},
 	skins = { ghost_skin = "ghost_wathgrithr_build", normal_skin = "wathgrithr_gladiator", },
 	release_group = 32,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wathgrithr_hazard",
+{
+	base_prefab = "wathgrithr",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wathgrithr_build", normal_skin = "wathgrithr_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wathgrithr_ice",
@@ -14074,6 +16028,18 @@ table.insert(prefs, CreatePrefabSkin("waxwell_gladiator",
 	release_group = 32,
 }))
 
+table.insert(prefs, CreatePrefabSkin("waxwell_hazard",
+{
+	base_prefab = "waxwell",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_waxwell_build", normal_skin = "waxwell_hazard", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("waxwell_ice",
 {
 	base_prefab = "waxwell",
@@ -14308,6 +16274,18 @@ table.insert(prefs, CreatePrefabSkin("waxwell_victorian",
 	release_group = 43,
 }))
 
+table.insert(prefs, CreatePrefabSkin("waxwell_western",
+{
+	base_prefab = "waxwell",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "WESTERN", "BASE", "WAXWELL", },
+	bigportrait_anim = { build = "bigportraits/waxwell_western.xml", symbol = "waxwell_western_oval.tex"},
+	skins = { ghost_skin = "ghost_waxwell_build", normal_skin = "waxwell_western", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("waxwell_wizard",
 {
 	base_prefab = "waxwell",
@@ -14414,6 +16392,19 @@ table.insert(prefs, CreatePrefabSkin("webber_cook",
 	release_group = 43,
 }))
 
+table.insert(prefs, CreatePrefabSkin("webber_dessert",
+{
+	base_prefab = "webber",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "DESSERT", "BASE", "WEBBER", },
+	bigportrait_anim = { build = "bigportraits/webber_dessert.xml", symbol = "webber_dessert_oval.tex"},
+	skins = { ghost_skin = "ghost_webber_build", normal_skin = "webber_dessert", },
+	linked_beard = "webber_beard_dessert",
+	release_group = 189,
+}))
+
 table.insert(prefs, CreatePrefabSkin("webber_formal",
 {
 	base_prefab = "webber",
@@ -14457,6 +16448,18 @@ table.insert(prefs, CreatePrefabSkin("webber_gladiator",
 	has_alternate_for_body = { "webber_gladiator", },
 	linked_beard = "webber_beard_gladiator",
 	release_group = 32,
+}))
+
+table.insert(prefs, CreatePrefabSkin("webber_hazard",
+{
+	base_prefab = "webber",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_webber_build", normal_skin = "webber_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("webber_ice",
@@ -14768,6 +16771,18 @@ table.insert(prefs, CreatePrefabSkin("wendy_creepy",
 	release_group = 49,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wendy_dessert",
+{
+	base_prefab = "wendy",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "DESSERT", "BASE", "WENDY", },
+	bigportrait_anim = { build = "bigportraits/wendy_dessert.xml", symbol = "wendy_dessert_oval.tex"},
+	skins = { ghost_skin = "ghost_wendy_build", normal_skin = "wendy_dessert", },
+	release_group = 189,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wendy_formal",
 {
 	base_prefab = "wendy",
@@ -14817,6 +16832,18 @@ table.insert(prefs, CreatePrefabSkin("wendy_handmedown",
 	skins = { ghost_skin = "ghost_wendy_build", normal_skin = "wendy_handmedown", },
 	torso_untuck_builds = { "wendy_handmedown", },
 	release_group = 92,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wendy_hazard",
+{
+	base_prefab = "wendy",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wendy_build", normal_skin = "wendy_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wendy_ice",
@@ -15085,6 +17112,18 @@ table.insert(prefs, CreatePrefabSkin("wes_cook",
 	release_group = 43,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wes_dessert",
+{
+	base_prefab = "wes",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "DESSERT", "BASE", "WES", },
+	bigportrait_anim = { build = "bigportraits/wes_dessert.xml", symbol = "wes_dessert_oval.tex"},
+	skins = { ghost_skin = "ghost_wes_build", normal_skin = "wes_dessert", },
+	release_group = 189,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wes_formal",
 {
 	base_prefab = "wes",
@@ -15138,6 +17177,18 @@ table.insert(prefs, CreatePrefabSkin("wes_harlequin",
 	torso_tuck_builds = { "wes_harlequin", },
 	has_alternate_for_body = { "wes_harlequin", },
 	release_group = 116,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wes_hazard",
+{
+	base_prefab = "wes",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wes_build", normal_skin = "wes_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wes_ice",
@@ -15500,6 +17551,18 @@ table.insert(prefs, CreatePrefabSkin("wickerbottom_gladiator",
 	has_alternate_for_skirt = { "wickerbottom_gladiator", },
 	feet_cuff_size = { wickerbottom_gladiator = 3, },
 	release_group = 32,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wickerbottom_hazard",
+{
+	base_prefab = "wickerbottom",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wickerbottom_build", normal_skin = "wickerbottom_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wickerbottom_ice",
@@ -15951,6 +18014,18 @@ table.insert(prefs, CreatePrefabSkin("willow_haunteddoll",
 	release_group = 65,
 }))
 
+table.insert(prefs, CreatePrefabSkin("willow_hazard",
+{
+	base_prefab = "willow",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_willow_build", normal_skin = "willow_hazard", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("willow_ice",
 {
 	base_prefab = "willow",
@@ -16227,6 +18302,18 @@ table.insert(prefs, CreatePrefabSkin("wilson_gladiator",
 	release_group = 32,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wilson_hazard",
+{
+	base_prefab = "wilson",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { "BASE", "WILSON", },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	skins = { ghost_skin = "ghost_wilson_build", normal_skin = "wilson_hazard", },
+	release_group = 182,
+	granted_items = { "walter_hazard", "wanda_hazard", "warly_hazard", "wathgrithr_hazard", "waxwell_hazard", "webber_hazard", "wendy_hazard", "wes_hazard", "wickerbottom_hazard", "willow_hazard", "winona_hazard", "wolfgang_hazard", "woodie_hazard", "wormwood_hazard", "wortox_hazard", "wurt_hazard", "wx78_hazard", },
+}))
+
 table.insert(prefs, CreatePrefabSkin("wilson_ice",
 {
 	base_prefab = "wilson",
@@ -16497,6 +18584,18 @@ table.insert(prefs, CreatePrefabSkin("winch_pirate",
 	release_group = 156,
 }))
 
+table.insert(prefs, CreatePrefabSkin("winona_20s",
+{
+	base_prefab = "winona",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "TWENTIES", "BASE", "WINONA", },
+	bigportrait_anim = { build = "bigportraits/winona_20s.xml", symbol = "winona_20s_oval.tex"},
+	skins = { ghost_skin = "ghost_winona_build", normal_skin = "winona_20s", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("winona_ancient",
 {
 	base_prefab = "winona",
@@ -16672,6 +18771,18 @@ table.insert(prefs, CreatePrefabSkin("winona_grassgecko_p",
 	share_bigportrait_name = "winona_grassgecko",
 	skins = { ghost_skin = "ghost_winona_build", normal_skin = "winona_grassgecko_d", },
 	release_group = 105,
+}))
+
+table.insert(prefs, CreatePrefabSkin("winona_hazard",
+{
+	base_prefab = "winona",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_winona_build", normal_skin = "winona_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("winona_ice",
@@ -17021,6 +19132,26 @@ table.insert(prefs, CreatePrefabSkin("winonabattery_low_spike",
 	granted_items = { "winonabattery_low_item_spike", },
 }))
 
+table.insert(prefs, CreatePrefabSkin("winterhat_advent",
+{
+	base_prefab = "winterhat",
+	type = "item",
+	rarity = "Loyal",
+	init_fn = function(inst, skin_custom) winterhat_init_fn(inst, "winterhat_advent", skin_custom) end,
+	skin_tags = { "WINTERHAT", "ADVENT", "CRAFTABLE", },
+	release_group = 188,
+}))
+
+table.insert(prefs, CreatePrefabSkin("winterhat_bearger",
+{
+	base_prefab = "winterhat",
+	type = "item",
+	rarity = "ProofOfPurchase",
+	init_fn = function(inst, skin_custom) winterhat_init_fn(inst, "winterhat_bearger", skin_custom) end,
+	skin_tags = { "WINTERHAT", "CRAFTABLE", },
+	release_group = 186,
+}))
+
 table.insert(prefs, CreatePrefabSkin("winterhat_black_davys",
 {
 	base_prefab = "winterhat",
@@ -17134,6 +19265,46 @@ table.insert(prefs, CreatePrefabSkin("winterometer_mystical",
 	init_fn = function(inst, skin_custom) winterometer_init_fn(inst, "winterometer_mystical", skin_custom) end,
 	skin_tags = { "WINTEROMETER", "MYSTICAL", "CRAFTABLE", },
 	release_group = 167,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wintersfeaststocking_classic",
+{
+	base_prefab = "wintersfeaststocking",
+	type = "item",
+	rarity = "Complimentary",
+	init_fn = function(inst, skin_custom) wintersfeaststocking_init_fn(inst, "wintersfeaststocking_classic", skin_custom) end,
+	skin_tags = { },
+	release_group = 189,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wintersfeaststocking_frosty",
+{
+	base_prefab = "wintersfeaststocking",
+	type = "item",
+	rarity = "Complimentary",
+	init_fn = function(inst, skin_custom) wintersfeaststocking_init_fn(inst, "wintersfeaststocking_frosty", skin_custom) end,
+	skin_tags = { },
+	release_group = 189,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wintersfeaststocking_gingerbread",
+{
+	base_prefab = "wintersfeaststocking",
+	type = "item",
+	rarity = "Complimentary",
+	init_fn = function(inst, skin_custom) wintersfeaststocking_init_fn(inst, "wintersfeaststocking_gingerbread", skin_custom) end,
+	skin_tags = { },
+	release_group = 189,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wintersfeaststocking_greenery",
+{
+	base_prefab = "wintersfeaststocking",
+	type = "item",
+	rarity = "Complimentary",
+	init_fn = function(inst, skin_custom) wintersfeaststocking_init_fn(inst, "wintersfeaststocking_greenery", skin_custom) end,
+	skin_tags = { },
+	release_group = 189,
 }))
 
 table.insert(prefs, CreatePrefabSkin("woby_big_baddog",
@@ -17270,6 +19441,18 @@ table.insert(prefs, CreatePrefabSkin("wolfgang_gladiator",
 	bigportrait_anim = { build = "bigportraits/wolfgang_gladiator.xml", symbol = "wolfgang_gladiator_oval.tex"},
 	skins = { ghost_skin = "ghost_wolfgang_build", mighty_skin = "wolfgang_mighty_gladiator", normal_skin = "wolfgang_gladiator", wimpy_skin = "wolfgang_skinny_gladiator", },
 	release_group = 32,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wolfgang_hazard",
+{
+	base_prefab = "wolfgang",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wolfgang_build", mighty_skin = "wolfgang_mighty_hazard", normal_skin = "wolfgang_hazard", wimpy_skin = "wolfgang_skinny_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wolfgang_ice",
@@ -17485,6 +19668,18 @@ table.insert(prefs, CreatePrefabSkin("wolfgang_walrus_p",
 	release_group = 105,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wolfgang_western",
+{
+	base_prefab = "wolfgang",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "WESTERN", "BASE", "WOLFGANG", },
+	bigportrait_anim = { build = "bigportraits/wolfgang_western.xml", symbol = "wolfgang_western_oval.tex"},
+	skins = { ghost_skin = "ghost_wolfgang_build", mighty_skin = "wolfgang_mighty_western", normal_skin = "wolfgang_western", wimpy_skin = "wolfgang_skinny_western", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wolfgang_wolfman",
 {
 	base_prefab = "wolfgang",
@@ -17577,6 +19772,17 @@ table.insert(prefs, CreatePrefabSkin("wood_chair_handmade",
 	release_group = 148,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wood_chair_rose",
+{
+	base_prefab = "wood_chair",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wood_chair_init_fn(inst, "wood_chair_rose", skin_custom) end,
+	skin_tags = { "WOOD_CHAIR", "CRAFTABLE", "ROSE", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wood_chair_western",
 {
 	base_prefab = "wood_chair",
@@ -17630,6 +19836,17 @@ table.insert(prefs, CreatePrefabSkin("wood_table_handmade",
 	init_fn = function(inst, skin_custom) wood_table_square_init_fn(inst, "wood_table_handmade", skin_custom) end,
 	skin_tags = { "WOOD_TABLE_SQUARE", "BUILDERS", "CRAFTABLE", },
 	release_group = 148,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wood_table_rose",
+{
+	base_prefab = "wood_table_square",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wood_table_square_init_fn(inst, "wood_table_rose", skin_custom) end,
+	skin_tags = { "WOOD_TABLE_SQUARE", "CRAFTABLE", "ROSE", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wood_table_western",
@@ -17710,6 +19927,18 @@ table.insert(prefs, CreatePrefabSkin("woodie_gladiator",
 	bigportrait_anim = { build = "bigportraits/woodie_gladiator.xml", symbol = "woodie_gladiator_oval.tex"},
 	skins = { ghost_skin = "ghost_woodie_build", ghost_werebeaver_skin = "ghost_werebeaver_build", ghost_weregoose_skin = "ghost_weregoose_build", ghost_weremoose_skin = "ghost_weremoose_build", normal_skin = "woodie_gladiator", werebeaver_skin = "werebeaver_build", weregoose_skin = "weregoose_build", weremoose_skin = "weremoose_build", },
 	release_group = 32,
+}))
+
+table.insert(prefs, CreatePrefabSkin("woodie_hazard",
+{
+	base_prefab = "woodie",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_woodie_build", ghost_werebeaver_skin = "ghost_werebeaver_build", ghost_weregoose_skin = "ghost_weregoose_build", ghost_weremoose_skin = "ghost_weremoose_build", normal_skin = "woodie_hazard", werebeaver_skin = "werebeaver_build", weregoose_skin = "weregoose_build", weremoose_skin = "weremoose_build", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("woodie_hippie",
@@ -18057,6 +20286,18 @@ table.insert(prefs, CreatePrefabSkin("wormwood_formal",
 	release_group = 148,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wormwood_hazard",
+{
+	base_prefab = "wormwood",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wormwood_build", normal_skin = "wormwood_hazard", stage_2 = "wormwood_hazard_stage2", stage_3 = "wormwood_hazard_stage3", stage_4 = "wormwood_hazard_stage4", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wormwood_ice",
 {
 	base_prefab = "wormwood",
@@ -18122,6 +20363,19 @@ table.insert(prefs, CreatePrefabSkin("wormwood_none",
 	skins = { ghost_skin = "ghost_wormwood_build", normal_skin = "wormwood", stage_2 = "wormwood_stage_2", stage_3 = "wormwood_stage_3", stage_4 = "wormwood_stage_4", },
 	has_alternate_for_body = { "wormwood", "wormwood_stage_2", "wormwood_stage_3", "wormwood_stage_4", },
 	release_group = 67,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wormwood_pirate",
+{
+	base_prefab = "wormwood",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "BASE", "WORMWOOD", "PIRATE", },
+	bigportrait_anim = { build = "bigportraits/wormwood_pirate.xml", symbol = "wormwood_pirate_oval.tex"},
+	skins = { ghost_skin = "ghost_wormwood_pirate", normal_skin = "wormwood_pirate", stage_2 = "wormwood_pirate_stage2", stage_3 = "wormwood_pirate_stage3", stage_4 = "wormwood_pirate_stage4", },
+	has_alternate_for_body = { "wormwood_pirate", "wormwood_pirate_stage2", "wormwood_pirate_stage3", "wormwood_pirate_stage4", },
+	release_group = 186,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wormwood_pumpkin",
@@ -18284,6 +20538,18 @@ table.insert(prefs, CreatePrefabSkin("wortox_formal",
 	torso_untuck_wide_builds = { "wortox_formal", },
 	has_alternate_for_body = { "wortox_formal", },
 	release_group = 148,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wortox_hazard",
+{
+	base_prefab = "wortox",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wortox_build", normal_skin = "wortox_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wortox_ice",
@@ -18570,6 +20836,18 @@ table.insert(prefs, CreatePrefabSkin("wurt_formal",
 	release_group = 78,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wurt_hazard",
+{
+	base_prefab = "wurt",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wurt", normal_skin = "wurt_hazard", powerup = "wurt_hazard_powerup", },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wurt_ice",
 {
 	base_prefab = "wurt",
@@ -18782,6 +21060,21 @@ table.insert(prefs, CreatePrefabSkin("wurt_victorian",
 	release_group = 115,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wurt_western",
+{
+	base_prefab = "wurt",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "WESTERN", "BASE", "WURT", },
+	bigportrait_anim = { build = "bigportraits/wurt_western.xml", symbol = "wurt_western_oval.tex"},
+	skins = { ghost_skin = "ghost_wurt_western", normal_skin = "wurt_western", powerup = "wurt_western_powerup", },
+	torso_tuck_builds = { "wurt_lunar", "wurt_lunar_powerup", },
+	has_alternate_for_body = { "wurt_western", },
+	feet_cuff_size = { wurt_western_powerup = -1, wurt_western = -1, },
+	release_group = 182,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wurt_yule",
 {
 	base_prefab = "wurt",
@@ -18795,6 +21088,20 @@ table.insert(prefs, CreatePrefabSkin("wurt_yule",
 	has_alternate_for_body = { "wurt_yule", },
 	feet_cuff_size = { wurt_yule_powerup = -1, wurt_yule = -1, },
 	release_group = 127,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_ancient",
+{
+	base_prefab = "wx78",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "ANCIENT", "BASE", "WX78", },
+	bigportrait_anim = { build = "bigportraits/wx78_ancient.xml", symbol = "wx78_ancient_oval.tex"},
+	skins = { ghost_skin = "ghost_wx78_build", normal_skin = "wx78_ancient", },
+	has_alternate_for_body = { "wx78_ancient", },
+	feet_cuff_size = { wx78_ancient = 3, },
+	release_group = 180,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wx78_combatant",
@@ -18819,6 +21126,204 @@ table.insert(prefs, CreatePrefabSkin("wx78_cook",
 	has_alternate_for_body = { "wx78_cook", },
 	feet_cuff_size = { wx78_cook = 3, },
 	release_group = 43,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dessert",
+{
+	base_prefab = "wx78",
+	type = "base",
+	rarity = "Elegant",
+	rarity_modifier = "Woven",
+	skin_tags = { "DESSERT", "BASE", "WX78", },
+	bigportrait_anim = { build = "bigportraits/wx78_dessert.xml", symbol = "wx78_dessert_oval.tex"},
+	skins = { ghost_skin = "ghost_wx78_build", normal_skin = "wx78_dessert", },
+	release_group = 189,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedelivery_gothic",
+{
+	base_prefab = "wx78_drone_delivery",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_init_fn(inst, "wx78_dronedelivery_gothic", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedelivery_item_gothic",
+{
+	base_prefab = "wx78_drone_delivery_item",
+	type = "item",
+	build_name_override = "wx78_dronedelivery_gothic",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_item_init_fn(inst, "wx78_dronedelivery_gothic", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedelivery_item_jewelbox",
+{
+	base_prefab = "wx78_drone_delivery_item",
+	type = "item",
+	build_name_override = "wx78_dronedelivery_jewelbox",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_item_init_fn(inst, "wx78_dronedelivery_jewelbox", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedelivery_jewelbox",
+{
+	base_prefab = "wx78_drone_delivery",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_init_fn(inst, "wx78_dronedelivery_jewelbox", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedeliverysmall_gothic",
+{
+	base_prefab = "wx78_drone_delivery_small",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_small_init_fn(inst, "wx78_dronedeliverysmall_gothic", skin_custom) end,
+	skin_tags = { "WX78DRONEDELIVERY", "GOTHIC", "CRAFTABLE", },
+	release_group = 180,
+	granted_items = { "wx78_dronedelivery_gothic", "wx78_dronedelivery_item_gothic", "wx78_dronedeliverysmall_item_gothic", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedeliverysmall_item_gothic",
+{
+	base_prefab = "wx78_drone_delivery_small_item",
+	type = "item",
+	build_name_override = "wx78_dronedeliverysmall_gothic",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_small_item_init_fn(inst, "wx78_dronedeliverysmall_gothic", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedeliverysmall_item_jewelbox",
+{
+	base_prefab = "wx78_drone_delivery_small_item",
+	type = "item",
+	build_name_override = "wx78_dronedeliverysmall_jewelbox",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_small_item_init_fn(inst, "wx78_dronedeliverysmall_jewelbox", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronedeliverysmall_jewelbox",
+{
+	base_prefab = "wx78_drone_delivery_small",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_delivery_small_init_fn(inst, "wx78_dronedeliverysmall_jewelbox", skin_custom) end,
+	skin_tags = { "WX78DRONEDELIVERY", "JEWELBOX", "CRAFTABLE", },
+	release_group = 180,
+	granted_items = { "wx78_dronedelivery_item_jewelbox", "wx78_dronedelivery_jewelbox", "wx78_dronedeliverysmall_item_jewelbox", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronescout_gothic",
+{
+	base_prefab = "wx78_drone_scout",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_scout_init_fn(inst, "wx78_dronescout_gothic", skin_custom) end,
+	skin_tags = { "WX78DRONESCOUT", "CRAFTABLE", "GOTHIC", },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronescout_jewelbox",
+{
+	base_prefab = "wx78_drone_scout",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_scout_init_fn(inst, "wx78_dronescout_jewelbox", skin_custom) end,
+	skin_tags = { "WX78DRONESCOUT", "CRAFTABLE", "JEWELBOX", },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronezap_gothic",
+{
+	base_prefab = "wx78_drone_zap",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_zap_init_fn(inst, "wx78_dronezap_gothic", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronezap_gothic_overlay",
+{
+	base_prefab = "wx78_drone_zap",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_zap_init_fn(inst, "wx78_dronezap_gothic_overlay", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronezap_jewelbox",
+{
+	base_prefab = "wx78_drone_zap",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_zap_init_fn(inst, "wx78_dronezap_jewelbox", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronezap_jewelbox_overlay",
+{
+	base_prefab = "wx78_drone_zap",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_zap_init_fn(inst, "wx78_dronezap_jewelbox_overlay", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronezapremote_gothic",
+{
+	base_prefab = "wx78_drone_zap_remote",
+	type = "item",
+	build_name_override = "wx78_dronezap_gothic",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_zap_remote_init_fn(inst, "wx78_dronezap_gothic", skin_custom) end,
+	skin_tags = { "WX78SCANNER", "GOTHIC", "CRAFTABLE", },
+	release_group = 180,
+	granted_items = { "wx78_dronezap_gothic", "wx78_dronezap_gothic_overlay", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_dronezapremote_jewelbox",
+{
+	base_prefab = "wx78_drone_zap_remote",
+	type = "item",
+	build_name_override = "wx78_dronezap_jewelbox",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_drone_zap_remote_init_fn(inst, "wx78_dronezap_jewelbox", skin_custom) end,
+	skin_tags = { "WX78SCANNER", "JEWELBOX", "CRAFTABLE", },
+	release_group = 180,
+	granted_items = { "wx78_dronezap_jewelbox", "wx78_dronezap_jewelbox_overlay", },
 }))
 
 table.insert(prefs, CreatePrefabSkin("wx78_formal",
@@ -18861,6 +21366,18 @@ table.insert(prefs, CreatePrefabSkin("wx78_gladiator",
 	has_alternate_for_body = { "wx78_gladiator", },
 	feet_cuff_size = { wx78_gladiator = 3, },
 	release_group = 32,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_hazard",
+{
+	base_prefab = "wx78",
+	type = "base",
+	rarity = "Loyal",
+	skin_tags = { },
+	bigportrait_anim = { build = "bigportraits/wilson_hazard.xml", symbol = "wilson_hazard_oval.tex"},
+	share_bigportrait_name = "wilson_hazard",
+	skins = { ghost_skin = "ghost_wx78_build", normal_skin = "wx78_hazard", },
+	release_group = 182,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wx78_ice",
@@ -18915,6 +21432,28 @@ table.insert(prefs, CreatePrefabSkin("wx78_masquerade",
 	bigportrait_anim = { build = "bigportraits/wx78_masquerade.xml", symbol = "wx78_masquerade_oval.tex"},
 	skins = { ghost_skin = "ghost_wx78_build", normal_skin = "wx78_masquerade", },
 	release_group = 161,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_moduleremover_gothic",
+{
+	base_prefab = "wx78_moduleremover",
+	type = "item",
+	rarity = "Spiffy",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_moduleremover_init_fn(inst, "wx78_moduleremover_gothic", skin_custom) end,
+	skin_tags = { "WX78MODULEREMOVER", "CRAFTABLE", "GOTHIC", },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_moduleremover_jewelbox",
+{
+	base_prefab = "wx78_moduleremover",
+	type = "item",
+	rarity = "Spiffy",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_moduleremover_init_fn(inst, "wx78_moduleremover_jewelbox", skin_custom) end,
+	skin_tags = { "WX78MODULEREMOVER", "CRAFTABLE", "JEWELBOX", },
+	release_group = 180,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wx78_nature",
@@ -19049,6 +21588,7 @@ table.insert(prefs, CreatePrefabSkin("wx78_scanner_catcoon",
 	rarity = "ProofOfPurchase",
 	init_fn = function(inst, skin_custom) wx78_scanner_init_fn(inst, "wx78_scanner_catcoon", skin_custom) end,
 	skin_tags = { "WX78SCANNER", "CRAFTABLE", },
+	skin_sound = { ["genericuse"] = { ["deactivate"] = "WX_rework/scanner/deactivate_catcoon", ["locked_on"] = "WX_rework/scanner/locked_on_catcoon", }, },
 	release_group = 169,
 	granted_items = { "wx78_scanner_succeeded_catcoon", },
 }))
@@ -19061,6 +21601,7 @@ table.insert(prefs, CreatePrefabSkin("wx78_scanner_catcoon_item",
 	rarity = "ProofOfPurchase",
 	init_fn = function(inst, skin_custom) wx78_scanner_item_init_fn(inst, "wx78_scanner_catcoon", skin_custom) end,
 	skin_tags = { },
+	skin_sound = { ["genericuse"] = { ["deactivate"] = "WX_rework/scanner/deactivate_catcoon", ["locked_on"] = "WX_rework/scanner/locked_on_catcoon", }, },
 	release_group = 169,
 }))
 
@@ -19086,6 +21627,54 @@ table.insert(prefs, CreatePrefabSkin("wx78_scanner_fancy_item",
 	init_fn = function(inst, skin_custom) wx78_scanner_item_init_fn(inst, "wx78_scanner_fancy", skin_custom) end,
 	skin_tags = { },
 	release_group = 164,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_scanner_gothic",
+{
+	base_prefab = "wx78_scanner",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_scanner_init_fn(inst, "wx78_scanner_gothic", skin_custom) end,
+	skin_tags = { "WX78SCANNER", "CRAFTABLE", "GOTHIC", },
+	release_group = 180,
+	granted_items = { "wx78_scanner_succeeded_gothic", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_scanner_gothic_item",
+{
+	base_prefab = "wx78_scanner_item",
+	type = "item",
+	build_name_override = "wx78_scanner_gothic",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_scanner_item_init_fn(inst, "wx78_scanner_gothic", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_scanner_jewelbox",
+{
+	base_prefab = "wx78_scanner",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_scanner_init_fn(inst, "wx78_scanner_jewelbox", skin_custom) end,
+	skin_tags = { "WX78SCANNER", "CRAFTABLE", "JEWELBOX", },
+	release_group = 180,
+	granted_items = { "wx78_scanner_succeeded_jewelbox", },
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_scanner_jewelbox_item",
+{
+	base_prefab = "wx78_scanner_item",
+	type = "item",
+	build_name_override = "wx78_scanner_jewelbox",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_scanner_item_init_fn(inst, "wx78_scanner_jewelbox", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wx78_scanner_junky",
@@ -19135,6 +21724,30 @@ table.insert(prefs, CreatePrefabSkin("wx78_scanner_succeeded_fancy",
 	release_group = 164,
 }))
 
+table.insert(prefs, CreatePrefabSkin("wx78_scanner_succeeded_gothic",
+{
+	base_prefab = "wx78_scanner_succeeded",
+	type = "item",
+	build_name_override = "wx78_scanner_gothic",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_scanner_succeeded_init_fn(inst, "wx78_scanner_gothic", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_scanner_succeeded_jewelbox",
+{
+	base_prefab = "wx78_scanner_succeeded",
+	type = "item",
+	build_name_override = "wx78_scanner_jewelbox",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_scanner_succeeded_init_fn(inst, "wx78_scanner_jewelbox", skin_custom) end,
+	skin_tags = { },
+	release_group = 180,
+}))
+
 table.insert(prefs, CreatePrefabSkin("wx78_scanner_succeeded_junky",
 {
 	base_prefab = "wx78_scanner_succeeded",
@@ -19157,6 +21770,50 @@ table.insert(prefs, CreatePrefabSkin("wx78_shadow",
 	has_alternate_for_body = { "wx78_shadow", },
 	marketable = true,
 	release_group = 6,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_shadowdrone_debuffer_gothic",
+{
+	base_prefab = "wx78_shadowdrone_debuffer",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_shadowdrone_debuffer_init_fn(inst, "wx78_shadowdrone_debuffer_gothic", skin_custom) end,
+	skin_tags = { "WX78SHADOWDRONEDEBUFFER", "GOTHIC", "CRAFTABLE", },
+	release_group = 181,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_shadowdrone_debuffer_jewelbox",
+{
+	base_prefab = "wx78_shadowdrone_debuffer",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_shadowdrone_debuffer_init_fn(inst, "wx78_shadowdrone_debuffer_jewelbox", skin_custom) end,
+	skin_tags = { "WX78SHADOWDRONEDEBUFFER", "JEWELBOX", "CRAFTABLE", },
+	release_group = 181,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_shadowdrone_harvester_gothic",
+{
+	base_prefab = "wx78_shadowdrone_harvester",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_shadowdrone_harvester_init_fn(inst, "wx78_shadowdrone_harvester_gothic", skin_custom) end,
+	skin_tags = { "WX78SHADOWDRONEHARVESTER", "GOTHIC", "CRAFTABLE", },
+	release_group = 181,
+}))
+
+table.insert(prefs, CreatePrefabSkin("wx78_shadowdrone_harvester_jewelbox",
+{
+	base_prefab = "wx78_shadowdrone_harvester",
+	type = "item",
+	rarity = "Distinguished",
+	rarity_modifier = "Woven",
+	init_fn = function(inst, skin_custom) wx78_shadowdrone_harvester_init_fn(inst, "wx78_shadowdrone_harvester_jewelbox", skin_custom) end,
+	skin_tags = { "WX78SHADOWDRONEHARVESTER", "JEWELBOX", "CRAFTABLE", },
+	release_group = 181,
 }))
 
 table.insert(prefs, CreatePrefabSkin("wx78_shadowp",

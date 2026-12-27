@@ -768,48 +768,6 @@ AddGameDebugKey(KEY_F7, function()
     end
 end)
 
----Spawn random items from the "items" table in a circles around me.
-AddGameDebugKey(KEY_F8, function()
-    --Spawns a lot of prefabs around you in rings.
-    local items = {"flower"} --Which items spawn.
-    local player = DebugKeyPlayer()
-    if player == nil then
-        return true
-    end
-    local pt = Vector3(player.Transform:GetWorldPosition())
-    local theta = math.random() * TWOPI
-    local numrings = 10 --How many rings of stuff you spawn
-    local radius = 2 --Initial distance from player
-    local radius_step_distance = 1 --How much the radius increases per ring.
-    local itemdensity = 1 --(X items per unit)
-    local map = TheWorld.Map
-
-    local finalRad = (radius + (radius_step_distance * numrings))
-    local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, finalRad + 2)
-
-    local numspawned = 0
-    -- Walk the circle trying to find a valid spawn point
-    for i = 1, numrings do
-        local circ = TWOPI*radius
-        local numitems = circ * itemdensity
-
-        for i = 1, numitems do
-            numspawned = numspawned + 1
-            local offset = Vector3(radius * math.cos( theta ), 0, -radius * math.sin( theta ))
-            local wander_point = pt + offset
-
-            if map:IsPassableAtPoint(wander_point:Get()) then
-                local spawn = SpawnPrefab(GetRandomItem(items))
-                spawn.Transform:SetPosition(wander_point:Get())
-            end
-            theta = theta - (TWOPI / numitems)
-        end
-        radius = radius + radius_step_distance
-    end
-    print("Made: ".. numspawned .." items")
-    return true
-end)
-
 AddGameDebugKey(KEY_PAGEUP, function()
     if TheInput:IsKeyDown(KEY_SHIFT) then
         TheWorld:PushEvent("ms_deltawetness", 5)
@@ -989,7 +947,7 @@ AddGameDebugKey(KEY_KP_PLUS, function()
                 ConsoleRemote("c_sethealth(%d)", {1})
                 ConsoleRemote("c_setsanity(%d)", {1})
             else
-                ConsoleRemote("ThePlayer.components.sanity:DoDelta(%d)", {5})
+                ConsoleRemote("c_addelectricity(%d)", {1})
             end
         elseif TheInput:IsKeyDown(KEY_SHIFT) then
             ConsoleRemote("ThePlayer.components.hunger:DoDelta(%d)", {25})
@@ -1006,7 +964,7 @@ AddGameDebugKey(KEY_KP_PLUS, function()
                 c_sethealth(1)
                 c_setsanity(1)
             else
-                MainCharacter.components.sanity:DoDelta(5)
+                c_addelectricity(1)
             end
         elseif TheInput:IsKeyDown(KEY_SHIFT) then
             MainCharacter.components.hunger:DoDelta(25)
@@ -1025,11 +983,11 @@ AddGameDebugKey(KEY_KP_MINUS, function()
         if TheInput:IsKeyDown(KEY_CTRL) then
             --ConsoleRemote("ThePlayer.components.temperature:DoDelta(%d)", {-10})
             --ConsoleRemote("TheSim:SetTimeScale(%d)", {TheSim:GetTimeScale() - .25})
-            ConsoleRemote("ThePlayer.components.sanity:DoDelta(%d)", {-5})
+            ConsoleRemote("c_addelectricity(%d)", {-1})
         elseif TheInput:IsKeyDown(KEY_SHIFT) then
             ConsoleRemote("ThePlayer.components.hunger:DoDelta(%d)", {-25})
         elseif TheInput:IsKeyDown(KEY_ALT) then
-            ConsoleRemote("ThePlayer.components.sanity:SetPercent(%d)", {0})
+            ConsoleRemote("ThePlayer.components.sanity:DoDelta(%d)", {-5})
         else
             ConsoleRemote("ThePlayer.components.health:DoDelta(%d)", {-25})
         end
@@ -1037,11 +995,11 @@ AddGameDebugKey(KEY_KP_MINUS, function()
         if TheInput:IsKeyDown(KEY_CTRL) then
             --MainCharacter.components.temperature:DoDelta(-10)
             --TheSim:SetTimeScale(TheSim:GetTimeScale() - .25)
-            MainCharacter.components.sanity:DoDelta(-5)
+            c_addelectricity(-1)
         elseif TheInput:IsKeyDown(KEY_SHIFT) then
             MainCharacter.components.hunger:DoDelta(-25)
         elseif TheInput:IsKeyDown(KEY_ALT) then
-            MainCharacter.components.sanity:SetPercent(0)
+            MainCharacter.components.sanity:DoDelta(-5)
         else
             MainCharacter.components.health:DoDelta(-25, nil, "debug_key")
         end

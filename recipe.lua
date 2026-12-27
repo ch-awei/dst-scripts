@@ -118,6 +118,7 @@ Recipe = Class(function(self, name, ingredients, tab, level, placer_or_more_data
 
     
     self.testfn        = testfn					-- custom placer test function if default test isn't enough
+    self.overridecandeployrecipeatpointfn = more_data.overridecandeployrecipeatpointfn -- For overriding CanDeployRecipeAtPoint's default IsDeployPointClear handling.
 	self.canbuild      = more_data.canbuild		-- custom test function to see if we should be allowed to craft this recipe, return a build action fail message if false
 
     if more_data.unlocks_from_skin then -- Boolean flag to enum value based on recipe context.
@@ -150,6 +151,7 @@ Recipe = Class(function(self, name, ingredients, tab, level, placer_or_more_data
 	self.dropitem      = more_data.dropitem
 
 	self.actionstr     = more_data.actionstr
+    self.recipedisplaynamefn = more_data.recipedisplaynamefn
 	self.hint_msg      = more_data.hint_msg
 	self.force_hint    = more_data.force_hint -- show locked recipe (i.e. missing +1 tech level) even if we are "nounlock"
 
@@ -160,6 +162,12 @@ Recipe = Class(function(self, name, ingredients, tab, level, placer_or_more_data
     if self.limitedamount then
         if TheSim then -- updateprefabs guard
             DeclareLimitedCraftingRecipe(self.name)
+        end
+    end
+    self.getlimitedrecipecount = more_data.getlimitedrecipecount -- NOTES(JBK): Only use this for recipes the client and server both know the limit to outside of crafting stations.
+    if self.getlimitedrecipecount then
+        if TheSim then -- updateprefabs guard
+            table.insert(EXTERNALLY_HANDLED_LIMITED_RECIPES, self.name)
         end
     end
 

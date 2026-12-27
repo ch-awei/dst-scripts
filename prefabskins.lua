@@ -5,6 +5,7 @@ PREFAB_SKINS = {
 	{
 		"abigail_ancient",
 		"abigail_creepy",
+		"abigail_dessert",
 		"abigail_formal",
 		"abigail_funeral",
 		"abigail_gladiator",
@@ -26,6 +27,7 @@ PREFAB_SKINS = {
 	{
 		"abigail_flower_ancient",
 		"abigail_flower_creepy",
+		"abigail_flower_dessert",
 		"abigail_flower_formal",
 		"abigail_flower_funeral",
 		"abigail_flower_gladiator",
@@ -53,6 +55,7 @@ PREFAB_SKINS = {
 		"amulet_red_occulteye",
 		"amulet_red_relic",
 		"amulet_red_rose",
+		"amulet_red_shadow",
 	},
 	anchor =
 	{
@@ -80,11 +83,20 @@ PREFAB_SKINS = {
 		"armor_lunarplant_husk_brave",
 		"armor_lunarplant_husk_knight",
 	},
+	armor_rocky =
+	{
+		"armor_rocky_spikey",
+	},
 	armor_sanity =
 	{
 		"armor_sanity_curve",
 		"armor_sanity_sharp",
 		"armor_sanity_wizard",
+	},
+	armor_voidcloth =
+	{
+		"armor_voidcloth_ribbon",
+		"armor_voidcloth_spooky",
 	},
 	armordragonfly =
 	{
@@ -114,6 +126,7 @@ PREFAB_SKINS = {
 		"armor_ruins_an",
 		"armor_ruins_arcane",
 		"armor_ruins_bulky",
+		"armor_ruins_chess",
 		"armor_ruins_leaf",
 		"armor_ruins_tusk",
 	},
@@ -125,6 +138,7 @@ PREFAB_SKINS = {
 	},
 	armorwood =
 	{
+		"armor_wood_advent",
 		"armor_wood_fangedcollar",
 		"armor_wood_haramaki",
 		"armor_wood_lamellar",
@@ -143,10 +157,12 @@ PREFAB_SKINS = {
 		"axe_heart",
 		"axe_invisible",
 		"axe_northern",
+		"axe_rose",
 		"axe_victorian",
 	},
 	backpack =
 	{
+		"backpack_advent",
 		"backpack_babybeef",
 		"backpack_basic_blue_catcoon",
 		"backpack_basic_green_olive",
@@ -171,16 +187,22 @@ PREFAB_SKINS = {
 		"backpack_glommer_resurrected",
 		"backpack_heart",
 		"backpack_hound",
+		"backpack_invisible",
 		"backpack_koalefant",
 		"backpack_labrat",
 		"backpack_mandrake",
 		"backpack_mandrake_resurrected",
+		"backpack_minigolf",
 		"backpack_mushy",
 		"backpack_poop",
 		"backpack_rabbit",
 		"backpack_smallbird",
 		"backpack_spider",
 		"backpack_splumonkey",
+	},
+	bat_bosscorpsehat =
+	{
+		"hatbat_bosscorpse_vampire",
 	},
 	batbat =
 	{
@@ -195,6 +217,7 @@ PREFAB_SKINS = {
 	beargervest =
 	{
 		"beargervest_rose",
+		"beargervest_shadow",
 		"beargervest_yule",
 	},
 	bedroll_furry =
@@ -206,6 +229,7 @@ PREFAB_SKINS = {
 		"bedroll_furry_quilt_green_hunters",
 		"bedroll_furry_quilt_grey",
 		"bedroll_furry_quilt_orange_honey",
+		"bedroll_furry_quilt_polkadot_blue_agean",
 		"bedroll_furry_quilt_red_polkadot",
 		"bedroll_furry_quilt_red_redbird",
 		"bedroll_furry_quilt_white_ivory",
@@ -216,6 +240,7 @@ PREFAB_SKINS = {
 		"beebox_crystal",
 		"beebox_garden",
 		"beebox_house",
+		"beebox_insect",
 		"beebox_victorian",
 	},
 	beebox_hermit =
@@ -231,6 +256,7 @@ PREFAB_SKINS = {
 	{
 		"beefalohat_fantasy",
 		"beefalohat_klaus",
+		"beefalohat_moosegoose",
 		"beefalohat_mystical",
 		"beefalohat_pigking",
 		"beefalohat_pigking_alt",
@@ -239,6 +265,7 @@ PREFAB_SKINS = {
 	{
 		"beehat_garden",
 		"beehat_mourning",
+		"beehat_ninja",
 		"beehat_sunhat",
 	},
 	beemine =
@@ -291,15 +318,18 @@ PREFAB_SKINS = {
 	birdtrap =
 	{
 		"birdtrap_an",
+		"birdtrap_insect",
 	},
 	blueamulet =
 	{
 		"amulet_blue_relic",
+		"amulet_blue_shadow",
 	},
 	boat =
 	{
 		"boat_nautical",
 		"boat_pirate_skin",
+		"boat_shadow",
 		"boat_tesla",
 		"boat_wagstaff",
 	},
@@ -315,6 +345,7 @@ PREFAB_SKINS = {
 	{
 		"boat_nautical_item",
 		"boat_pirate_skin_item",
+		"boat_shadow_item",
 		"boat_tesla_item",
 		"boat_wagstaff_item",
 	},
@@ -348,9 +379,14 @@ PREFAB_SKINS = {
 	},
 	boomerang =
 	{
+		"boomerang_advent",
 		"boomerang_bananarang",
 		"boomerang_bandedwood",
 		"boomerang_tiger",
+	},
+	brush =
+	{
+		"brush_advent",
 	},
 	bugnet =
 	{
@@ -386,19 +422,26 @@ PREFAB_SKINS = {
 	},
 	campfire =
 	{
+		"campfire_advent",
 		"campfire_cabin",
 	},
 	cane =
 	{
 		"cane_ancient",
 		"cane_candycane",
+		"cane_chess",
 		"cane_harlequin",
 		"cane_rose",
 		"cane_sharp",
 		"cane_victorian",
 	},
+	cartographydesk =
+	{
+		"cartographydesk_advent",
+	},
 	catcoonhat =
 	{
+		"catcoonhat_advent",
 		"catcoonhat_clown",
 		"catcoonhat_trapper_rooster",
 		"catcoonhat_trapperup_rooster",
@@ -440,6 +483,7 @@ PREFAB_SKINS = {
 	coldfirepit =
 	{
 		"coldfirepit_an",
+		"coldfirepit_chess",
 		"coldfirepit_flower",
 		"coldfirepit_gothic",
 		"coldfirepit_teeth",
@@ -478,6 +522,14 @@ PREFAB_SKINS = {
 		"dragonling_mantis_builder",
 		"dragonling_winter_builder",
 		"dragonling_wyvern_builder",
+	},
+	critter_eets =
+	{
+		"eets_e_basic",
+	},
+	critter_eets_builder =
+	{
+		"eets_e_basic_builder",
 	},
 	critter_glomling =
 	{
@@ -562,6 +614,7 @@ PREFAB_SKINS = {
 		"decor_centerpiece_fantasy",
 		"decor_centerpiece_hallowed",
 		"decor_centerpiece_handmade",
+		"decor_centerpiece_rose",
 		"decor_centerpiece_western",
 	},
 	decor_flowervase =
@@ -570,6 +623,7 @@ PREFAB_SKINS = {
 		"decor_flowervase_fantasy",
 		"decor_flowervase_hallowed",
 		"decor_flowervase_handmade",
+		"decor_flowervase_rose",
 		"decor_flowervase_western",
 	},
 	decor_lamp =
@@ -578,6 +632,7 @@ PREFAB_SKINS = {
 		"decor_lamp_fantasy",
 		"decor_lamp_hallowed",
 		"decor_lamp_handmade",
+		"decor_lamp_rose",
 		"decor_lamp_western",
 	},
 	decor_pictureframe =
@@ -586,6 +641,7 @@ PREFAB_SKINS = {
 		"decor_pictureframe_fantasy",
 		"decor_pictureframe_hallowed",
 		"decor_pictureframe_handmade",
+		"decor_pictureframe_rose",
 		"decor_pictureframe_western",
 	},
 	decor_portraitframe =
@@ -594,6 +650,7 @@ PREFAB_SKINS = {
 		"decor_portraitframe_fantasy",
 		"decor_portraitframe_hallowed",
 		"decor_portraitframe_handmade",
+		"decor_portraitframe_rose",
 		"decor_portraitframe_western",
 	},
 	deserthat =
@@ -605,6 +662,12 @@ PREFAB_SKINS = {
 		"dock_woodposts_carved",
 		"dock_woodposts_carved2",
 		"dock_woodposts_carved3",
+		"dock_woodposts_chessblack",
+		"dock_woodposts_chessblack2",
+		"dock_woodposts_chessblack3",
+		"dock_woodposts_chesswhite",
+		"dock_woodposts_chesswhite2",
+		"dock_woodposts_chesswhite3",
 		"dock_woodposts_decorated",
 		"dock_woodposts_decorated2",
 		"dock_woodposts_decorated3",
@@ -617,6 +680,12 @@ PREFAB_SKINS = {
 		"dock_woodposts_carved2_item",
 		"dock_woodposts_carved3_item",
 		"dock_woodposts_carved_item",
+		"dock_woodposts_chessblack2_item",
+		"dock_woodposts_chessblack3_item",
+		"dock_woodposts_chessblack_item",
+		"dock_woodposts_chesswhite2_item",
+		"dock_woodposts_chesswhite3_item",
+		"dock_woodposts_chesswhite_item",
 		"dock_woodposts_decorated2_item",
 		"dock_woodposts_decorated3_item",
 		"dock_woodposts_decorated_item",
@@ -671,9 +740,11 @@ PREFAB_SKINS = {
 	},
 	endtable =
 	{
+		"endtable_advent",
 		"endtable_carpet",
 		"endtable_cawnival",
 		"endtable_cawnival_alt",
+		"endtable_chess",
 		"endtable_dragonfly",
 		"endtable_vintage",
 	},
@@ -716,9 +787,11 @@ PREFAB_SKINS = {
 		"fence_fantasy",
 		"fence_gingerbread",
 		"fence_gothic",
+		"fence_hallowed",
 		"fence_picketbrown",
 		"fence_pickettan",
 		"fence_picketwhite",
+		"fence_rose",
 		"fence_shell",
 		"fence_victorianblack",
 		"fence_victorianbrass",
@@ -729,9 +802,11 @@ PREFAB_SKINS = {
 		"fence_gate_ancient",
 		"fence_gate_gingerbread",
 		"fence_gate_gothic",
+		"fence_gate_hallowed",
 		"fence_gate_picketbrown",
 		"fence_gate_pickettan",
 		"fence_gate_picketwhite",
+		"fence_gate_rose",
 		"fence_gate_shell",
 		"fence_gate_victorianblack",
 		"fence_gate_victorianbrass",
@@ -742,9 +817,11 @@ PREFAB_SKINS = {
 		"fencegate_ancient_item",
 		"fencegate_gingerbread_item",
 		"fencegate_gothic_item",
+		"fencegate_hallowed_item",
 		"fencegate_picketbrown_item",
 		"fencegate_pickettan_item",
 		"fencegate_picketwhite_item",
+		"fencegate_rose_item",
 		"fencegate_shell_item",
 		"fencegate_victorianblack_item",
 		"fencegate_victorianbrass_item",
@@ -757,9 +834,11 @@ PREFAB_SKINS = {
 		"fence_fantasy_item",
 		"fence_gingerbread_item",
 		"fence_gothic_item",
+		"fence_hallowed_item",
 		"fence_picketbrown_item",
 		"fence_pickettan_item",
 		"fence_picketwhite_item",
+		"fence_rose_item",
 		"fence_shell_item",
 		"fence_victorianblack_item",
 		"fence_victorianbrass_item",
@@ -767,6 +846,9 @@ PREFAB_SKINS = {
 	},
 	firepit =
 	{
+		"firepit_advent",
+		"firepit_baker",
+		"firepit_chess",
 		"firepit_fanged",
 		"firepit_fangedp",
 		"firepit_firebird",
@@ -781,6 +863,8 @@ PREFAB_SKINS = {
 	firestaff =
 	{
 		"firestaff_bee",
+		"firestaff_chess",
+		"firestaff_dessert",
 		"firestaff_flamelash",
 		"firestaff_gungnir",
 		"firestaff_hockey",
@@ -794,6 +878,7 @@ PREFAB_SKINS = {
 	{
 		"firesuppressor_circus",
 		"firesuppressor_robot",
+		"firesuppressor_shadow",
 	},
 	fish_box =
 	{
@@ -823,6 +908,7 @@ PREFAB_SKINS = {
 		"footballhat_adventure",
 		"footballhat_combathelm",
 		"footballhat_combathelm2",
+		"footballhat_dessert",
 		"footballhat_hockey",
 		"footballhat_rw_gustree",
 		"footballhat_western",
@@ -830,6 +916,7 @@ PREFAB_SKINS = {
 	},
 	gemsocket =
 	{
+		"gemsocket_chess",
 		"gemsocket_crystal",
 		"gemsocket_hallowpylon",
 		"gemsocket_mystical",
@@ -853,30 +940,36 @@ PREFAB_SKINS = {
 	},
 	golden_farm_hoe =
 	{
+		"golden_farmhoe_advent",
 		"golden_farmhoe_garden",
 		"golden_farmhoe_invisible",
 	},
 	goldenaxe =
 	{
+		"goldenaxe_advent",
 		"goldenaxe_invisible",
 		"goldenaxe_northern",
 	},
 	goldenpickaxe =
 	{
+		"goldenpickaxe_advent",
 		"goldenpickaxe_invisible",
 		"goldenpickaxe_northern",
 	},
 	goldenpitchfork =
 	{
+		"goldenpitchfork_advent",
 		"goldenpitchfork_invisible",
 	},
 	goldenshovel =
 	{
+		"goldenshovel_advent",
 		"goldenshovel_invisible",
 		"goldenshovel_northern",
 	},
 	grass_umbrella =
 	{
+		"parasol_polkadot",
 		"parasol_spring",
 	},
 	gravestone =
@@ -893,15 +986,19 @@ PREFAB_SKINS = {
 	greenamulet =
 	{
 		"amulet_green_relic",
+		"amulet_green_shadow",
 	},
 	greenstaff =
 	{
 		"greenstaff_an",
+		"greenstaff_chess",
 		"greenstaff_clockwork",
 		"greenstaff_planet",
 	},
 	hambat =
 	{
+		"hambat_dessert",
+		"hambat_frozen",
 		"hambat_nautical",
 		"hambat_potroast",
 		"hambat_spiralcut",
@@ -994,6 +1091,7 @@ PREFAB_SKINS = {
 		"hivehat_an",
 		"hivehat_cawnival",
 		"hivehat_joker",
+		"hivehat_shadow",
 	},
 	hutch =
 	{
@@ -1007,6 +1105,7 @@ PREFAB_SKINS = {
 	},
 	icebox =
 	{
+		"icebox_advent",
 		"icebox_coffin",
 		"icebox_crystal",
 		"icebox_kitchen",
@@ -1015,6 +1114,7 @@ PREFAB_SKINS = {
 	},
 	icehat =
 	{
+		"hat_ice_pengulls",
 		"hat_ice_shark",
 	},
 	icepack =
@@ -1024,6 +1124,8 @@ PREFAB_SKINS = {
 	icestaff =
 	{
 		"icestaff_bee",
+		"icestaff_chess",
+		"icestaff_dessert",
 		"icestaff_gungnir",
 		"icestaff_hockey",
 		"icestaff_icerod",
@@ -1037,15 +1139,21 @@ PREFAB_SKINS = {
 		"insanityrock_fantasy",
 		"insanityrock_gothic",
 	},
+	king_cane =
+	{
+		"king_cane_scorpion",
+	},
 	krampus_sack =
 	{
 		"krampus_sack_basket",
 		"krampus_sack_garden",
+		"krampus_sack_shadow",
 		"krampus_sack_voidbag",
 	},
 	lantern =
 	{
 		"lantern_crystal",
+		"lantern_dessert",
 		"lantern_flower",
 		"lantern_flower_alt",
 		"lantern_gothic",
@@ -1098,6 +1206,7 @@ PREFAB_SKINS = {
 	magician_chest =
 	{
 		"magician_chest_shadow",
+		"magician_chest_shadow_resurrected",
 	},
 	mast =
 	{
@@ -1107,6 +1216,7 @@ PREFAB_SKINS = {
 		"mast_pirate",
 		"mast_rose",
 		"mast_rose_alt",
+		"mast_shadow",
 	},
 	mast_item =
 	{
@@ -1116,6 +1226,7 @@ PREFAB_SKINS = {
 		"mast_pirate_item",
 		"mast_rose_alt_item",
 		"mast_rose_item",
+		"mast_shadow_item",
 	},
 	mast_malbatross =
 	{
@@ -1192,6 +1303,8 @@ PREFAB_SKINS = {
 	},
 	minisign =
 	{
+		"minisign_advent",
+		"minisign_cawnival",
 		"minisign_fantasy",
 		"minisign_ornate",
 		"minisign_picketbrown",
@@ -1200,6 +1313,8 @@ PREFAB_SKINS = {
 	},
 	minisign_drawn =
 	{
+		"minisign_advent_drawn",
+		"minisign_cawnival_drawn",
 		"minisign_fantasy_drawn",
 		"minisign_ornate_drawn",
 		"minisign_picketbrown_drawn",
@@ -1208,6 +1323,8 @@ PREFAB_SKINS = {
 	},
 	minisign_item =
 	{
+		"minisign_advent_item",
+		"minisign_cawnival_item",
 		"minisign_fantasy_item",
 		"minisign_ornate_item",
 		"minisign_picketbrown_item",
@@ -1245,6 +1362,7 @@ PREFAB_SKINS = {
 	mushroom_light =
 	{
 		"mushroom_light_an",
+		"mushroom_light_cawnival",
 		"mushroom_light_festive",
 		"mushroom_light_hallowed",
 		"mushroom_light_tiffany",
@@ -1269,6 +1387,7 @@ PREFAB_SKINS = {
 	{
 		"nightsword_cotl",
 		"nightsword_curve",
+		"nightsword_dessert",
 		"nightsword_lightsbane",
 		"nightsword_sharp",
 		"nightsword_wizard",
@@ -1300,6 +1419,7 @@ PREFAB_SKINS = {
 	},
 	opalstaff =
 	{
+		"moonstaff_chess",
 		"moonstaff_crystal",
 		"moonstaff_portal",
 		"moonstaff_relic",
@@ -1309,11 +1429,13 @@ PREFAB_SKINS = {
 	{
 		"amulet_orange_planet",
 		"amulet_orange_relic",
+		"amulet_orange_shadow",
 	},
 	orangestaff =
 	{
 		"orangestaff_ancient",
 		"orangestaff_candycane",
+		"orangestaff_chess",
 		"orangestaff_harlequin",
 		"orangestaff_rodofdiscord",
 		"orangestaff_rose",
@@ -1324,14 +1446,17 @@ PREFAB_SKINS = {
 	{
 		"panflute_an",
 		"panflute_harlequin",
+		"panflute_insect",
 		"panflute_swamp",
 	},
 	phonograph =
 	{
+		"decor_phonograph_advent",
 		"decor_phonograph_cawnival",
 		"decor_phonograph_fantasy",
 		"decor_phonograph_hallowed",
 		"decor_phonograph_handmade",
+		"decor_phonograph_rose",
 		"decor_phonograph_western",
 	},
 	pickaxe =
@@ -1348,16 +1473,21 @@ PREFAB_SKINS = {
 	{
 		"piggyback_elephant",
 		"piggyback_nose",
+		"piggyback_shadow",
 	},
 	pighouse =
 	{
+		"pighouse_advent",
 		"pighouse_cabin",
 		"pighouse_gothic",
+		"pighouse_hallowed",
 		"pighouse_logcabin",
 	},
 	pitchfork =
 	{
+		"pitchfork_fork",
 		"pitchfork_invisible",
+		"pitchfork_rose",
 	},
 	portableblender =
 	{
@@ -1403,6 +1533,9 @@ PREFAB_SKINS = {
 	},
 	pottedfern =
 	{
+		"pottedfern_advent",
+		"pottedfern_advent2",
+		"pottedfern_advent3",
 		"pottedfern_cotl",
 		"pottedfern_cotl2",
 		"pottedfern_cotl3",
@@ -1422,6 +1555,11 @@ PREFAB_SKINS = {
 	purpleamulet =
 	{
 		"amulet_purple_relic",
+		"amulet_purple_shadow",
+	},
+	queen_torch =
+	{
+		"queen_torch_lotus",
 	},
 	rabbithouse =
 	{
@@ -1454,6 +1592,7 @@ PREFAB_SKINS = {
 	},
 	record =
 	{
+		"record_advent",
 		"record_creepyforest",
 		"record_drstyle",
 		"record_efs",
@@ -1465,6 +1604,7 @@ PREFAB_SKINS = {
 	},
 	researchlab =
 	{
+		"researchlab_chess",
 		"researchlab_gothic",
 		"researchlab_green",
 		"researchlab_party",
@@ -1473,10 +1613,12 @@ PREFAB_SKINS = {
 	researchlab2 =
 	{
 		"researchlab2_alchemytable",
+		"researchlab2_chess",
 		"researchlab2_crystal",
 		"researchlab2_gothic",
 		"researchlab2_pod",
 		"researchlab2_science",
+		"researchlab2_science_resurrected",
 	},
 	researchlab3 =
 	{
@@ -1501,6 +1643,9 @@ PREFAB_SKINS = {
 		"researchlab4_hutch_costume",
 		"researchlab4_hutch_costumep",
 		"researchlab4_merchant",
+		"researchlab4_minigolf_green",
+		"researchlab4_minigolf_purple",
+		"researchlab4_minigolf_red",
 		"researchlab4_tophat_circus",
 		"researchlab4_tophat_harlequin",
 		"researchlab4_tophat_spiked",
@@ -1541,12 +1686,14 @@ PREFAB_SKINS = {
 	{
 		"ruins_bat_an",
 		"ruins_bat_arcane",
+		"ruins_bat_chess",
 		"ruins_bat_heavy",
 	},
 	ruinshat =
 	{
 		"ruinshat_an",
 		"ruinshat_arcane",
+		"ruinshat_chess",
 	},
 	ruinsrelic_chair =
 	{
@@ -1558,6 +1705,14 @@ PREFAB_SKINS = {
 		"saddle_basic_western",
 		"saddle_basic_yotb",
 		"saddle_basic_yotbalt",
+	},
+	saddle_race =
+	{
+		"saddle_race_advent",
+	},
+	saddle_war =
+	{
+		"saddle_war_advent",
 	},
 	saltbox =
 	{
@@ -1573,6 +1728,7 @@ PREFAB_SKINS = {
 	},
 	sculptingtable =
 	{
+		"sculptingtable_chess",
 		"sculptingtable_gothic",
 		"sculptingtable_swamp",
 	},
@@ -1595,6 +1751,8 @@ PREFAB_SKINS = {
 		"shovel_heart",
 		"shovel_invisible",
 		"shovel_northern",
+		"shovel_rose",
+		"shovel_spoon",
 		"shovel_victorian",
 	},
 	siestahut =
@@ -1653,6 +1811,8 @@ PREFAB_SKINS = {
 	spear =
 	{
 		"spear_bee",
+		"spear_chess",
+		"spear_dessert",
 		"spear_forge_gungnir",
 		"spear_forge_lance",
 		"spear_hockey",
@@ -1696,26 +1856,31 @@ PREFAB_SKINS = {
 	},
 	stagehand =
 	{
+		"stagehand_advent",
 		"stagehand_carpet",
 		"stagehand_cawnival",
 		"stagehand_cawnival_alt",
+		"stagehand_chess",
 		"stagehand_dragonfly",
 		"stagehand_vintage",
 	},
 	steeringwheel =
 	{
 		"steeringwheel_nautical",
+		"steeringwheel_shadow",
 		"steeringwheel_tesla",
 		"steeringwheel_wagstaff",
 	},
 	steeringwheel_item =
 	{
 		"steeringwheel_nautical_item",
+		"steeringwheel_shadow_item",
 		"steeringwheel_tesla_item",
 		"steeringwheel_wagstaff_item",
 	},
 	stone_chair =
 	{
+		"stone_chair_rose",
 		"stone_chair_shell",
 		"stone_chair_victorianblack",
 		"stone_chair_victorianbrass",
@@ -1737,6 +1902,7 @@ PREFAB_SKINS = {
 	},
 	stone_table_square =
 	{
+		"stonetable_square_rose",
 		"stonetable_square_shell",
 		"stonetable_square_victorianblack",
 		"stonetable_square_victorianbrass",
@@ -1752,6 +1918,7 @@ PREFAB_SKINS = {
 	succulent_potted =
 	{
 		"succulent_potted_bearclaw",
+		"succulent_potted_kleimug",
 	},
 	supertacklecontainer =
 	{
@@ -1769,12 +1936,14 @@ PREFAB_SKINS = {
 	},
 	telebase =
 	{
+		"telebase_chess",
 		"telebase_crystal",
 		"telebase_hallowpylon",
 		"telebase_mystical",
 	},
 	telestaff =
 	{
+		"telestaff_chess",
 		"telestaff_crystal",
 		"telestaff_mystical",
 		"telestaff_shadowbeam",
@@ -1784,10 +1953,16 @@ PREFAB_SKINS = {
 		"tent_an",
 		"tent_ancient",
 		"tent_beach",
+		"tent_chess",
 		"tent_circus",
 		"tent_kid",
 		"tent_leaf",
 		"tent_spider",
+	},
+	thurible =
+	{
+		"thurible_chess",
+		"thurible_shadow",
 	},
 	tophat =
 	{
@@ -1806,6 +1981,9 @@ PREFAB_SKINS = {
 		"tophat_fish",
 		"tophat_harlequin",
 		"tophat_merchant",
+		"tophat_minigolf_green",
+		"tophat_minigolf_purple",
+		"tophat_minigolf_red",
 		"tophat_spiked",
 		"tophat_western",
 		"tophat_witch_pyre",
@@ -1813,9 +1991,11 @@ PREFAB_SKINS = {
 	},
 	torch =
 	{
+		"torch_advent",
 		"torch_barber",
 		"torch_carrat",
 		"torch_carrat_alt",
+		"torch_cawnival",
 		"torch_nautical",
 		"torch_pillar",
 		"torch_pillar_alt",
@@ -1912,6 +2092,11 @@ PREFAB_SKINS = {
 		"umbrella_parasol",
 		"umbrella_spider",
 	},
+	voidclothhat =
+	{
+		"voidclothhat_ribbon",
+		"voidclothhat_spooky",
+	},
 	w_radio =
 	{
 		"w_radio_basic",
@@ -1919,12 +2104,14 @@ PREFAB_SKINS = {
 	wagdrone_rolling =
 	{
 		"wagdrone_rolling_fancy",
+		"wagdrone_rolling_fire",
 		"wagdrone_rolling_spikey",
 	},
 	walkingplank =
 	{
 		"walkingplank_nautical",
 		"walkingplank_pirate_skin",
+		"walkingplank_shadow",
 		"walkingplank_tesla",
 		"walkingplank_wagstaff",
 	},
@@ -1943,10 +2130,12 @@ PREFAB_SKINS = {
 	wall_hay =
 	{
 		"wall_hay_corn",
+		"wall_hay_hallowed",
 	},
 	wall_hay_item =
 	{
 		"wall_hay_cornitem",
+		"wall_hay_halloweditem",
 	},
 	wall_moonrock =
 	{
@@ -1978,6 +2167,7 @@ PREFAB_SKINS = {
 		"wall_stone_ancient",
 		"wall_stone_ancient_alt",
 		"wall_stone_gothic",
+		"wall_stone_rose",
 		"wall_stone_shell",
 		"wall_stone_victorian",
 	},
@@ -1987,6 +2177,7 @@ PREFAB_SKINS = {
 		"wall_stone_ancientitem",
 		"wall_stone_anitem",
 		"wall_stone_gothicitem",
+		"wall_stone_roseitem",
 		"wall_stone_shellitem",
 		"wall_stone_victorianitem",
 	},
@@ -2000,23 +2191,30 @@ PREFAB_SKINS = {
 	},
 	walrushat =
 	{
+		"walrushat_advent",
 		"walrushat_blue",
 		"walrushat_cawnival",
 		"walrushat_ceremonial",
+		"walrushat_minigolf_green",
+		"walrushat_minigolf_purple",
+		"walrushat_minigolf_red",
 		"walrushat_party",
 	},
 	walter =
 	{
+		"walter_20s",
 		"walter_ancient",
 		"walter_bee",
 		"walter_bee_d",
 		"walter_bee_p",
 		"walter_detective",
 		"walter_formal",
+		"walter_hazard",
 		"walter_ice",
 		"walter_lunar",
 		"walter_nature",
 		"walter_none",
+		"walter_pirate",
 		"walter_rose",
 		"walter_shadow",
 		"walter_survivor",
@@ -2026,6 +2224,7 @@ PREFAB_SKINS = {
 	},
 	walterhat =
 	{
+		"walterhat_20s",
 		"walterhat_ancient",
 		"walterhat_bee",
 		"walterhat_beep",
@@ -2034,6 +2233,7 @@ PREFAB_SKINS = {
 		"walterhat_ice",
 		"walterhat_lunar",
 		"walterhat_nature",
+		"walterhat_pirate",
 		"walterhat_rose",
 		"walterhat_shadow",
 		"walterhat_survivor",
@@ -2047,15 +2247,20 @@ PREFAB_SKINS = {
 		"wanda_bishop_d",
 		"wanda_bishop_p",
 		"wanda_formal",
+		"wanda_hazard",
 		"wanda_ice",
 		"wanda_lunar",
 		"wanda_masquerade",
 		"wanda_nature",
 		"wanda_none",
+		"wanda_pirate",
 		"wanda_rose",
 		"wanda_shadow",
 		"wanda_steampunk",
+		"wanda_survivor",
+		"wanda_victorian",
 		"wanda_western",
+		"wanda_whiterabbit",
 		"wanda_yule",
 	},
 	wardrobe =
@@ -2064,6 +2269,7 @@ PREFAB_SKINS = {
 		"wardrobe_crystal",
 		"wardrobe_gothic",
 		"wardrobe_heart",
+		"wardrobe_insect",
 		"wardrobe_vine",
 		"wardrobe_yule",
 	},
@@ -2076,6 +2282,7 @@ PREFAB_SKINS = {
 		"warly_chef",
 		"warly_fisherman",
 		"warly_formal",
+		"warly_hazard",
 		"warly_ice",
 		"warly_lunar",
 		"warly_masquerade",
@@ -2087,6 +2294,10 @@ PREFAB_SKINS = {
 		"warly_survivor",
 		"warly_victorian",
 		"warly_yule",
+	},
+	waterballoon =
+	{
+		"waterballoon_insect",
 	},
 	wateringcan =
 	{
@@ -2107,9 +2318,11 @@ PREFAB_SKINS = {
 		"wathgrithr_deerclops",
 		"wathgrithr_deerclops_d",
 		"wathgrithr_deerclops_p",
+		"wathgrithr_dessert",
 		"wathgrithr_formal",
 		"wathgrithr_formalp",
 		"wathgrithr_gladiator",
+		"wathgrithr_hazard",
 		"wathgrithr_ice",
 		"wathgrithr_lunar",
 		"wathgrithr_magma",
@@ -2153,6 +2366,7 @@ PREFAB_SKINS = {
 		"waxwell_formal",
 		"waxwell_formalp",
 		"waxwell_gladiator",
+		"waxwell_hazard",
 		"waxwell_ice",
 		"waxwell_krampus",
 		"waxwell_krampus_d",
@@ -2172,6 +2386,7 @@ PREFAB_SKINS = {
 		"waxwell_unshadowp",
 		"waxwell_vampire",
 		"waxwell_victorian",
+		"waxwell_western",
 		"waxwell_wizard",
 		"waxwell_yule",
 	},
@@ -2183,9 +2398,11 @@ PREFAB_SKINS = {
 		"webber_boy",
 		"webber_combatant",
 		"webber_cook",
+		"webber_dessert",
 		"webber_formal",
 		"webber_formalp",
 		"webber_gladiator",
+		"webber_hazard",
 		"webber_ice",
 		"webber_lunar",
 		"webber_magma",
@@ -2209,6 +2426,7 @@ PREFAB_SKINS = {
 	{
 		"webber_beard_bat",
 		"webber_beard_boy",
+		"webber_beard_dessert",
 		"webber_beard_formal",
 		"webber_beard_gladiator",
 		"webber_beard_ice",
@@ -2232,10 +2450,12 @@ PREFAB_SKINS = {
 		"wendy_combatant",
 		"wendy_cook",
 		"wendy_creepy",
+		"wendy_dessert",
 		"wendy_formal",
 		"wendy_formalp",
 		"wendy_gladiator",
 		"wendy_handmedown",
+		"wendy_hazard",
 		"wendy_ice",
 		"wendy_lunar",
 		"wendy_lureplant",
@@ -2260,10 +2480,12 @@ PREFAB_SKINS = {
 		"wes_clown",
 		"wes_combatant",
 		"wes_cook",
+		"wes_dessert",
 		"wes_formal",
 		"wes_formalp",
 		"wes_gladiator",
 		"wes_harlequin",
+		"wes_hazard",
 		"wes_ice",
 		"wes_lunar",
 		"wes_magma",
@@ -2296,6 +2518,7 @@ PREFAB_SKINS = {
 		"wickerbottom_formal",
 		"wickerbottom_formalp",
 		"wickerbottom_gladiator",
+		"wickerbottom_hazard",
 		"wickerbottom_ice",
 		"wickerbottom_lightninggoat",
 		"wickerbottom_lightninggoat_d",
@@ -2330,6 +2553,7 @@ PREFAB_SKINS = {
 		"willow_formalp",
 		"willow_gladiator",
 		"willow_haunteddoll",
+		"willow_hazard",
 		"willow_ice",
 		"willow_lunar",
 		"willow_magma",
@@ -2355,6 +2579,7 @@ PREFAB_SKINS = {
 		"wilson_formal",
 		"wilson_formalp",
 		"wilson_gladiator",
+		"wilson_hazard",
 		"wilson_ice",
 		"wilson_lunar",
 		"wilson_madscience",
@@ -2402,6 +2627,7 @@ PREFAB_SKINS = {
 	},
 	winona =
 	{
+		"winona_20s",
 		"winona_ancient",
 		"winona_combatant",
 		"winona_cook",
@@ -2413,6 +2639,7 @@ PREFAB_SKINS = {
 		"winona_grassgecko",
 		"winona_grassgecko_d",
 		"winona_grassgecko_p",
+		"winona_hazard",
 		"winona_ice",
 		"winona_lunar",
 		"winona_magma",
@@ -2473,6 +2700,8 @@ PREFAB_SKINS = {
 	},
 	winterhat =
 	{
+		"winterhat_advent",
+		"winterhat_bearger",
 		"winterhat_black_davys",
 		"winterhat_fancy_puppy",
 		"winterhat_fancy_puppyalt",
@@ -2487,6 +2716,13 @@ PREFAB_SKINS = {
 	{
 		"winterometer_circus",
 		"winterometer_mystical",
+	},
+	wintersfeaststocking =
+	{
+		"wintersfeaststocking_classic",
+		"wintersfeaststocking_frosty",
+		"wintersfeaststocking_gingerbread",
+		"wintersfeaststocking_greenery",
 	},
 	wobybig =
 	{
@@ -2514,6 +2750,7 @@ PREFAB_SKINS = {
 		"wolfgang_formal",
 		"wolfgang_formalp",
 		"wolfgang_gladiator",
+		"wolfgang_hazard",
 		"wolfgang_ice",
 		"wolfgang_lunar",
 		"wolfgang_magma",
@@ -2531,6 +2768,7 @@ PREFAB_SKINS = {
 		"wolfgang_walrus",
 		"wolfgang_walrus_d",
 		"wolfgang_walrus_p",
+		"wolfgang_western",
 		"wolfgang_wolfman",
 		"wolfgang_wrestler",
 		"wolfgang_yule",
@@ -2545,6 +2783,7 @@ PREFAB_SKINS = {
 		"wood_chair_fantasy",
 		"wood_chair_hallowed",
 		"wood_chair_handmade",
+		"wood_chair_rose",
 		"wood_chair_western",
 	},
 	wood_stool =
@@ -2553,6 +2792,7 @@ PREFAB_SKINS = {
 		"chair_stool_fantasy",
 		"chair_stool_hallowed",
 		"chair_stool_handmade",
+		"chair_stool_rose",
 		"chair_stool_western",
 	},
 	wood_table_round =
@@ -2561,6 +2801,7 @@ PREFAB_SKINS = {
 		"round_table_fantasy",
 		"round_table_hallowed",
 		"round_table_handmade",
+		"round_table_rose",
 		"round_table_western",
 	},
 	wood_table_square =
@@ -2569,6 +2810,7 @@ PREFAB_SKINS = {
 		"wood_table_fantasy",
 		"wood_table_hallowed",
 		"wood_table_handmade",
+		"wood_table_rose",
 		"wood_table_western",
 	},
 	woodcarvedhat =
@@ -2583,6 +2825,7 @@ PREFAB_SKINS = {
 		"woodie_formal",
 		"woodie_formalp",
 		"woodie_gladiator",
+		"woodie_hazard",
 		"woodie_hippie",
 		"woodie_hockey",
 		"woodie_ice",
@@ -2618,11 +2861,13 @@ PREFAB_SKINS = {
 		"wormwood_ancient",
 		"wormwood_cactus",
 		"wormwood_formal",
+		"wormwood_hazard",
 		"wormwood_ice",
 		"wormwood_lunar",
 		"wormwood_mushroom",
 		"wormwood_nature",
 		"wormwood_none",
+		"wormwood_pirate",
 		"wormwood_pumpkin",
 		"wormwood_rose",
 		"wormwood_saladmander",
@@ -2638,6 +2883,7 @@ PREFAB_SKINS = {
 		"wortox_ancient",
 		"wortox_dragon",
 		"wortox_formal",
+		"wortox_hazard",
 		"wortox_ice",
 		"wortox_lunar",
 		"wortox_masquerade",
@@ -2660,6 +2906,7 @@ PREFAB_SKINS = {
 		"wurt_ancient",
 		"wurt_cave",
 		"wurt_formal",
+		"wurt_hazard",
 		"wurt_ice",
 		"wurt_lunar",
 		"wurt_masquerade",
@@ -2674,15 +2921,19 @@ PREFAB_SKINS = {
 		"wurt_toadstool_d",
 		"wurt_toadstool_p",
 		"wurt_victorian",
+		"wurt_western",
 		"wurt_yule",
 	},
 	wx78 =
 	{
+		"wx78_ancient",
 		"wx78_combatant",
 		"wx78_cook",
+		"wx78_dessert",
 		"wx78_formal",
 		"wx78_formalp",
 		"wx78_gladiator",
+		"wx78_hazard",
 		"wx78_ice",
 		"wx78_lunar",
 		"wx78_magma",
@@ -2705,23 +2956,81 @@ PREFAB_SKINS = {
 		"wx78_wrestler",
 		"wx78_yule",
 	},
+	wx78_drone_delivery =
+	{
+		"wx78_dronedelivery_gothic",
+		"wx78_dronedelivery_jewelbox",
+	},
+	wx78_drone_delivery_item =
+	{
+		"wx78_dronedelivery_item_gothic",
+		"wx78_dronedelivery_item_jewelbox",
+	},
+	wx78_drone_delivery_small =
+	{
+		"wx78_dronedeliverysmall_gothic",
+		"wx78_dronedeliverysmall_jewelbox",
+	},
+	wx78_drone_delivery_small_item =
+	{
+		"wx78_dronedeliverysmall_item_gothic",
+		"wx78_dronedeliverysmall_item_jewelbox",
+	},
+	wx78_drone_scout =
+	{
+		"wx78_dronescout_gothic",
+		"wx78_dronescout_jewelbox",
+	},
+	wx78_drone_zap =
+	{
+		"wx78_dronezap_gothic",
+		"wx78_dronezap_gothic_overlay",
+		"wx78_dronezap_jewelbox",
+		"wx78_dronezap_jewelbox_overlay",
+	},
+	wx78_drone_zap_remote =
+	{
+		"wx78_dronezapremote_gothic",
+		"wx78_dronezapremote_jewelbox",
+	},
+	wx78_moduleremover =
+	{
+		"wx78_moduleremover_gothic",
+		"wx78_moduleremover_jewelbox",
+	},
 	wx78_scanner =
 	{
 		"wx78_scanner_catcoon",
 		"wx78_scanner_fancy",
+		"wx78_scanner_gothic",
+		"wx78_scanner_jewelbox",
 		"wx78_scanner_junky",
 	},
 	wx78_scanner_item =
 	{
 		"wx78_scanner_catcoon_item",
 		"wx78_scanner_fancy_item",
+		"wx78_scanner_gothic_item",
+		"wx78_scanner_jewelbox_item",
 		"wx78_scanner_junky_item",
 	},
 	wx78_scanner_succeeded =
 	{
 		"wx78_scanner_succeeded_catcoon",
 		"wx78_scanner_succeeded_fancy",
+		"wx78_scanner_succeeded_gothic",
+		"wx78_scanner_succeeded_jewelbox",
 		"wx78_scanner_succeeded_junky",
+	},
+	wx78_shadowdrone_debuffer =
+	{
+		"wx78_shadowdrone_debuffer_gothic",
+		"wx78_shadowdrone_debuffer_jewelbox",
+	},
+	wx78_shadowdrone_harvester =
+	{
+		"wx78_shadowdrone_harvester_gothic",
+		"wx78_shadowdrone_harvester_jewelbox",
 	},
 	yellowamulet =
 	{
@@ -2729,9 +3038,11 @@ PREFAB_SKINS = {
 		"amulet_yellow_flame",
 		"amulet_yellow_ornate",
 		"amulet_yellow_relic",
+		"amulet_yellow_shadow",
 	},
 	yellowstaff =
 	{
+		"starstaff_chess",
 		"starstaff_crystal",
 		"starstaff_portal",
 		"starstaff_relic",
@@ -2764,6 +3075,8 @@ PREFAB_SKINS_SHOULD_NOT_SELECT = {
 	["w_radio"] = true,
 	["critter_bulbin"] = true,
 	["critter_bulbin_builder"] = true,
+	["critter_eets"] = true,
+	["critter_eets_builder"] = true,
 }
 
 

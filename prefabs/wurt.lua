@@ -435,7 +435,7 @@ local function common_postinit(inst)
 end
 
 local function IsNonPlayerMerm(this)
-    return this:HasTag("merm") and not this:HasTag("player")
+	return not (this.isplayer or this.mummy) and this:HasTag("merm")
 end
 
 local MAX_TARGET_SHARES = 8
@@ -779,9 +779,10 @@ local function OnDetached(inst, target)
 end
 
 local function OnExtendedBuff(inst)
-    if inst.bufftask ~= nil then
-        inst.bufftask:Cancel()
-        inst.bufftask = inst:DoTaskInTime(TUNING.WURT_PLANAR_TIME_BUFF_LASTS, OnKillBuff)
+    local duration = TUNING.WURT_PLANAR_TIME_BUFF_LASTS
+    local time_remaining = inst.components.timer:GetTimeLeft("expire")
+    if time_remaining == nil or duration > time_remaining then
+        inst.components.timer:SetTimeLeft("expire", duration)
     end
 end
 

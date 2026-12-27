@@ -448,6 +448,8 @@ local function fn()
     inst:AddTag("retaliates")
     inst:AddTag("NPCcanaggro")
     inst:AddTag("gestaltmutant")
+    inst:AddTag("plantcreature")
+    inst:AddTag("soulless")
 
 	inst.highlightchildren = {}
 
@@ -509,7 +511,9 @@ local function fn()
 
     MakeMediumFreezableCharacter(inst)
     inst.components.freezable:SetResistance(6)
-    MakeLargeBurnableCharacter(inst,"follow_gestalt_fx")
+    MakeLargeBurnableCharacter(inst, "follow_gestalt_fx")
+    inst.components.burnable:SetBurnTime(10 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     inst:SetStateGraph("SGlunarthrall_plant")
 	inst.sg.mem.burn_on_electrocute = true
@@ -595,6 +599,7 @@ local function vinefn()
     inst:AddTag("fx")
     inst:AddTag("NOCLICK")
     inst:AddTag("soulless")
+    inst:AddTag("plantcreature")
 
     inst:SetPrefabNameOverride("lunarthrall_plant_vine_end")
 
@@ -611,6 +616,8 @@ local function vinefn()
     MakeMediumFreezableCharacter(inst)
     inst.components.freezable:SetResistance(6)
     MakeMediumBurnableCharacter(inst)
+    inst.components.burnable:SetBurnTime(8 * TUNING.PLANTMOB_BURNTIME_MULT)
+    -- inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     inst.persists = false
     inst.makeweak = makeweak
@@ -775,6 +782,7 @@ local function vineendfn()
     inst:AddTag("hostile")
     inst:AddTag("soulless")
     inst:AddTag("NPCcanaggro")
+    inst:AddTag("plantcreature")
 
     inst.AnimState:SetBank("lunarthrall_plant_vine")
     inst.AnimState:SetBuild("lunarthrall_plant_vine")
@@ -847,6 +855,8 @@ local function vineendfn()
     MakeMediumFreezableCharacter(inst)
     inst.components.freezable:SetResistance(6)
     MakeMediumBurnableCharacter(inst)
+    inst.components.burnable:SetBurnTime(8 * TUNING.PLANTMOB_BURNTIME_MULT)
+    inst.components.health.fire_damage_scale = TUNING.PLANTMOB_FIRE_DAMAGE_SCALE
 
     inst:SetStateGraph("SGlunarthrall_plant_vine")
 	inst.sg.mem.burn_on_electrocute = true

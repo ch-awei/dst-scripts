@@ -322,6 +322,25 @@ local function OnHit(inst)
 	inst:RemoveTag("FX")
 end
 
+local LAUNCH_OFFSET = Vector3(0.25, 1, 0)
+local DEFLECT_LAUNCH_OFFSET = Vector3(0, 0.5, 0)
+
+local function OnDeflect(inst, attacker, deflector)
+	inst.components.complexprojectile:Cancel()
+	local pt = inst:GetPosition()
+	local theta = deflector:GetAngleToPoint(pt) * DEGREES
+	pt.x = pt.x + 3 * math.cos(theta)
+	pt.z = pt.z - 3 * math.sin(theta)
+	pt.y = 0
+	inst.components.complexprojectile:SetHorizontalSpeed(5)
+	inst.components.complexprojectile:SetLaunchOffset(DEFLECT_LAUNCH_OFFSET)
+	inst.components.complexprojectile.usehigharc = false
+	inst.components.complexprojectile:Launch(pt)
+	inst.components.complexprojectile:SetHorizontalSpeed(15)
+	inst.components.complexprojectile:SetLaunchOffset(LAUNCH_OFFSET)
+	inst.components.complexprojectile.usehigharc = true
+end
+
 local function RemoveThrower(inst)
     if inst.thrower then
 		if inst._owner == nil then
@@ -374,7 +393,9 @@ local function OnExtinguish(inst)
 end
 
 local function OnSave(inst, data)
-	if inst.components.burnable:IsBurning() and not inst.components.inventoryitem:IsHeld() then
+	--V2C: use generic limbo check instead of inventoryitem:IsHeld()
+	--     e.g. wargshrine saves torches in limbo
+	if inst.components.burnable:IsBurning() and not inst:IsInLimbo() --[[inst.components.inventoryitem:IsHeld()]] then
 		if inst.thrower ~= nil then
 			data.thrower = inst.thrower
 		else
@@ -384,7 +405,7 @@ local function OnSave(inst, data)
 end
 
 local function OnLoad(inst, data)
-	if data ~= nil and (data.lit or data.thrower ~= nil) and not inst.components.inventoryitem:IsHeld() then
+	if data ~= nil and (data.lit or data.thrower ~= nil) and not inst:IsInLimbo() --[[inst.components.inventoryitem:IsHeld()]] then
 		inst.AnimState:PlayAnimation("land")
 		inst.thrower = data.thrower
 		IgniteTossed(inst)
@@ -423,6 +444,7 @@ local function fn()
 	--Only get TOSS action via PointSpecialActions
     inst:AddTag("special_action_toss")
 	inst:AddTag("keep_equip_toss")
+	inst:AddTag("torch")
 
 	MakeInventoryFloatable(inst, "med", nil, 0.68)
 
@@ -457,9 +479,11 @@ local function fn()
 	inst:AddComponent("complexprojectile")
 	inst.components.complexprojectile:SetHorizontalSpeed(15)
 	inst.components.complexprojectile:SetGravity(-35)
-	inst.components.complexprojectile:SetLaunchOffset(Vector3(.25, 1, 0))
+	inst.components.complexprojectile:SetLaunchOffset(LAUNCH_OFFSET)
 	inst.components.complexprojectile:SetOnLaunch(OnThrown)
 	inst.components.complexprojectile:SetOnHit(OnHit)
+	inst.components.complexprojectile:SetOnDeflect(OnDeflect)
+	inst.components.complexprojectile:SetKeepOnDeflect(true)
 	inst.components.complexprojectile.ismeleeweapon = true
 
     -----------------------------------

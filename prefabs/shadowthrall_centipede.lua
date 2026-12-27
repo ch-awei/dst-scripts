@@ -65,13 +65,17 @@ local function OnOtherCollide(inst, other)
         RECENTLY_CHARGED[other] = true
         ShakeAllCameras(CAMERASHAKE.SIDE, 0.5, .01, r, inst, 40)
         inst:DoTaskInTime(CLEAR_DELAY, ClearRecentlyCharged, other)
+		if other.components.rider and other.components.rider.mount then
+			RECENTLY_CHARGED[other.components.rider.mount] = true
+			inst:DoTaskInTime(CLEAR_DELAY, ClearRecentlyCharged, other.components.rider.mount)
+		end
         --inst.SoundEmitter:PlaySound("dontstarve/creatures/rook/explo")
         inst.components.combat:DoAttack(other)
         other:PushEvent("knockback", { knocker = inst, radius = 1.5, strengthmult = 1.5, forcelanded = true })
     end
 end
 
-local NO_COLLIDE_TAGS = {"shadow", "shadowminion", "shadowchesspiece", "stalker", "stalkerminion", "shadowthrall"}
+local NO_COLLIDE_TAGS = { "shadow", "shadowminion", "shadowchesspiece", "stalker", "stalkerminion", "shadowthrall", "shadowboss" }
 local COLLAPSE_DELAY = 2 * FRAMES
 local function OnCollide(inst, other)
     if other ~= nil and
@@ -246,9 +250,6 @@ local function commonfn(data)
     inst.components.combat:SetDefaultDamage(TUNING.SHADOWTHRALL_CENTIPEDE.DAMAGE)
     inst.components.combat.playerdamagepercent = TUNING.SHADOWTHRALL_CENTIPEDE.PLAYERDAMAGEPERCENT --NOTE: This does not apply to special damage! (e.g. planar)
     inst.components.combat.redirectdamagefn = DamageRedirectFn
-    inst.components.combat.noimpactsound = true
-    --inst.components.combat:SetRetargetFunction(1, RetargetFn)
-    --inst.components.combat:SetKeepTargetFunction(KeepTargetFn)
 
     inst:AddComponent("eater")
     inst.components.eater:SetDiet(DIET, DIET)
@@ -428,7 +429,7 @@ local function temp_spawnerfn()
 	inst:AddTag("ignorewalkableplatformdrowning")
 
     local function CheckSpawnStatus()
-        if inst:IsAsleep() then
+        if inst:IsAsleep() and TUNING.SHADOWTHRALL_CENTIPEDE_ENABLED then
             if inst.ready_to_spawn then
                 SpawnAt("shadowthrall_centipede_controller", inst:GetPosition())
                 inst.ready_to_spawn = nil

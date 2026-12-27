@@ -23,6 +23,9 @@ return{
             NOTMERM = "Fish men only trust Wurt.",
             NOKELP = "only_used_by_wurt",
 --fallback to speech_wilson.lua             HASMERMLEADER = "only_used_by_wurt",
+            NOTAROBOT = "Is robot things.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
         APPLYELIXIR =
         {
@@ -64,6 +67,9 @@ return{
             HASPET = "Wolfgang has animal friend already!",
 			TICOON = "Wolfgang already has good furry friend.",
             BUSY_STATION = "Wolfgang must wait.",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYSHADOWDRONE_HARVESTER = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYSHADOWDRONE_DEBUFFER = "only_used_by_wx78",
         },
         CARNIVALGAME_FEED =
         {
@@ -199,6 +205,9 @@ return{
             TERRARIUM_COOLDOWN = "Wolfgang will wait for tiny tree to come back, then give present!",
             NOTAMONKEY = "Wolfgang does not speak monkey.",
             QUEENBUSY = "Hairy lady is busy. Wolfgang will wait.",
+            CARNIVALGAME_GOLFGAME_NOTREADY = "Wolfgang need to finish set up course first.",
+            KINGSTAFF_COOLDOWN = "Too stuck for even mighty Wolfgang?!", -- can't give it a new gem because it's on cooldown
+            WINTERSFEASTCANDLE_NOTIME = "Not enough time tonight! Wolfgang try earlier tomorrow night.", -- Keep in sync with SUSPENDED.
         },
         GIVE_TACKLESKETCH =
 		{
@@ -221,6 +230,7 @@ return{
         HARVEST =
         {
             DOER_ISNT_MODULE_OWNER = "Wolfgang thinks it only speaks robot.",
+--fallback to speech_wilson.lua             DOER_DOESNT_HAVE_SKILL = "only_used_by_wx78",
         },
         HEAL =
         {
@@ -355,6 +365,9 @@ return{
             NOTAMERM = "Wolfgang not want upset fish man.",
             NOTSOULJARHANDLER = "No thank you.",
             RESTRICTED = "Not for Wolfgang.",
+            NOTAROBOT = "Is robot things.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
         SADDLE =
         {
@@ -388,7 +401,20 @@ return{
             NOTMASTERCHEF = "Warly is very nice to cook. Wolfgang will not get in way.",
             NOTSOULJARHANDLER = "No thank you.",
             RESTRICTED = "Not for Wolfgang.",
+            NOTAROBOT = "Is robot things.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
+		STARTMAPDELIVER =
+		{
+--fallback to speech_wilson.lua 			EMPTY = "only_used_by_wx78",
+--fallback to speech_wilson.lua 			INUSE = "only_used_by_wx78",
+--fallback to speech_wilson.lua 			NOSKILL_DRONE = "only_used_by_wx78", 
+		},
+        SWAPBODIES_MAP =
+        {
+--fallback to speech_wilson.lua             NOTARGET = "only_used_by_wx78",
+        },
         TEACH =
         {
             --Recipes/Teacher
@@ -402,6 +428,8 @@ return{
 			MESSAGEBOTTLEMANAGER_NOT_FOUND = "Wolfgang can't read in here.",--Likely trying to read messagebottle treasure map in caves
 
             STASH_MAP_NOT_FOUND = "Is hard to read monkey writing.",-- Likely trying to read stash map  in world without stash                  
+
+            WHIRLPOOL_NOT_FOUND = "Wolfgang can't make sense of map.", -- LIkely trying to read whirlpool scroll where the whirlpool doesn't exist.
         },
 		TELLSTORY =
 		{
@@ -417,6 +445,10 @@ return{
         {
 --fallback to speech_wilson.lua             BEDAZZLED = "only_used_by_webber",
         },
+        USEEQUIPPEDITEM =
+        {
+--fallback to speech_wilson.lua             BADPOSITION = "only_used_by_wx78",
+        },
         USEITEMON =
         {
             --GENERIC = "I can't use this on that!",
@@ -429,6 +461,8 @@ return{
 			NOT_MINE = "It is not belong to Wolfgang.",
 
 			CANNOT_FIX_DRONE = "It cannot be repaired... sigh.",
+
+--fallback to speech_wilson.lua             GESTALT_TOO_POWERFUL = "only_used_by_wx78",
         },
 		USEKLAUSSACKKEY =
         {
@@ -1201,6 +1235,53 @@ return{
 
     -- Year of the Clockwork Knight
     ANNOUNCE_YOTH_ONCOOLDOWN = "Maybe horsey not ready come to Wolfgang.",
+	-- Post-YOTH
+	ANNOUNCE_MAX_CLOCKWORKS = "Why? Is something Wolfgang said?",
+
+    -- wx specific
+--fallback to speech_wilson.lua     ANNOUNCE_WX_SCANNER_HITDOWN_BY_CAT = "only_used_by_wx78",
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_BUILDUP = "only_used_by_wx78", -- Wx is building up charge when getting hit, nearing EMP blast
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_ABOUTTOEXPLODE = "only_used_by_wx78", -- Wx is fully charged and about to release it. Take cover!
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_POSTEXPLOSION = "only_used_by_wx78", -- Wx has exploded and released all the build up, now they can say something about how invigorating it was.
+--fallback to speech_wilson.lua     ANNOUNCE_WX_NIGHTMARECHARGE = "only_used_by_wx78", -- WX ate/used a nightmare fuel, giving them full charge temporarily
+--fallback to speech_wilson.lua 	ANNOUNCE_WX_NIGHTMAREDISCHARGE = "only_used_by_wx78", -- WX's temporary full charge ran out.
+
+    -- Rifts 7
+
+    ANNOUNCE_MITEGLAND_DEBUFF =
+	{
+		"Wolfgang shouldn't have eaten weird bug insides!",
+		"Oooooh... Wolfgang's insides feel burny...",
+	},
+	ANNOUNCE_MITEGLAND_DEBUFF_DONE = "Ha! Could not burn through Wolfgang's stomach of steel!",
+    ANNOUNCE_GOT_DECON_MISTED = "Strange mist feels good on skin... and in head!",
+	ANNOUNCE_VAULT_SHADOW_ASSIST = "Creepy shadow things helping Wolfgang?",
+    ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE = "Need more Thermal Balm!",--fire immunity expired
+    ANNOUNCE_SECURITY_PULSE_FOLLOWING = "Aw, little spark ball follow Wolfgang!", -- Security spark attached to us due to us holding Waymark Compass.
+
+    -- Rifts 8
+
+    -- after the final fight when Charlie goes MIA and isn't the night monster anymore
+	ANNOUNCE_GRUE_NOCHARLIE = "Show yourself!",
+	ANNOUNCE_GRUE_NOCHARLIE_ATTACK = "Ow! It got me!",
+--fallback to speech_wilson.lua 	ANNOUNCE_GRUE_NOCHARLIE_MISSED = "only_used_by_winona", --winona specific
+
+	ANNOUNCE_STOMP_SHROUDEN = "Big red eye is so squishy!",
+
+    ANNOUNCE_DREADSTONE_SPIKE_EXPLODING = "Going to explode because Wolfgang too enlightened.", -- exploding because of enlightenment.
+
+    -- Winter's Feast 2026
+
+    ANNOUNCE_ATTACH_BUFF_FREEZEATTACK = "There is ice in Wolfgang veins!", -- players attack builds up freeze on enemy slightly when attacking
+    ANNOUNCE_DETACH_BUFF_FREEZEATTACK = "Wolfgang feel warm and fuzzy again.", -- it's worn off now.
+
+    ANNOUNCE_ARMOR_WINTERSFEASTBUG_RUNG = "Now you have mighty ringing in your ear!",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_TOOMANYBUGS = "No more humming bugs for Wolfgang!",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_UNDERGROUND = "Little humming bugs are scared of dark cave!", -- can't summon them underground.
+
+    ANNOUNCE_WINTERSFEASTCANDLE_EVENT_BEGIN = "Wolfgang hear ringing!", -- the candle event is starting, the bugs are coming (they heard a bunch of jingling)
+
+	ANNOUNCE_CAN_ICESKATE = "The ice is calling to Wolfgang!",
 
 	BATTLECRY =
 	{
@@ -1651,7 +1732,12 @@ return{
 		CAVE_BANANA = "Is tasty!",
 		CAVE_BANANA_COOKED = "Is warm and tasty!",
 		CAVE_BANANA_TREE = "Hello, upside-down tree.",
-		ROCKY = "He is mighty! Like me!",
+        ROCKY =
+        {
+            GENERIC = "He is mighty! Like me!",
+            BOULDER = "Everyone watch! Wolfgang will deadlift!", -- in boulder state, it looks like a normal boulder
+            ACID = "Haha! Mighty lobster becoming crusty shrimp!", -- in acid form
+        },
 
 		COMPASS =
 		{
@@ -1668,7 +1754,11 @@ return{
 
         HOUNDSTOOTH = "Puppy tooth!",
         ARMORSNURTLESHELL = "Is sticky inside.",
-        BAT = "Flying mousey!",
+        BAT =
+        {
+            GENERIC = "Flying mousey!",
+            ACID = "Why flying mousey eyes glowing like that?!", -- in acid form
+        },
         BATBAT = "This club makes me feel funny.",
         BATWING = "Is all hairy and gross.",
         BATWING_COOKED = "Crispy!",
@@ -2138,6 +2228,13 @@ return{
         CHESSPIECE_WAGBOSS_ROBOT = "Machine guy kind of cute.",
         CHESSPIECE_WAGBOSS_LUNAR = "Wolfgang not understand what, how... and most of all, why.",
         CHESSPIECE_YOTH = "Tough little horsey.",
+        CHESSPIECE_VAULT_PILLAR_GUARD = "It is only little mighty now.",
+        CHESSPIECE_BATBOSS_SHADOW = "Is too small to bite head now.",
+        CHESSPIECE_ROCKYBOSS_SHADOW = "Look at little shadowy claw! Cute!",
+        CHESSPIECE_WORMBOSS_SHADOW = "Mama worm took Wolfgang to dark place.",
+        CHESSPIECE_CHARLIE_BOSS = "Is pity what happen to scary night lady.",
+        CHESSPIECE_SHROUDEN = "Aw, little red eye is kind of cute, no?",
+        CHESSPIECE_WINTERSFEASTBUG = "Wolfgang have mixed feeling about humming bugs.",
 
         CHESSJUNK1 = "Metal junk.",
         CHESSJUNK2 = "Metal junk.",
@@ -2179,6 +2276,7 @@ return{
         CRITTER_PERDLING = "Bird baby is weak, but good.",
 		CRITTER_LUNARMOTHLING = "Strong Wolfgang will protect soft flutterby.",
         CRITTER_BULBIN = "Onions are Wolfgang's best friend! Second to potato!",
+        CRITTER_EETS = "Its legs look weak and scrawny, but jump good!",
 
 		CROW =
 		{
@@ -2811,7 +2909,11 @@ return{
         ROCKS = "Is rock. What you not get?",
         ROOK = "This one jumps the queen!",
         ROPE = "Strong! Like me!",
-        ROTTENEGG = "Stinky!",
+        ROTTENEGG =
+        {
+            GENERIC = "Stinky!",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
         ROYAL_JELLY = "Sticky power goo!",
         JELLYBEAN = "Little tiny taste beans.",
         SADDLE_BASIC = "Just need creature mighty enough to hold me!",
@@ -2913,7 +3015,11 @@ return{
 			GENERIC = "This one extra scary.",
 			SLEEPING = "I think not smart to poke it.",
 		},
-		SPOILED_FOOD = "Is ball of yuck!",
+        SPOILED_FOOD =
+        {
+            GENERIC = "Is ball of yuck!",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
         STAGEHAND =
         {
 			AWAKE = "GAH! Table is creepy walking fist!",
@@ -3371,6 +3477,7 @@ return{
         WINTER_FOOD7 = "Little fruit is sweet and tasty!", --apple cider
         WINTER_FOOD8 = "Wolfgang likes feeling cozy.", --hot cocoa
         WINTER_FOOD9 = "Is much protein inside, yes?", --eggnog
+        WINTER_FOOD10 = "Wolfgang love orange, chocolate and candy!", --chocolate orange
 
 		WINTERSFEASTOVEN =
 		{
@@ -3447,6 +3554,7 @@ return{
 			CHARGING = "Looks very scary now!",
 			DESTABILIZING = "Is going to blow!",
 			COOLDOWN = "Is needing to recharge.",
+            RITUAL_SUMMONING = "Such big eye! Such rude eye!", -- ritual is actively summoning, shrouden has appeared through the gate in the form of the eye, its looks between players, and charlie.
         },
         ATRIUM_KEY = "Little key is for make door.",
 		LIFEINJECTOR = "EeeeEEeeEEE!!",
@@ -4075,7 +4183,11 @@ return{
         FISHMEAT_COOKED = "Meat from water still make Wolfgang strong.",
         FISHMEAT_SMALL = "Fish lump for eating.",
         FISHMEAT_SMALL_COOKED = "Looks better now.",
-		SPOILED_FISH = "Is good no more.",
+		SPOILED_FISH =
+        {
+            GENERIC = "Is good no more.",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
 
 		FISH_BOX = "Is new home for fish. For now.",
         POCKET_SCALE = "Tiny scale fit in palm of Wolfgang's hand!",
@@ -4463,6 +4575,8 @@ return{
 			LORE1 = "Is very tragic.",
 			LORE2 = "Is just bugs. Why Wolfgang heart breaking?",
 			LORE3 = "Lucky they are statue, or Wolfgang squish them all!",
+            --
+            LORE1_STALKER = "Is even more tragic now.", -- when the stalker/king is with you, different inspect for the king statue!
 		},
 
         ARCHIVE_RESONATOR = {
@@ -4715,6 +4829,7 @@ return{
 		},
 		CARNIVALDECOR_FIGURE_KIT = "What is in tiny secret box?",
 		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "What is in tiny secret box?",
+		CARNIVALDECOR_FIGURE_KIT_SEASON3 = "What is in tiny secret box?",
 
         CARNIVAL_BALL = "Reminds Wolfgang of childhood.", --unimplemented
 		CARNIVAL_SEEDPACKET = "Bird snack.",
@@ -5297,7 +5412,12 @@ return{
 		SHADOWTHRALL_WINGS = "Scary flapper!",
 		SHADOWTHRALL_MOUTH = "That smile make Wolfgang uncomfortable.",
 
-        CHARLIE_NPC = "Wolfgang has seen that face in the dark...",
+        CHARLIE_NPC =
+        {
+            GENERIC = "Wolfgang has seen that face in the dark...", -- scene 1, first appearance of charlie to repair the gateway
+            SCENE2 = "Scary night lady need Wolfgang help.", -- scene 2, charlie appears again to socket the key and place the ritual down
+            SCENE3 = "Scary night lady need Wolfgang help.", -- scene 3, the gateway has both keys, and the sacrifice pieces are set up in the ritual, she appears to tell you to activate it
+        },
         CHARLIE_HAND = "Is needing something, yes?",
 
         NITRE_FORMATION = "It grew from burny rain?",
@@ -5429,6 +5549,7 @@ return{
         RECORD_WORKTOBEDONE = "Music for make big muscles.", -- Unused.
         RECORD_HALLOWEDNIGHTS = "We listen together, yes?",
         RECORD_BALATRO = "Song make Wolfgang shoulders bounce.",
+        RECORD_ADVENT = "Is giving Wolfgang the happy feelings.",
 
         ARCHIVE_ORCHESTRINA_MAIN = "Floor is making sounds!",
 
@@ -5847,7 +5968,7 @@ return{
         },
 --fallback to speech_wilson.lua 		VAULT_TELEPORTER_UNDERCONSTRUCTION = "\"This Waymark is under development for a future update.\"",
 		VAULT_ORB = "It is not ball for fun.",
-        VAULT_LOBBY_EXIT = "Maybe Wolfgang jump last to make sure nobody left behind.",
+        VAULT_LOBBY_EXIT = "Too dark to see bottom... maybe Wolfgang climb down with rope, just to be safe.",
 		VAULT_CHANDELIER_BROKEN = "That belong on ceiling.",
 
 		ANCIENT_HUSK = "Too much violence for Wolfgang.",
@@ -6022,6 +6143,306 @@ return{
 
         YOTH_KNIGHTSTICK = "Wolfgang love to gallop.",
         YOTH_CHAIR_ROCKING_ITEM = "It remind Wolfgang of childhood.", -- The chair itself uses WOOD_CHAIR inspect states.
+
+		-- Meta 6
+
+		WX78_DRONE_SCOUT = "Brave little exploring machine!",
+		WX78_DRONE_DELIVERY = "Wolfgang carry more things.",
+		WX78_DRONE_ZAP = "Be careful not zap Wolfgang!",
+		WX78_DRONE_ZAP_REMOTE =
+		{
+			GENERIC = "Robot have all the fun toy.",
+--fallback to speech_wilson.lua 			CANUSE = "only_used_by_wx78",
+		},
+
+        -- All other characters but Wx-78 share one quote.
+        WX78MODULE_RADAR = "Is robot snacks, yes?",
+        WX78MODULE_STACKSIZE = "Is robot snacks, yes?",
+        WX78MODULE_DIGESTION = "Is robot snacks, yes?",
+        WX78MODULE_SCREECH = "Is robot snacks, yes?",
+        WX78MODULE_LIGHT2 = "Is robot snacks, yes?",
+        WX78MODULE_SHIELDING = "Is robot snacks, yes?",
+        WX78MODULE_SPIN = "Is robot snacks, yes?",
+		WX78MODULE_CHESS = "Is robot snacks, yes?",
+
+        WX78_INVENTORYCONTAINER =
+        {
+            HELD = "only_used_by_wx78", -- Held, and working as a container
+--fallback to speech_wilson.lua 			NOPOWER = "only_used_by_wx78", -- Held but can't open due to wx charge level too low
+            GENERIC = "Any goodie for Wolfgang?", -- It was dropped, treat it as if its broken down, and is rummagable
+        },
+
+        WX78_FOODBRICK =
+        {
+            WET = "Thank you for snack, robot!",
+            GENERIC = "It is too hard for even Wolfgang mighty teeth.",
+        },
+
+        WX78_BACKUPBODY =
+        {
+            GENERIC = "Wolfgang only need one mighty body.", -- We are examining a claimed body belonging to a WX. We can use their display name if we want to.
+--fallback to speech_wilson.lua             UNCLAIMED = "only_used_by_wx78", -- We are examining an unclaimed body.
+--fallback to speech_wilson.lua             VIEWERS_BODY = "only_used_by_wx78", -- We (WX) are examining our own body.
+        },
+
+        WX78_POSSESSEDBODY = "Something extra creepy about robot.",
+
+        WX78_GESTALTTRAPPER = "Robot is tamper with powerful forces.",
+
+        SHADOW_HEART_VEIN = "Haha! Not as mighty as Wolfgang biceps vein!",
+
+        WX78_SHADOWDRONE_DEBUFFER = "Aw, tell Wolfgang secret too!",
+        WX78_SHADOWDRONE_HARVESTER = "Busy little guy!",
+
+        -- Rifts 7
+        STALKER_NPC = "Wolfgang will sleep with one eye open tonight...",
+
+        MITEGLAND =
+        {
+            GENERIC = "Is hot guts of gassy bug.",
+            COLD = "Cold guts of bug.",
+        },
+        MITEGLAND_COOKED = "Little cooked guts has powerful spice smell...",
+
+        BROKEN_FUMAROLETOOLITEM = "Wolfgang will re-forge tool with bare hands! Just need heat!", -- character should comment that they could melt the pieces back together by heating it.
+        FUMAROLEAXE =
+		{
+			GENERIC = "Is cracking apart.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Is cooled off now.", -- The next state, its lukewarm, no cracks.
+			WARM = "Is good at keeping Wolfgang nice and warm.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "Hot axe make Wolfgang feel the burn!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEPICKAXE =
+		{
+			GENERIC = "Is cracking apart.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Is cooled off now.", -- The next state, its lukewarm, no cracks.
+			WARM = "Is good at keeping Wolfgang nice and warm.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "Hot pickaxe make Wolfgang feel the burn!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEHAMMER =
+		{
+			GENERIC = "Is cracking apart.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Is cooled off now.", -- The next state, its lukewarm, no cracks.
+			WARM = "Is good at keeping Wolfgang nice and warm.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "Hot hammer make Wolfgang feel the burn!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLESHOVEL =
+		{
+			GENERIC = "Is cracking apart.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Is cooled off now.", -- The next state, its lukewarm, no cracks.
+			WARM = "Is good at keeping Wolfgang nice and warm.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "Hot shovel make Wolfgang feel the burn!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLE_FARM_HOE =
+		{
+			GENERIC = "Is cracking apart.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "Is cooled off now.", -- The next state, its lukewarm, no cracks.
+			WARM = "Is good at keeping Wolfgang nice and warm.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "Hot garden hoe make Wolfgang feel the burn!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        -- This trap is a cluster of rocks gets heated and deals fire damage to creatures (including players!) on top
+        TRAP_FUMAROLE =
+        {
+            HELD = "Where to put hot rock trap?", -- When held in the inventory.
+            GENERIC = "Is only cold rocks.", -- Coldest state, the trap is ineffective.
+            WARM = "Hot on the feets!", -- Warm, a bit red hot, it does some damage.
+            HOT = "Is burny floor. Very bad for walking.", -- Super hot, it's doing full fire damage.
+        },
+
+        HEALINGSALVE_FUMAROLE = "Keeps Wolfgang's skin from burning!",
+
+		VAULT_PILLAR_GUARD = "Wolfgang does not like ancient interior decorating.",
+		VAULT_PILLAR_GUARD_CRAFTED = "But is it as mighty as Wolfgang? Of course not!",
+		VAULT_PILLAR_GUARD_DORMANT = "Ancient tower looks mighty.",
+		VAULT_PILLAR_GUARD_DORMANT_CRAFTED = "It need power source to become mighty!",
+		VAULT_PILLAR_GUARD_CONSTR = "Wolfgang can't wait!",
+		VAULT_PILLAR_GUARD_CONSTR_PLANS = "Wolfgang need good spot to put.",
+		VAULT_CRAWLER =
+		{
+			GENERIC = "Rock bug needs little push!",
+			SOCKETED = "You stay there, rock bug!",
+		},
+
+        VAULT_DECON_DOOR = "Would be hard for even mighty Wolfgang to break down.",
+        VAULT_DECON_MISTER = "Chases scary shadows away. Wolfgang like!",
+		VAULT_KEY_ACTIVATOR = "Has place for putting something inside.",
+		VAULT_CRAWLER_LEVER = "Stand back! Wolfgang will pull!",
+        VAULT_KEY = "Will weird rock help bring Wolfgang home?",
+        VAULT_KEY_PEDESTAL =
+        {
+            GENERIC = "Time for Wolfgang to claim prize!", -- Keystone is on it, ready to take
+            PICKED = "Nothing there for Wolfgang.", -- No more keystone on it, we already took it, or someone else did.
+        },
+        VAULT_ORB_REFINED = "So pretty and shiny.",
+        VAULT_PILLAR_GUARD_PIECE = "This must belong to big brick guy.",
+        VAULT_REFINER_PEDESTAL = "What will Wolfgang make here?",
+
+        VAULT_COMPASS =
+        {
+            GENERIC = "Wolfgang knows the way! ...But compass helps.", -- Pointing us to the teleporters leading to the key room
+            NOTVAULT = "Is broken! How will Wolfgang know where to go?!", -- We're not in the vault, so its in an ineffective state.
+            KEYROOM = "We are here! Just like Wolfgang said!", -- We're already in the key room! Compass marker is in a success state.
+        },
+
+        CEILING_ROPE = "Wolfgang is mighty climber.",
+        VAULT_KEY_EXIT = "Nowhere for Wolfgang to tie rope!",--There's no where to tie a rope. Exit, but no re-entry.
+
+        -- Crow Carnival 2026
+
+        CARNIVALGAME_GOLFGAME_KIT_EASY = "Is for little babies!",
+        CARNIVALGAME_GOLFGAME_KIT_MEDIUM = "For average mini-golfer, but Wolfgang mightier than average.",
+        CARNIVALGAME_GOLFGAME_KIT_HARD = "Finally, little bit challenge for Wolfgang!",
+        CARNIVALGAME_GOLFGAME_KIT_DIY = "Wolfgang make own course!",
+
+        CARNIVALGAME_GOLF_TEE =
+        {
+            GENERIC = "No free game for Wolfgang? Need token!",  -- Ready to take a game token, reference other carnival game strings
+            PLAYING = "Paid token! Wolfgang play now!", -- The game is active and in play
+            INACTIVE = "Wolfgang need to finish set up course first.", -- The game token slot is covered, due to the course not being fully complete (e.g. hole marker isn't placed)
+        },
+        CARNIVALGAME_GOLF_HOLE = "What was that about bogey-man?",
+
+        CARNIVALGAME_GOLF_TEE_KIT = "Where Wolfgang begin?",
+        CARNIVALGAME_GOLF_HOLE_KIT = "Where Wolfgang put flaghole?",
+
+        CARNIVALGAME_GOLFCLUB = "Is puny club but Wolfgang make it work.",
+        CARNIVALGAME_GOLFBALL = "Sorry if Wolfgang swing too mighty, little ball.",
+
+        CARNIVALGAME_GOLFPROP_FENCE = "Is strong enough to keep Wolfgang ball in?",
+
+        CARNIVALGAME_GOLFPROP_SPINNER = "Make Wolfgang dizzy.", -- All 4 spin plates(size/rotation) use the same inspect
+        CARNIVALGAME_GOLFPROP_CUTOUT = "Get out of Wolfgang way!", -- All 10 prop wood cutouts use the same inspect
+        CARNIVALGAME_GOLFPROP_MOVINGWALL = "Little up and down wall is frustrating Wolfgang!", -- All colored moving walls use this space inspect
+
+        CARNIVALGAME_GOLFPROP_WORMHOLE = "Where will it send little ball?", -- a fake wormhole, that lets the ball travel to another random wormhole
+
+        CARNIVALGAME_GOLFPROP_SPRING = "Bouncy bouncy little ball!", -- spring that pops up to launch the ball
+
+        CARNIVALGAME_GOLFPROP_FAN = "Hey, don't blow away Wolfgang ball!", -- fan that blows wind and pushes in a direction
+
+        -- Rifts 8
+
+        ROCKY_BOSS =
+        {
+            GENERIC = "Mighty claw? Meet Wolfgang mighty fists!",
+            BOULDER = "Should Wolfgang deadlift?", -- in boulder form
+            ACID = "Look at big lobster guy shell.",
+        },
+		ROCKY_BOSS_SHADOW = "Wolfgang supposed to be scared of big shadow lobster guy?",
+        BAT_BOSS =
+        {
+            GENERIC = "Wolfgang punch fangs out!",
+            ACID = "Big bat have crazy glowing eyes!",
+        },
+		BAT_BOSS_SHADOW = "Is hard to see at night!",
+
+        BATBOSSCAVE =
+        {
+            GENERIC = "Big eyes staring at Wolfgang.", -- boss bat is inside,
+            VACANT = "Nobody home?", -- boss bat is not inside anymore
+        },
+
+        WORM_BOSS_SHADOW = "Mama worm is full of shadow.",
+
+        ARMOR_ROCKY = "Is Wolfgang honor to wear mighty lobster guy shell!",
+        BAT_BOSSCORPSEHAT = "Wolfgang not a big bat hat kind of guy.",
+
+        ATRIUM_RITUAL_ORGAN_ROCKY =
+        {
+            GENERIC = "So much for mighty claw.",
+            IN_RITUAL = "How does yucky thing float by itself?", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_BAT =
+        {
+            GENERIC = "Giant bat throat?",
+            IN_RITUAL = "How does yucky thing float by itself?", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_WORM =
+        {
+            GENERIC = "Is squishy and stinky.",
+            IN_RITUAL = "How does yucky thing float by itself?", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+
+		CHARLIE_BOSS = "Remember Wolfgang helped you?",
+		SHROUDEN =
+		{
+			GENERIC = "Finally... a match for Mighty Wolfgang.",
+			PUDDLE = "Now is time for Wolfgang squish big red eye!",
+		},
+
+        CHARLIEARENA_SPIKE = "Just what Wolfgang need... more scary spiky rock!",
+
+        KING_CANE =
+        {
+            GENERIC = "A mighty staff for mighty king!", -- has a gem slotted in
+            EMPTY = "It lack power of mighty gem!", -- can socket a gem inside (can be heavy on hint)
+        },
+        QUEEN_TORCH = "A nice night light! But Wolfgang no need.",
+        
+        CHARLIEARENA_TELEPORTER = "Remember to bring all Wolfgang things.",
+
+        MASK_CHARLIE_BOSSHAT = "All that is left of scary night lady. So sad.",
+
+        -- Halloween 2026
+		FRANKEN_PIG = "S-s-something wrong with pig man!",
+		MUMMY_MERM = "Eep!! Stay away from Wolfgang!",
+		VAMPIRE_BUNNY = "Do not take Wolfgang's blood!!",
+        LEAFPILE = "Wolfgang make clean sweep of all leaf pile!",
+        PUMPKIN_BOMB = "PUMPKIN FULL OF SURPRISE!", -- heavy and does knockback on its explosion, sends out pumpkin chunks on explode
+        WITCHBROOM =
+        {
+            GENERIC = "Even strongman must do chore.", -- normal version
+            LIVING = "Is there scary witch missing this broom?"
+        },
+
+		HALLOWEEN_ORNAMENT_7 = "Is for scary tree.", -- frankenswine
+		HALLOWEEN_ORNAMENT_8 = "Is scary little decoration.", -- mummy merm
+		HALLOWEEN_ORNAMENT_9 = "Wolfgang will hang on tree.", -- vampire bunnyman
+		HALLOWEEN_ORNAMENT_10 = "Is not real, can't bite Wolfgang.", -- hound batilisk
+
+        -- Winter's Feast 2026
+        WINTERSFEASTCANDLE =
+        {
+            GENERIC = "Candle really dazzle at night!",
+            UNLIT = "Aww, poor candle have no cheer.",
+            SUSPENDED = "Not enough time tonight! Wolfgang try earlier tomorrow night.", -- Keep in sync with WINTERSFEASTCANDLE_NOTIME.
+            CAVE = "Bah! Candle refuse to burn in cave!",
+        },
+
+        WINTERSFEASTBUG =
+        {
+            GENERIC = "Wolfgang squash annoying humming bug!",
+            FRIENDLY = "Aw, little humming bug is kind of cute!",
+        },
+
+        WINTERSFEASTBUG_SHELL = "Makes Wolfgang kind of sad.",
+        WINTERSFEASTSTOCKING =
+        {
+            GENERIC = "Wolfgang love to decorate tree.", -- empty stock, can have a hint to put it on tree
+            FULL = "Oooh, what is there for Wolfgang?", -- full of something (could be nice, or could be bad)
+        },
+        WINTERSFEASTPOKER = "A mighty poking stick!",
+        WINTERSFEASTBUG_ORNAMENT = "Ah! Reminds Wolfgang of decorating bottom of tree as little boy!",
+        WINTERSFEASTBUG_BUGBELL = "Ding-ding! Is time to fight!",
+        SINGINGSHELL_WINTERSFEASTBUG = "Wolfgang make beautiful music.",
+        SINGINGSHELL_WINTERSFEASTBUG_ITEM = "Wolfgang make beautiful music.",
+
+        HERMITCRABTEA_WINTERSFEAST = "Wolfgang love frosty holiday refreshment!", -- winter exclusive tea that pearl sells, gives a buff to freeze enemies when attacking when drunk
+
+        ARMOR_WINTERSFEASTBUG = "Wolfgang will be mightiest bug!",
+		ICESKATERHAT =
+		{
+			GENERIC = "Wolfgang look sharp in sharky hat.",
+			BROKEN = "Cute sharky hat need ice!",
+		},
+		ICESKATER_WFHAT = "Wolfgang will be mightiest elf!",
+
+        MAPSCROLL_WHIRLPOOL = "Wolfgang knows way to mighty whirlpool!",
     },
 
     DESCRIBE_GENERIC = "What is this thing?",
@@ -6046,6 +6467,4 @@ return{
     },
 
     WENDY_SKILLTREE_EASTEREGG = "only_used_by_wendy",
-
-
 }

@@ -23,6 +23,9 @@ return{
             NOTMERM = "The little beastie must gather her own legions.",
             NOKELP = "only_used_by_wurt",
 --fallback to speech_wilson.lua             HASMERMLEADER = "only_used_by_wurt",
+            NOTAROBOT = "It belongs to the metal warrior.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
         APPLYELIXIR =
         {
@@ -64,6 +67,9 @@ return{
             HASPET = "I can only command one beastie!",
 			TICOON = "I hath already found a guide.",
             BUSY_STATION = "It is not my time yet.",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYSHADOWDRONE_HARVESTER = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYSHADOWDRONE_DEBUFFER = "only_used_by_wx78",
         },
         CARNIVALGAME_FEED =
         {
@@ -199,6 +205,9 @@ return{
             TERRARIUM_COOLDOWN = "I shall await the small tree's return before presenting it with another offering.",
             NOTAMONKEY = "Speak plainly! I understand not thine chittering.",
             QUEENBUSY = "Something else hath caught her attention.",
+            CARNIVALGAME_GOLFGAME_NOTREADY = "This arena awaiteth its completion!",
+            KINGSTAFF_COOLDOWN = "'Tis stuck fast!", -- can't give it a new gem because it's on cooldown
+            WINTERSFEASTCANDLE_NOTIME = "Too late this eve! I shall begin earlier tomorrow night!", -- Keep in sync with SUSPENDED.
         },
         GIVE_TACKLESKETCH =
 		{
@@ -221,6 +230,7 @@ return{
         HARVEST =
         {
             DOER_ISNT_MODULE_OWNER = "I respect thine loyalty to our metal warrior, scout.",
+--fallback to speech_wilson.lua             DOER_DOESNT_HAVE_SKILL = "only_used_by_wx78",
         },
         HEAL =
         {
@@ -355,6 +365,9 @@ return{
             NOTAMERM = "T'would not be wise to anger the fish beasts.",
             NOTSOULJARHANDLER = "I shall not meddle with that.",
             RESTRICTED = "‘Tis not for me.",
+            NOTAROBOT = "It belongs to the metal warrior.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
         SADDLE =
         {
@@ -388,7 +401,20 @@ return{
             NOTMASTERCHEF = "T'would not do to meddle with my ally's effects.",
             NOTSOULJARHANDLER = "I shall not meddle with that.",
             RESTRICTED = "‘Tis not for me.",
+            NOTAROBOT = "It belongs to the metal warrior.",
+--fallback to speech_wilson.lua             NOTMYBACKUP = "only_used_by_wx78",
+--fallback to speech_wilson.lua             TOOMANYBACKUPBODIES = "only_used_by_wx78",
 		},
+		STARTMAPDELIVER =
+		{
+--fallback to speech_wilson.lua 			EMPTY = "only_used_by_wx78",
+--fallback to speech_wilson.lua 			INUSE = "only_used_by_wx78",
+--fallback to speech_wilson.lua 			NOSKILL_DRONE = "only_used_by_wx78", 
+		},
+        SWAPBODIES_MAP =
+        {
+--fallback to speech_wilson.lua             NOTARGET = "only_used_by_wx78",
+        },
         TEACH =
         {
             --Recipes/Teacher
@@ -402,6 +428,8 @@ return{
 			MESSAGEBOTTLEMANAGER_NOT_FOUND = "This is nary the time nor place.",--Likely trying to read messagebottle treasure map in caves
 
             STASH_MAP_NOT_FOUND = "'Tis a map with no directions.",-- Likely trying to read stash map  in world without stash                  
+
+            WHIRLPOOL_NOT_FOUND = "Cursed map shall lead me astray.", -- LIkely trying to read whirlpool scroll where the whirlpool doesn't exist.
         },
 		TELLSTORY =
 		{
@@ -417,6 +445,10 @@ return{
         {
 --fallback to speech_wilson.lua             BEDAZZLED = "only_used_by_webber",
         },
+        USEEQUIPPEDITEM =
+        {
+--fallback to speech_wilson.lua             BADPOSITION = "only_used_by_wx78",
+        },
         USEITEMON =
         {
             --GENERIC = "I can't use this on that!",
@@ -429,6 +461,8 @@ return{
 			NOT_MINE = "'Tis not mine.'",
 
 			CANNOT_FIX_DRONE = "'Tis dead.",
+
+--fallback to speech_wilson.lua             GESTALT_TOO_POWERFUL = "only_used_by_wx78",
         },
 		USEKLAUSSACKKEY =
         {
@@ -1200,6 +1234,53 @@ return{
 
     -- Year of the Clockwork Knight
     ANNOUNCE_YOTH_ONCOOLDOWN = "My warriors must still be feasting in Valhalla! I shall hail them in due time.",
+	-- Post-YOTH
+	ANNOUNCE_MAX_CLOCKWORKS = "Fret not, faithful warrior. I shall return for thee.",
+
+    -- wx specific
+--fallback to speech_wilson.lua     ANNOUNCE_WX_SCANNER_HITDOWN_BY_CAT = "only_used_by_wx78",
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_BUILDUP = "only_used_by_wx78", -- Wx is building up charge when getting hit, nearing EMP blast
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_ABOUTTOEXPLODE = "only_used_by_wx78", -- Wx is fully charged and about to release it. Take cover!
+--fallback to speech_wilson.lua     ANNOUNCE_WX_TASER_POSTEXPLOSION = "only_used_by_wx78", -- Wx has exploded and released all the build up, now they can say something about how invigorating it was.
+--fallback to speech_wilson.lua     ANNOUNCE_WX_NIGHTMARECHARGE = "only_used_by_wx78", -- WX ate/used a nightmare fuel, giving them full charge temporarily
+--fallback to speech_wilson.lua 	ANNOUNCE_WX_NIGHTMAREDISCHARGE = "only_used_by_wx78", -- WX's temporary full charge ran out.
+
+    -- Rifts 7
+
+    ANNOUNCE_MITEGLAND_DEBUFF =
+	{
+		"I burn from within!",
+		"My belly is aflame!",
+	},
+	ANNOUNCE_MITEGLAND_DEBUFF_DONE = "The fire within hath subsided.",
+    ANNOUNCE_GOT_DECON_MISTED = "It doth banish the shadows!",
+	ANNOUNCE_VAULT_SHADOW_ASSIST = "Lo! A dark warband doth come to mine aid!",
+    ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE = "Once again may the fire scorch mine mortal hide.",--fire immunity expired
+    ANNOUNCE_SECURITY_PULSE_FOLLOWING = "It seemeth I have a new companion.", -- Security spark attached to us due to us holding Waymark Compass.
+
+    -- Rifts 8
+
+    -- after the final fight when Charlie goes MIA and isn't the night monster anymore
+	ANNOUNCE_GRUE_NOCHARLIE = "Show yourself!",
+	ANNOUNCE_GRUE_NOCHARLIE_ATTACK = "Coward!",
+--fallback to speech_wilson.lua 	ANNOUNCE_GRUE_NOCHARLIE_MISSED = "only_used_by_winona", --winona specific
+
+	ANNOUNCE_STOMP_SHROUDEN = "Mine enemy is trampled into utter disgrace!",
+
+    ANNOUNCE_DREADSTONE_SPIKE_EXPLODING = "A warrior's enlightenment shall shatter these rocks!", -- exploding because of enlightenment.
+
+    -- Winter's Feast 2026
+
+    ANNOUNCE_ATTACH_BUFF_FREEZEATTACK = "I feel the breath of Ymir on mine hands.", -- players attack builds up freeze on enemy slightly when attacking
+    ANNOUNCE_DETACH_BUFF_FREEZEATTACK = "Ymir's breath has left mine hands.", -- it's worn off now.
+
+    ANNOUNCE_ARMOR_WINTERSFEASTBUG_RUNG = "Mine armor shall make thine ears ring!",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_TOOMANYBUGS = "No more shall come.",
+    ANNOUNCE_WINTERSFEASTBUG_BUGBELL_UNDERGROUND = "The clamorous ones durst not venture below!", -- can't summon them underground.
+
+    ANNOUNCE_WINTERSFEASTCANDLE_EVENT_BEGIN = "Whatever cometh heraldeth its arrival!", -- the candle event is starting, the bugs are coming (they heard a bunch of jingling)
+
+	ANNOUNCE_CAN_ICESKATE = "I yearn to glide upon the frozen battlefield!",
 
 	BATTLECRY =
 	{
@@ -1650,7 +1731,12 @@ return{
 		CAVE_BANANA = "Monkey food.",
 		CAVE_BANANA_COOKED = "Warmed monkey food.",
 		CAVE_BANANA_TREE = "A flimsy monkey tree.",
-		ROCKY = "He may be a worthy combat comrade.",
+        ROCKY =
+        {
+            GENERIC = "He may be a worthy combat comrade.",
+            BOULDER = "Smash!", -- in boulder state, it looks like a normal boulder
+            ACID = "No glory is won by felling so diminished a foe.", -- in acid form
+        },
 
 		COMPASS =
 		{
@@ -1667,7 +1753,11 @@ return{
 
         HOUNDSTOOTH = "A token of a successful conquest.",
         ARMORSNURTLESHELL = "A shield of sorts.",
-        BAT = "Dark winged meat.",
+        BAT =
+        {
+            GENERIC = "Dark winged meat.",
+            ACID = "Come forth, hungry beast!", -- in acid form
+        },
         BATBAT = "Winged spear!",
         BATWING = "Like the wings of my helm, only meatier.",
         BATWING_COOKED = "Cooked dark wing.",
@@ -2137,6 +2227,13 @@ return{
         CHESSPIECE_WAGBOSS_ROBOT = "The iron golem was indeed misguided.",
         CHESSPIECE_WAGBOSS_LUNAR = "This tribute to the unhallowed giant is an abomination unto itself.",
         CHESSPIECE_YOTH = "This warrior's loyalty was as fleeting as the wind.",
+        CHESSPIECE_VAULT_PILLAR_GUARD = "Ah yes, the once towering golem!",
+        CHESSPIECE_BATBOSS_SHADOW = "The winged beast of the night was naught but a nuisance to be swatted!",
+        CHESSPIECE_ROCKYBOSS_SHADOW = "The cursed brute was broken by mine hand and steel!",
+        CHESSPIECE_WORMBOSS_SHADOW = "I relished slaying this dark behemoth!",
+        CHESSPIECE_CHARLIE_BOSS = "Never shall I forget thee, Lady of Shadows.",
+        CHESSPIECE_SHROUDEN = "The accursed one deserverth no tribute!",
+        CHESSPIECE_WINTERSFEASTBUG = "The clamorous ones...",
 
         CHESSJUNK1 = "It's only a pile of fallen warriors.",
         CHESSJUNK2 = "More fallen mechanical warriors.",
@@ -2178,6 +2275,7 @@ return{
         CRITTER_PERDLING = "Not a raven, but wise nonetheless.",
 		CRITTER_LUNARMOTHLING = "Mine lunar friend!",
         CRITTER_BULBIN = "I forgive her vegetable ways.",
+        CRITTER_EETS = "How can you fight with no arms?",
 
 		CROW =
 		{
@@ -2810,7 +2908,11 @@ return{
         ROCKS = "Some pretty normal rocks.",
         ROOK = "Chaaaarge!",
         ROPE = "Strong enough to bind the sails of my longship.",
-        ROTTENEGG = "Ruined for eating, but primed for battle.",
+        ROTTENEGG =
+        {
+            GENERIC = "Ruined for eating, but primed for battle.",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
         ROYAL_JELLY = "To absorb the felled queen's power!",
         JELLYBEAN = "The yield of an industrious candy farmer.",
         SADDLE_BASIC = "Now to find a faithful steed.",
@@ -2912,7 +3014,11 @@ return{
 			GENERIC = "The champion of the spiders. To battle!",
 			SLEEPING = "It is cowardly to attack a sleeping enemy.",
 		},
-		SPOILED_FOOD = "Age has only made this food gross, not wise.",
+        SPOILED_FOOD =
+        {
+            GENERIC = "Age has only made this food gross, not wise.",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
         STAGEHAND =
         {
 			AWAKE = "Keep thy hand from out mine fires!",
@@ -3370,6 +3476,7 @@ return{
         WINTER_FOOD7 = "Something so foul shall never pass my lips!", --apple cider
         WINTER_FOOD8 = "Warms the soul.", --hot cocoa
         WINTER_FOOD9 = "Imbibable eggs!", --eggnog
+        WINTER_FOOD10 = "Foul union!", --chocolate orange
 
 		WINTERSFEASTOVEN =
 		{
@@ -3446,6 +3553,7 @@ return{
 			CHARGING = "Soon it will open the path!",
 			DESTABILIZING = "Trickery! The Bifrost was of Loki!",
 			COOLDOWN = "It shan't work again for some time.",
+            RITUAL_SUMMONING = "Cursed eye! Prepare to have thy sight pierced by mine steel!", -- ritual is actively summoning, shrouden has appeared through the gate in the form of the eye, its looks between players, and charlie.
         },
         ATRIUM_KEY = "Heimdallr's key to the Bifrost.",
 		LIFEINJECTOR = "This will return me to top form.",
@@ -4074,7 +4182,11 @@ return{
         FISHMEAT_COOKED = "Joy!",
         FISHMEAT_SMALL = "This sea meat will serve me well.",
         FISHMEAT_SMALL_COOKED = "This meat will swim in my belly!",
-		SPOILED_FISH = "You smell of your failure.",
+		SPOILED_FISH =
+        {
+            GENERIC = "You smell of your failure.",
+--fallback to speech_wilson.lua             CAN_PROCESS = "only_used_by_wx78",
+        },
 
 		FISH_BOX = "Meat is best when it's fresh!",
         POCKET_SCALE = "How did I fare with my catch?",
@@ -4462,6 +4574,8 @@ return{
 			LORE1 = "It doth seem Lord Insect hath struck a fell bargain.",
 			LORE2 = "What vile force could claim so many souls?",
 			LORE3 = "I doth dare these stone warriors to rouse from slumber and cross blades with me!",
+            --
+            LORE1_STALKER = "The cruelest fate is a mournful ghost forced to gaze upon its former self.", -- when the stalker/king is with you, different inspect for the king statue!
 		},
 
         ARCHIVE_RESONATOR = {
@@ -4714,6 +4828,7 @@ return{
 		},
 		CARNIVALDECOR_FIGURE_KIT = "A box of mystery.",
 		CARNIVALDECOR_FIGURE_KIT_SEASON2 = "A box of mystery.",
+		CARNIVALDECOR_FIGURE_KIT_SEASON3 = "A box of mystery.",
 
         CARNIVAL_BALL = "This may be useful for testing my companions' reflexes.", --unimplemented
 		CARNIVAL_SEEDPACKET = "'Tis food for birds, not Vikings.",
@@ -5296,7 +5411,12 @@ return{
 		SHADOWTHRALL_WINGS = "Thou art swift, but not swift enough!",
 		SHADOWTHRALL_MOUTH = "I shall wipe that grin off thine face.",
 
-        CHARLIE_NPC = "At last, you reveal yourself!",
+        CHARLIE_NPC =
+        {
+            GENERIC = "At last, you reveal yourself!", -- scene 1, first appearance of charlie to repair the gateway
+            SCENE2 = "What dost thou scheme, Lady of Shadows?", -- scene 2, charlie appears again to socket the key and place the ritual down
+            SCENE3 = "What dost thou scheme, Lady of Shadows?", -- scene 3, the gateway has both keys, and the sacrifice pieces are set up in the ritual, she appears to tell you to activate it
+        },
         CHARLIE_HAND = "It seeks an offering.",
 
         NITRE_FORMATION = "A boon from the burning rain.",
@@ -5428,6 +5548,7 @@ return{
         RECORD_WORKTOBEDONE = "Music is nourishment for thy soul!", -- Unused.
         RECORD_HALLOWEDNIGHTS = "A serenade for the ghosts and ghouls.",
         RECORD_BALATRO = "'Tis a ballad of good hap!",
+        RECORD_ADVENT = "One cannot celebrate without rousing music!",
 
         ARCHIVE_ORCHESTRINA_MAIN = "What if I just stab it?",
 
@@ -5846,7 +5967,7 @@ return{
         },
 --fallback to speech_wilson.lua 		VAULT_TELEPORTER_UNDERCONSTRUCTION = "\"This Waymark is under development for a future update.\"",
 		VAULT_ORB = "What purpose hath this blasted bauble?",
-        VAULT_LOBBY_EXIT = "I hath no fear in hurling myself headlong into the abyss.",
+        VAULT_LOBBY_EXIT = "I ought to let down a length of rope, should I wish to venture this way again.",
 		VAULT_CHANDELIER_BROKEN = "Who hath cast thee down from the heavens, little star?",
 
 		ANCIENT_HUSK = "What treachery hath transpired here?",
@@ -6021,6 +6142,306 @@ return{
 
         YOTH_KNIGHTSTICK = "A swift charger to ride into battle.",
         YOTH_CHAIR_ROCKING_ITEM = "A fine chance for the younglings to learn the saddle!", -- The chair itself uses WOOD_CHAIR inspect states.
+
+		-- Meta 6
+
+		WX78_DRONE_SCOUT = "Go forth, valiant scoutling!",
+		WX78_DRONE_DELIVERY = "Loyal courier! Provision thy Iron Lord!",
+		WX78_DRONE_ZAP = "Rain lightening upon thy foes!",
+		WX78_DRONE_ZAP_REMOTE =
+		{
+			GENERIC = "By this, the Iron Lord calls a Valkyrie from the heavens!",
+--fallback to speech_wilson.lua 			CANUSE = "only_used_by_wx78",
+		},
+
+        -- All other characters but Wx-78 share one quote.
+        WX78MODULE_RADAR = "These boons shall empower our metal warrior.",
+        WX78MODULE_STACKSIZE = "These boons shall empower our metal warrior.",
+        WX78MODULE_DIGESTION = "These boons shall empower our metal warrior.",
+        WX78MODULE_SCREECH = "These boons shall empower our metal warrior.",
+        WX78MODULE_LIGHT2 = "These boons shall empower our metal warrior.",
+        WX78MODULE_SHIELDING = "These boons shall empower our metal warrior.",
+        WX78MODULE_SPIN = "These boons shall empower our metal warrior.",
+		WX78MODULE_CHESS = "These boons shall empower our metal warrior.",
+
+        WX78_INVENTORYCONTAINER =
+        {
+            HELD = "only_used_by_wx78", -- Held, and working as a container
+--fallback to speech_wilson.lua 			NOPOWER = "only_used_by_wx78", -- Held but can't open due to wx charge level too low
+            GENERIC = "What spoils hath our metal warrior bestowed?", -- It was dropped, treat it as if its broken down, and is rummagable
+        },
+
+        WX78_FOODBRICK =
+        {
+            WET = "A cursed loaf, born from the very innards of the metal warrior!",
+            GENERIC = "Even Mjolnir could not crack this foul brick!",
+        },
+
+        WX78_BACKUPBODY =
+        {
+            GENERIC = "Like a new suit of armor, the metal warrior may simply don a fresh body!", -- We are examining a claimed body belonging to a WX. We can use their display name if we want to.
+--fallback to speech_wilson.lua             UNCLAIMED = "only_used_by_wx78", -- We are examining an unclaimed body.
+--fallback to speech_wilson.lua             VIEWERS_BODY = "only_used_by_wx78", -- We (WX) are examining our own body.
+        },
+
+        WX78_POSSESSEDBODY = "The metal warrior is truly possessed!",
+
+        WX78_GESTALTTRAPPER = "There is sorcery at work here.",
+
+        SHADOW_HEART_VEIN = "Such gifts bear ill fortune.",
+
+        WX78_SHADOWDRONE_DEBUFFER = "'Tis a spy for the metal warrior.",
+        WX78_SHADOWDRONE_HARVESTER = "The metal warrior's little plunderer.",
+
+        -- Rifts 7
+        STALKER_NPC = "The enemy of my enemy is my ally.",
+
+        MITEGLAND =
+        {
+            GENERIC = "It holds the fire of Logi within it.",
+            COLD = "It burns no more.",
+        },
+        MITEGLAND_COOKED = "Roasted entrails.",
+
+        BROKEN_FUMAROLETOOLITEM = "Some heat shall give it life anew.", -- character should comment that they could melt the pieces back together by heating it.
+        FUMAROLEAXE =
+		{
+			GENERIC = "It shall not weather much further use.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "The fire burns low within it.", -- The next state, its lukewarm, no cracks.
+			WARM = "It offers respite from the cold.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It still bears the heat of the forge!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEPICKAXE =
+		{
+			GENERIC = "It shall not weather much further use.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "The fire burns low within it.", -- The next state, its lukewarm, no cracks.
+			WARM = "It offers respite from the cold.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It still bears the heat of the forge!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLEHAMMER =
+		{
+			GENERIC = "It shall not weather much further use.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "The fire burns low within it.", -- The next state, its lukewarm, no cracks.
+			WARM = "It offers respite from the cold.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It still bears the heat of the forge!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLESHOVEL =
+		{
+			GENERIC = "It shall not weather much further use.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "The fire burns low within it.", -- The next state, its lukewarm, no cracks.
+			WARM = "It offers respite from the cold.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It still bears the heat of the forge!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        FUMAROLE_FARM_HOE =
+		{
+			GENERIC = "It shall not weather much further use.", -- This is the coldest state, the heat tool is about to break and shatter into the broken state if used a bit more, there are visible cracks.
+			LUKEWARM = "The fire burns low within it.", -- The next state, its lukewarm, no cracks.
+			WARM = "It offers respite from the cold.", -- It's starting to get red hot, it's a bit more efficient in the action it does, and keeps the player cozy.
+			HOT = "It still bears the heat of the forge!", -- SUPER HOT, it's very efficient in the action it does, e.g. the axe fells trees in half the hits needed, keeps the player cozy, maybe too cozy! (e.g. overheat in summer)
+		},
+
+        -- This trap is a cluster of rocks gets heated and deals fire damage to creatures (including players!) on top
+        TRAP_FUMAROLE =
+        {
+            HELD = "A warrior is always prepared.", -- When held in the inventory.
+            GENERIC = "Its flame is spent.", -- Coldest state, the trap is ineffective.
+            WARM = "My enemies shall regret crossing me... or crossing that.", -- Warm, a bit red hot, it does some damage.
+            HOT = "Woe to the toes of all who pursue me!", -- Super hot, it's doing full fire damage.
+        },
+
+        HEALINGSALVE_FUMAROLE = "A ward against flame. 'Tis also quite moisturizing for the skin.",
+
+		VAULT_PILLAR_GUARD = "Thine charge is a noble one, but I cannot let thee stand in my way!",
+		VAULT_PILLAR_GUARD_CRAFTED = "Stand watch, noble sentry!",
+		VAULT_PILLAR_GUARD_DORMANT = "A formidable structure.",
+		VAULT_PILLAR_GUARD_DORMANT_CRAFTED = "It doth slumber 'til the spark of life be bestowed upon it!",
+		VAULT_PILLAR_GUARD_CONSTR = "It hath the makings of a formidable thing!",
+		VAULT_PILLAR_GUARD_CONSTR_PLANS = "Where shall I fortify mine defenses?",
+		VAULT_CRAWLER =
+		{
+			GENERIC = "Art thou my enemy, or my guiding light?",
+			SOCKETED = "Ha! Right on the mark!",
+		},
+
+        VAULT_DECON_DOOR = "No barricade can contain me!",
+        VAULT_DECON_MISTER = "Defenses against dark magicks.",
+		VAULT_KEY_ACTIVATOR = "There art something missing... but what?",
+		VAULT_CRAWLER_LEVER = "Steel thyself, and pull!",
+        VAULT_KEY = "'Tis the key to our salvation!",
+        VAULT_KEY_PEDESTAL =
+        {
+            GENERIC = "'Tis my bounty to claim.", -- Keystone is on it, ready to take
+            PICKED = "There is nought.", -- No more keystone on it, we already took it, or someone else did.
+        },
+        VAULT_ORB_REFINED = "'Tis a potent orb of old.",
+        VAULT_PILLAR_GUARD_PIECE = "Behold! A piece of the golem!",
+        VAULT_REFINER_PEDESTAL = "Though battle be my calling, I do not loathe the smith's craft.",
+
+        VAULT_COMPASS =
+        {
+            GENERIC = "Guide me true, o infernal device!", -- Pointing us to the teleporters leading to the key room
+            NOTVAULT = "'Tis of no use to me here.", -- We're not in the vault, so its in an ineffective state.
+            KEYROOM = "I am arrived!", -- We're already in the key room! Compass marker is in a success state.
+        },
+
+        CEILING_ROPE = "With this, I shall make mine ascent!",
+        VAULT_KEY_EXIT = "Nowhere to anchor a rope? A true warrior needeth no second plan.",--There's no where to tie a rope. Exit, but no re-entry.
+
+        -- Crow Carnival 2026
+
+        CARNIVALGAME_GOLFGAME_KIT_EASY = "I couldst defeat this arena whilst I slumber!",
+        CARNIVALGAME_GOLFGAME_KIT_MEDIUM = "Neither gentle meadow, nor cruel gauntlet.",
+        CARNIVALGAME_GOLFGAME_KIT_HARD = "I stand unshaken before any contest, no matter how arduous.",
+        CARNIVALGAME_GOLFGAME_KIT_DIY = "A warrior charts her own course!",
+
+        CARNIVALGAME_GOLF_TEE =
+        {
+            GENERIC = "It demandeth a tribute!",  -- Ready to take a game token, reference other carnival game strings
+            PLAYING = "The toll is paid, let the proving begin!", -- The game is active and in play
+            INACTIVE = "This arena awaiteth its completion!", -- The game token slot is covered, due to the course not being fully complete (e.g. hole marker isn't placed)
+        },
+        CARNIVALGAME_GOLF_HOLE = "'Tis already waving the flag of surrender!",
+
+        CARNIVALGAME_GOLF_TEE_KIT = "To mark the place of the ball's departure.",
+        CARNIVALGAME_GOLF_HOLE_KIT = "I shall decide the ball's destiny!",
+
+        CARNIVALGAME_GOLFCLUB = "A weapon of precision, not brute force.",
+        CARNIVALGAME_GOLFBALL = "Let it roll forth into glory!",
+
+        CARNIVALGAME_GOLFPROP_FENCE = "It keeps the field of battle contained.",
+
+        CARNIVALGAME_GOLFPROP_SPINNER = "Restless disc of chaos!", -- All 4 spin plates(size/rotation) use the same inspect
+        CARNIVALGAME_GOLFPROP_CUTOUT = "They stand as memories made manifest in timber.", -- All 10 prop wood cutouts use the same inspect
+        CARNIVALGAME_GOLFPROP_MOVINGWALL = "Rise and fall as thou wilt, I shall still prevail!", -- All colored moving walls use this space inspect
+
+        CARNIVALGAME_GOLFPROP_WORMHOLE = "Thou mayst whisk my ball away, but not mine resolve!", -- a fake wormhole, that lets the ball travel to another random wormhole
+
+        CARNIVALGAME_GOLFPROP_SPRING = "Upward and onward!", -- spring that pops up to launch the ball
+
+        CARNIVALGAME_GOLFPROP_FAN = "Keep thy cursed winds from mine ball!", -- fan that blows wind and pushes in a direction
+
+        -- Rifts 8
+
+        ROCKY_BOSS =
+        {
+            GENERIC = "A worthy foe! One snap of that dreadful claw could end a saga!",
+            BOULDER = "'Tis a strange boulder... Smash!", -- in boulder form
+            ACID = "Doth the cursed rain corrode its armor?",
+        },
+		ROCKY_BOSS_SHADOW = "It maketh shadows its armor!",
+        BAT_BOSS =
+        {
+            GENERIC = "Flying hellhound! I'll cast thee back to Hades!",
+            ACID = "Its eyes shine with a sinister glow!",
+        },
+		BAT_BOSS_SHADOW = "The flying hellhound is one with the night!",
+
+        BATBOSSCAVE =
+        {
+            GENERIC = "Come forth, craven beast, and face me!", -- boss bat is inside,
+            VACANT = "The beast is absent from its lair.", -- boss bat is not inside anymore
+        },
+
+        WORM_BOSS_SHADOW = "Foul snake beast has a skin of shadow!",
+
+        ARMOR_ROCKY = "I thank thee for thy armor, comrade.",
+        BAT_BOSSCORPSEHAT = "Mayhap this vile beast will lend me its life-draining power.",
+
+        ATRIUM_RITUAL_ORGAN_ROCKY =
+        {
+            GENERIC = "Thy fearsome claw shall make a fine sacrifice.",
+            IN_RITUAL = "The offering hath been accepted.", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_BAT =
+        {
+            GENERIC = "The very voice of that winged monstrosity.",
+            IN_RITUAL = "The offering hath been accepted.", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+        ATRIUM_RITUAL_ORGAN_WORM =
+        {
+            GENERIC = "No worthier offering than the bowels of this beast.",
+            IN_RITUAL = "The offering hath been accepted.", -- it's floating as part of the ritual circle (can reuse same string for all IN_RITUAL)
+        },
+
+		CHARLIE_BOSS = "So it hath come to this, Lady of Shadows. Very well... let us clash!",
+		SHROUDEN =
+		{
+			GENERIC = "At last we meet, accursed one! My destiny awaits!",
+			PUDDLE = "To heap further insult upon mine sworn enemy, I shall crush thee beneath mine feet!",
+		},
+
+        CHARLIEARENA_SPIKE = "'Tis surely a sign of Ragnarok!",
+
+        KING_CANE =
+        {
+            GENERIC = "A staff fit for Odin himself.", -- has a gem slotted in
+            EMPTY = "'Tis bereft of its power source.", -- can socket a gem inside (can be heavy on hint)
+        },
+        QUEEN_TORCH = "This flame must have burned since the days of Surtr's sword!",
+        
+        CHARLIEARENA_TELEPORTER = "No plunder shall be left behind!",
+
+        MASK_CHARLIE_BOSSHAT = "T'was an honor to battle thee, Lady of Shadows.",
+
+        -- Halloween 2026
+		FRANKEN_PIG = "The dead walk among us!",
+		MUMMY_MERM = "The fish beast must be grievously injured to be bandaged so!",
+		VAMPIRE_BUNNY = "I can see the bloodlust in thine eyes, fiend! Let us fight!",
+        LEAFPILE = "Even a warrior's heart doth soften at autumn's beauty.",
+        PUMPKIN_BOMB = "A gourd of glorious destruction!", -- heavy and does knockback on its explosion, sends out pumpkin chunks on explode
+        WITCHBROOM =
+        {
+            GENERIC = "A mighty weapon to vanquish the filth of this world!", -- normal version
+            LIVING = "Mayhap I shall ride it into battle!"
+        },
+
+		HALLOWEEN_ORNAMENT_7 = "To ward off evil spirits.", -- frankenswine
+		HALLOWEEN_ORNAMENT_8 = "I shall affix thee to a sturdy branch.", -- mummy merm
+		HALLOWEEN_ORNAMENT_9 = "A fearsome sight!", -- vampire bunnyman
+		HALLOWEEN_ORNAMENT_10 = "I shall hang it high, for all to see!", -- hound batilisk
+
+        -- Winter's Feast 2026
+        WINTERSFEASTCANDLE =
+        {
+            GENERIC = "In darkness, I shall stand watch o'er thy flame!",
+            UNLIT = "'Tis only cheer that shall breathe life into thee.",
+            SUSPENDED = "Too late this eve! I shall begin earlier tomorrow night!", -- Keep in sync with WINTERSFEASTCANDLE_NOTIME.
+            CAVE = "Alas, the flame will not answer my call here!",
+        },
+
+        WINTERSFEASTBUG =
+        {
+            GENERIC = "Thou shalt not extinguish mine festive flame!",
+            FRIENDLY = "Once foe, now friend!",
+        },
+
+        WINTERSFEASTBUG_SHELL = "The noisy remains of a joyless pest!",
+        WINTERSFEASTSTOCKING =
+        {
+            GENERIC = "A Yule stocking for the Yuletide tree!", -- empty stock, can have a hint to put it on tree
+            FULL = "A bountiful Yule stocking!", -- full of something (could be nice, or could be bad)
+        },
+        WINTERSFEASTPOKER = "Hot iron for this warrior's hand!",
+        WINTERSFEASTBUG_ORNAMENT = "Nothing is more festive than decorating with the remains of mine foes.",
+        WINTERSFEASTBUG_BUGBELL = "Now I shall ring the bells of war!",
+        SINGINGSHELL_WINTERSFEASTBUG = "{note}... It shall herald the arrival of a great warrior!",
+        SINGINGSHELL_WINTERSFEASTBUG_ITEM = "It shall herald the arrival of a great warrior!",
+
+        HERMITCRABTEA_WINTERSFEAST = "A warrior takes her drink ice cold!", -- winter exclusive tea that pearl sells, gives a buff to freeze enemies when attacking when drunk
+
+        ARMOR_WINTERSFEASTBUG = "Now I shall plague the battlefield!",
+		ICESKATERHAT =
+		{
+			GENERIC = "'Tis fashioned after a cold-water warrior!",
+			BROKEN = "'Tis ice that grants it its power!",
+		},
+		ICESKATER_WFHAT = "An elven cap of Yueltide cheer!",
+
+        MAPSCROLL_WHIRLPOOL = "Into the deadly whirlpool I shall sail!",
     },
 
     DESCRIBE_GENERIC = "It is an artifact of this realm.",
@@ -6045,6 +6466,4 @@ return{
     },
 
     WENDY_SKILLTREE_EASTEREGG = "only_used_by_wendy",
-
-
 }

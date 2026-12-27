@@ -99,10 +99,44 @@ function PushAwayItemsOnBoatPlace(inst)
 end
 
 --------------------------------------------------------------------------
+
+function IsRangedWeapon(ent)
+	return ent ~= nil and
+		(	ent.components.projectile ~= nil or
+			(ent.components.weapon ~= nil and ent.components.weapon:CanRangedAttack()) or
+			ent:HasTag("pseudorangedweapon")
+		)
+end
+
+--Use this check during "attacked" or "blocked" events to check if you should trigger procs.
+--e.g. shouldn't while mounted (will be redirected)
+--     shouldn't from "monsterhat"
+function ShouldProcOnAttackedOrBlocked(inst, owner, data) --data from "attacked" or "blocked" event
+	return data ~= nil
+		and not data.redirected
+		and data.attacker ~= nil
+		and (	data.attacker.components.inventoryitem and
+				data.attacker.components.inventoryitem:GetGrandOwner() or
+				data.attacker
+			) ~= owner
+end
+
+--Use this check during "attacked" or "blocked" events to check if the hit came from your own equipment.
+--e.g. bat_bosscorpsehat
+function IsEquipmentOnAttackedOrBlocked(inst, owner, data) --data from "attacked" or "blocked" event
+	return data ~= nil
+		and data.attacker ~= nil
+		and data.attacker.components.inventoryitem ~= nil
+		and data.attacker.components.inventoryitem:GetGrandOwner() == owner
+		and data.attacker:HasTag("nodangermusic")
+end
+
+--------------------------------------------------------------------------
 --Tags useful for testing against combat targets that you can hit,
 --but aren't really considered "alive".
 
 -- Lifedrain (Batbat, mauler) uses this list
+-- This is also concatenated into SOULLESS_TARGET_TAGS
 NON_LIFEFORM_TARGET_TAGS =
 {
 	"structure",
@@ -110,8 +144,8 @@ NON_LIFEFORM_TARGET_TAGS =
 	"balloon",
 	"groundspike",
 	"smashable",
-	"veggie", --stuff like lureplants... not considered life?
     "deck_of_cards",
+    "nolife",
 }
 
 --Shadows and Gestalts don't have souls.
@@ -128,6 +162,30 @@ SOULLESS_TARGET_TAGS = ConcatArrays(
 	},
 	NON_LIFEFORM_TARGET_TAGS
 )
+
+-- Tags that target specific families of plants, for use in things that harvest or pick.
+HARVESTABLE_PLANT_TARGET_TAGS = {
+    "plant",
+    "lichen",
+    "oceanvine",
+    "kelp",
+}
+
+-- FOr pure shadow stuff to target, for glass tools/weapons.
+PURE_SHADOW_TARGET_TAGS = {
+    "shadow",
+    "shadowminion",
+    "shadowchesspiece",
+    "stalker",
+    "stalkerminion",
+    "shadowthrall",
+	"shadowboss",
+}
+
+function IsLifeDrainable(target)
+	return (not target:HasAnyTag(NON_LIFEFORM_TARGET_TAGS) or target:HasTag("lifedrainable"))
+        and not target:HasTag("nolifedrainable")
+end
 
 --------------------------------------------------------------------------
 local IGNORE_DROWNING_ONREMOVE_TAGS = {"ignorewalkableplatforms", "ignorewalkableplatformdrowning", "activeprojectile", "flying", "FX", "DECOR", "INLIMBO"}
@@ -149,7 +207,7 @@ function TempTile_HandleTileChange_Ocean(x, y, z)
 
         -- We're testing the overhang, so we need to verify that anything we find isn't
         -- still on some adjacent dock or land tile after we remove ourself.
-        if ent:IsValid() and not has_drownable and ent.entity:GetParent() == nil
+        if ent:IsValid() and not has_drownable and (ent.entity:GetParent() == nil or ent:HasTag("childdeployblocker"))
             and ent.components.amphibiouscreature == nil
             and not _map:IsVisualGroundAtPoint(ent.Transform:GetWorldPosition()) then
 
@@ -196,7 +254,7 @@ function TempTile_HandleTileChange_Void(x, y, z)
         -- We're testing the overhang, so we need to verify that anything we find isn't
         -- still on some adjacent dock or land tile after we remove ourself.
         local canfallinvoid = drownable and ent.sg and ent.sg.sg.states.abyss_fall ~= nil -- NOTES(JBK): If things do not support the abyss_fall state we should kill it instead.
-        if ent:IsValid() and not canfallinvoid and ent.entity:GetParent() == nil
+        if ent:IsValid() and not canfallinvoid and (ent.entity:GetParent() == nil or ent:HasTag("childdeployblocker"))
             and not _map:IsVisualGroundAtPoint(ent.Transform:GetWorldPosition()) then
 
             if ent.components.inventoryitem ~= nil then
@@ -1118,6 +1176,295 @@ function GetActionPassableTestFn(inst)
 	return GetActionPassableTestFnAt(inst.Transform:GetWorldPosition())
 end
 
+-------
+-- Flying checks for restrictions.
+
+function IsFlyingPermittedFromPointToPoint_BypassVault(fx, fy, fz, tx, ty, tz)
+    -- Entities using this must have staysthroughvirtualrooms tag!
+    local map = TheWorld.Map
+
+    if map:IsWagPunkArenaBarrierUp() then
+        if map:IsPointInWagPunkArena(fx, fy, fz) then
+            return map:IsPointInWagPunkArena(tx, ty, tz)
+        end
+    end
+
+    -- No vault check.
+
+    return true
+end
+
+function IsFlyingPermittedFromPointToPoint(fx, fy, fz, tx, ty, tz)
+    local map = TheWorld.Map
+
+    if map:IsWagPunkArenaBarrierUp() then
+        if map:IsPointInWagPunkArena(fx, fy, fz) then
+            return map:IsPointInWagPunkArena(tx, ty, tz)
+        end
+    end
+
+    if map:IsPointInOrAdjacentToAnyVault(fx, fy, fz) or map:IsPointInOrAdjacentToAnyVault(tx, ty, tz) then
+        return false
+    end
+
+    return true
+end
+
+function IsFlyingPermittedFromPoint(fx, fy, fz)
+    local map = TheWorld.Map
+
+    if map:IsPointInOrAdjacentToAnyVault(fx, fy, fz) then
+        return false
+    end
+
+    return true
+end
+
+-------
+-- Teleporting checks for restrictions.
+
+local function GetActualTileCoords_Internal(map, fx, fy, fz) -- For when point is on tile overhang
+    local tx, ty = map:GetTileCoordsAtPoint(fx, 0, fz)
+    local tilecenter_x, tilecenter_y, tilecenter_z  = map:GetTileCenterPoint(fx, 0, fz)
+    local actual_tile = map:GetTile(tx, ty)
+
+    if not TileGroupManager:IsLandTile(actual_tile) then
+        local xpercent = (tilecenter_x - fx) / TILE_SCALE
+        local ypercent = (tilecenter_z - fz) / TILE_SCALE
+
+        local x_min = xpercent > 0.166 and -1 or 0
+        local x_max = xpercent < -0.166 and 1 or 0
+        local y_min = ypercent > 0.166 and -1 or 0
+        local y_max = ypercent < -0.166 and 1 or 0
+
+        for x = x_min, x_max do
+            for y = y_min, y_max do
+                local nx, ny = tx + x, ty + y
+                local tile = map:GetTile(nx, ny)
+                if TileGroupManager:IsLandTile(tile) then
+                    return nx, ny
+                end
+            end
+        end
+    end
+
+    return tx, ty
+end
+local function IsPathClear_Internal(map, roomsethash, IsTileInvalidForPathing, fx, fy, fz, tx, ty, tz)
+    if IsTileInvalidForPathing == nil then
+        return true
+    end
+
+    local minx, miny, maxx, maxy = map:GetVirtualRoomSetBoundingBox(roomsethash)
+	local width = maxx - minx + 1
+
+    fx, fy = GetActualTileCoords_Internal(map, fx, fy, fz)
+    tx, ty = GetActualTileCoords_Internal(map, tx, ty, tz)
+
+    -- fast checks
+    if IsTileInvalidForPathing(map, fx, fy) then
+        return false
+    elseif fx == tx and fy == ty then
+        return true
+    end
+
+    -- TODO should cache result?
+    -- TODO AStar search instead of BFS.
+
+    local visited = {}
+
+    local is_clear = false
+
+    local to_visit_queue = { { fx, fy } }
+    local queue_index = 1
+    while queue_index <= #to_visit_queue do
+        local next_x, next_y = to_visit_queue[queue_index][1], to_visit_queue[queue_index][2]
+        queue_index = queue_index + 1
+
+        local col = next_x
+        local row = next_y
+        local index = (row - miny) * width + col - minx
+        if visited[index] == nil then
+            visited[index] = true
+
+            if next_x == tx and next_y == ty then
+                is_clear = true
+                break
+            end
+
+            for off_x = -1, 1, 1 do
+                for off_y = -1, 1, 1 do
+                    if off_x ~= 0 or off_y ~= 0 then
+                        local nx, ny = next_x + off_x, next_y + off_y
+                        if not IsTileInvalidForPathing(map, nx, ny) then
+                            table.insert(to_visit_queue, { nx, ny })
+                            if nx == tx and ny == ty then
+                                is_clear = true
+                                break
+                            end
+                        end
+                    end
+
+                    if is_clear then break end
+                end
+            end
+
+            if is_clear then break end
+        end
+    end
+
+    return is_clear
+end
+
+local ISTILEINVALIDFORPATHING_HASHES = {}
+function AddIsTileInvalidForPathing_VirtualRoomSet(roomsetname, fn)
+    -- NOTES(JBK): This uses the hash of the roomsetname for networking on clients.
+    ISTILEINVALIDFORPATHING_HASHES[VIRTUALROOMSETNAMETOHASH[roomsetname]] = fn
+end
+
+local function GetRoomSetHashes(map, virtualroomsethashes, fx, fy, fz, tx, ty, tz)
+    -- NOTES(JBK): Keep function in sync with VirtualRoomSet on the engine side. [VRSTCMHG]
+    local from_roomsethash, to_roomsethash
+    for _, roomsethash in ipairs(virtualroomsethashes) do
+        if not from_roomsethash and map:IsPointInVirtualRoomSet(roomsethash, fx, fy, fz) then
+            from_roomsethash = roomsethash
+            if to_roomsethash then
+                break
+            end
+        end
+        if not to_roomsethash and map:IsPointInVirtualRoomSet(roomsethash, tx, ty, tz) then
+            to_roomsethash = roomsethash
+            if from_roomsethash then
+                break
+            end
+        end
+    end
+    return from_roomsethash, to_roomsethash
+end
+local function CanVRSTeleportToVRS(map, from_roomsethash, to_roomsethash, fx, fy, fz, tx, ty, tz, ignorepathing)
+    -- NOTES(JBK): Keep function in sync with VirtualRoomSet on the engine side. [VRSTCMM]
+    local permitted = true
+    local same_vrs = from_roomsethash == to_roomsethash
+    if same_vrs then
+        if from_roomsethash then
+            -- Teleporting from inside to inside of the VRS.
+            -- Check if the path is clear to allow this.
+            if ignorepathing then
+                permitted = true
+            else
+                local IsTileInvalidForPathing = ISTILEINVALIDFORPATHING_HASHES[from_roomsethash]
+                permitted = IsPathClear_Internal(map, from_roomsethash, IsTileInvalidForPathing, fx, fy, fz, tx, ty, tz)
+            end
+        else
+            -- Teleporting outside to outside of any VRS has no effect here.
+            permitted = true
+        end
+    else
+        -- Different VRS needs to check permissions from each.
+        local from_canleave, to_canjoin = true, true
+        if from_roomsethash then
+            -- Teleporting from inside to outside of the VRS.
+            if map:IsVirtualRoomSetInLobby(from_roomsethash) then
+                -- Some VRS permit teleporting into its lobby which also allows teleporting outside.
+                from_canleave = not map:IsVirtualRoomSetTeleportingInLobbyProhibited(from_roomsethash)
+            else
+                -- Optional if a VRS locks down teleporting out if it is permitted.
+                from_canleave = not map:IsVirtualRoomSetTeleportingOutProhibited(from_roomsethash)
+            end
+        end
+        if to_roomsethash then
+            -- Teleporting from outside to inside of the VRS.
+            if map:IsVirtualRoomSetInLobby(to_roomsethash) then
+                -- Some VRS permit teleporting into its lobby.
+                to_canjoin = not map:IsVirtualRoomSetTeleportingInLobbyProhibited(to_roomsethash)
+            else
+                -- Nothing is permitted to go from out to inside a VRS.
+                to_canjoin = false
+            end
+        end
+        permitted = from_canleave and to_canjoin
+    end
+
+    return permitted
+end
+function IsTeleportingPermittedFromPointToPoint(fx, fy, fz, tx, ty, tz)
+    local map = TheWorld.Map
+
+    if map:IsWagPunkArenaBarrierUp() then
+        if map:IsPointInWagPunkArena(fx, fy, fz) ~= map:IsPointInWagPunkArena(tx, ty, tz) then
+            return false
+        end
+    end
+
+    local virtualroomsethashes = map:GetVirtualRoomSetHashes()
+    if virtualroomsethashes[1] --[[#virtualroomsethashes > 0 optimization]] then
+        local from_roomsethash, to_roomsethash = GetRoomSetHashes(map, virtualroomsethashes, fx, fy, fz, tx, ty, tz)
+        if not CanVRSTeleportToVRS(map, from_roomsethash, to_roomsethash, fx, fy, fz, tx, ty, tz, false) then
+            return false
+        end
+    end
+
+    return true
+end
+
+function IsPointInWalledOffVRS(x, y, z)
+    local map = TheWorld.Map
+
+    local roomsetname = map:GetVirtualRoomSetNameAtPoint(x, y, z)
+    if roomsetname == VIRTUALROOMSETS.ATRIUM then
+        return not map:IsVirtualRoomSetInLobby(roomsetname)
+    elseif roomsetname then
+        return true
+    end
+
+    return false
+end
+
+local function IsVisibleRespectingVRSFromVRSToVRS(map, alwaysoutsidevrs, from_roomsethash, to_roomsethash, fx, fy, fz, tx, ty, tz)
+    -- NOTES(JBK): Keep function in sync with uses on the engine side. [VRSIVRP2P]
+    local visible = true
+
+    if alwaysoutsidevrs then
+        to_roomsethash = nil -- Check against the outside VRS world.
+    else
+        -- to_roomsethash = to_roomsethash not needed but here for engine line consistency.
+    end
+
+    if from_roomsethash ~= to_roomsethash then
+        visible = CanVRSTeleportToVRS(map, from_roomsethash, to_roomsethash, fx, fy, fz, tx, ty, tz, true)
+    end
+
+    return visible
+end
+function IsVisibleRespectingVRSFromPointToPoint(alwaysoutsidevrs, fx, fy, fz, tx, ty, tz)
+    local map = TheWorld.Map
+    local visible = true
+    local virtualroomsethashes = map:GetVirtualRoomSetHashes()
+    if virtualroomsethashes[1] --[[#virtualroomsethashes > 0 optimization]] then
+        local from_roomsethash, to_roomsethash = GetRoomSetHashes(map, virtualroomsethashes, fx, fy, fz, tx, ty, tz)
+        visible = IsVisibleRespectingVRSFromVRSToVRS(map, alwaysoutsidevrs, from_roomsethash, to_roomsethash, fx, fy, fz, tx, ty, tz)
+    end
+    return visible
+end
+
+function IsTeleportLinkingPermittedFromPoint(fx, fy, fz)
+    local map = TheWorld.Map
+
+    if map:IsPointInWagPunkArenaAndBarrierIsUp(fx, fy, fz) then
+        return false
+    end
+
+    if map:IsPointInVaultRoom(fx, fy, fz) then
+        return false
+    end
+
+    if map:IsPointInCharlieBossArena(fx, fy, fz) then
+        return false
+    end
+
+    return true
+end
+
 --------------------------------------------------------------------------
 
 --Mutation stuff
@@ -1324,6 +1671,7 @@ function GetCreatureImpactSound(inst, weaponmod)
     weaponmod = weaponmod or "dull"
 
     local tgttype =
+		inst.override_combat_impact_sound or
 		(inst:HasAnyTag("hive", "eyeturret", "houndmound") and "hive_") or
         (inst:HasTag("ghost") and "ghost_") or
 		(inst:HasAnyTag("insect", "spider") and "insect_") or
@@ -1333,10 +1681,9 @@ function GetCreatureImpactSound(inst, weaponmod)
         (inst:HasTag("mound") and "mound_") or
 		(inst:HasAnyTag("shadow", "shadowminion", "shadowchesspiece") and "shadow_") or
 		(inst:HasAnyTag("tree", "wooden") and "tree_") or
-        (inst:HasAnyTag("veggie", "hedge") and "vegetable_") or
+        (inst:HasAnyTag("veggie", "hedge", "plantcreature") and "vegetable_") or
         (inst:HasTag("shell") and "shell_") or
 		(inst:HasAnyTag("rocky", "fossil") and "stone_") or
-        inst.override_combat_impact_sound or
         nil
 
     return
@@ -1396,17 +1743,13 @@ function GetPlayerDeathDescription(inst, viewer)
         -- Permanent translations for death cause.
         if inst.cause == "unknown" then
             inst.cause = "shenanigans"
-
         elseif inst.cause == "moose" then
             inst.cause = math.random() < .5 and "moose1" or "moose2"
         end
 
         -- Viewer based temp translations for death cause.
-        local cause =
-            inst.cause == "nil"
-            and (
-                (viewer == "waxwell" or viewer == "winona") and "charlie" or "darkness"
-            )
+        local cause = inst.cause == "nil" -- if charlie is defeated, this will be "darkness"
+            and (CHARACTER_KNOWS_CHARLIE[viewer.prefab] and "charlie" or "darkness")
             or inst.cause
 
         return string.format(desc, name, STRINGS.NAMES[string.upper(cause)] or STRINGS.NAMES.SHENANIGANS)
@@ -1498,7 +1841,7 @@ end
 
 function RemoveComponentInventoryItemSource(cmp, owner)
     local self = cmp
-    local owner = owner or self.inst
+    owner = owner or self.inst
 
     self.inst:RemoveEventCallback("onputininventory", self.itemsource_topocket, owner)
     self.inst:RemoveEventCallback("ondropped", self.itemsource_toground, owner)
@@ -1728,6 +2071,7 @@ function CreatingJoustingData(inst)
 end
 
 --------------------------------------------------------------------------
+-- Luck.
 
 local TWOTHIRDS = 2 / 3
 
@@ -1904,4 +2248,282 @@ function TryLuckRoll(inst, chance, formula) -- inst can be optional.
     end
     --
     return roll <= chance
+end
+
+--------------------------------------------------------------------------
+-- socketable and useabletargeteditem
+local function UseableTargetedItem_ValidTarget_SocketHolder(inst, target, doer, ...)
+    local socketable = inst.components.socketable
+    local socketholder = target.components.socketholder
+    if socketable and socketholder then
+        local success = socketholder:CanTryToSocket(inst, doer)
+        if success then
+            return success
+        end
+    end
+    if inst._UseableTargetedItem_ValidTarget_SocketHolder then
+        return inst:_UseableTargetedItem_ValidTarget_SocketHolder(target, doer, ...)
+    end
+end
+
+function MakeItemSocketable_Client(inst, socketname)
+    local socketable = inst.components.socketable or inst:AddComponent("socketable")
+    socketable:SetSocketName(socketname)
+
+    if not inst._UseableTargetedItem_ValidTarget_SocketHolder then
+        inst._UseableTargetedItem_ValidTarget_SocketHolder = inst.UseableTargetedItem_ValidTarget
+        inst.UseableTargetedItem_ValidTarget = UseableTargetedItem_ValidTarget_SocketHolder
+    end
+end
+
+local function OnPotentialSocketHolderUsed(inst, target, doer, ...)
+    local socketable = inst.components.socketable
+    local socketholder = target.components.socketholder
+    if socketable and socketholder then
+        local success, failreason = socketholder:TryToSocket(inst, doer)
+        if success then
+            return success, failreason
+        end
+    end
+
+    local useabletargeteditem = inst.components.useabletargeteditem
+    if useabletargeteditem and useabletargeteditem._onusefn_socketholder then
+        return useabletargeteditem._onusefn_socketholder(inst, target, doer, ...)
+    end
+
+    return nil
+end
+
+function MakeItemSocketable_Server(inst)
+	local useabletargeteditem = inst.components.useabletargeteditem or inst:AddComponent("useabletargeteditem")
+    useabletargeteditem._onusefn_socketholder = useabletargeteditem.onusefn
+	useabletargeteditem:SetOnUseFn(OnPotentialSocketHolderUsed)
+end
+
+--------------------------------------------------------------------------
+-- socketholder
+
+function MakeInstSocketHolder_Client(inst, socketnames)
+    local socketholder = inst.components.socketholder or inst:AddComponent("socketholder")
+    local socketnames_type = type(socketnames)
+    if socketnames_type == "table" then
+        socketholder:SetMaxSockets(#socketnames)
+        for socketposition, socketname in ipairs(socketnames) do
+            socketholder:SetSocketPositionName(socketposition, socketname)
+        end
+    elseif socketnames_type == "string" then
+        socketholder:SetMaxSockets(1)
+        socketholder:SetSocketPositionName(1, socketnames)
+    else --if socketnames_type == "number" then
+        socketholder:SetMaxSockets(socketnames)
+    end
+end
+
+--------------------------------------------------------------------------
+-- Mimics. Search term: itemmimic:TurnEvil(
+local function IsItemInReadOnlyContainer(item)
+    return item ~= nil and
+        item.components.inventoryitem ~= nil and
+        item.components.inventoryitem.owner ~= nil and
+        item.components.inventoryitem.owner.components.container ~= nil and
+        item.components.inventoryitem.owner.components.container.readonlycontainer
+end
+function ShouldItemMimicBeRevealedFor(item, user, action)
+    if item == nil then
+        return false
+    end
+    if IsItemInReadOnlyContainer(item) then
+        return false
+    end
+
+    local itemisamimic = item.components.itemmimic ~= nil
+    if user == nil then
+        return itemisamimic
+    end
+
+    if user.prefab == "wx78_backupbody_inventory" then
+        -- Hack to get back to the real body for this check.
+        local parent = user.entity:GetParent()
+        if parent and parent.prefab == "wx78_backupbody" then
+            user = parent
+        end
+    end
+
+    local userprocsmimics = user.components.socket_shadow_mimicry == nil
+    local forcemimicprocs = false
+    if itemisamimic then
+        -- Special cases to always force mimic reveals handled on a per item basis.
+        if item.components.itemmimicconfig then
+            forcemimicprocs = item.components.itemmimicconfig:DoesActionForceMimicReveal(action or item.components.itemmimicconfig:GetLastAction())
+            item.components.itemmimicconfig:SetLastAction(action) -- Most actions defer mimic responses until later so store the last action to have it do its response in the followup nil action callback.
+        end
+    end
+
+    return itemisamimic and (forcemimicprocs or userprocsmimics)
+end
+
+--------------------------------------------------------------------------
+
+function GetArmorWagpunkRange(inst, owner)
+    local range = TUNING.WAGPUNK_MAXRANGE
+
+    if owner ~= nil then
+        local follower = owner.components.follower
+	    local leader = follower and follower:GetLeader() or owner
+
+        if owner.GetModuleTypeCount and leader.components.skilltreeupdater ~= nil and leader.components.skilltreeupdater:IsActivated("wx78_circuitry_betabuffs_1") then
+            range = range + owner:GetModuleTypeCount("radar") * TUNING.SKILLS.WX78.RADAR_WAGPUNKRANGE
+        end
+    end
+
+    return range
+end
+
+--------------------------------------------------------------------------
+
+function DeactivateInventoryItemBeforeLaunch(inst)
+    if inst.components.mine ~= nil then
+        inst.components.mine:Deactivate()
+        return true
+    elseif inst.inventoryitem_DeactivateBeforeLaunch then
+        inst:inventoryitem_DeactivateBeforeLaunch()
+        return true
+    end
+end
+
+--------------------------------------------------------------------------
+
+-- Setters and getters for moisture and temperature
+-- This supports the regular components and inventoryitem components
+
+function DoDeltaMoistureToEntity(inst, amount, itemmult, skipwaterproof, no_announce)
+    if inst.components.moisture ~= nil then
+        local waterproofness = skipwaterproof and 0 or inst.components.moisture:GetWaterproofness()
+        inst.components.moisture:DoDelta(amount * (1 - waterproofness), no_announce)
+        return true
+    elseif inst.components.inventoryitem ~= nil then
+        inst.components.inventoryitem:AddMoisture(amount * (itemmult or 1))
+        return true
+    end
+end
+
+function GetEntityMoisture(inst)
+    return (inst.components.moisture ~= nil and inst.components.moisture:GetMoisture())
+        or (inst.components.inventoryitem ~= nil and inst.components.inventoryitem:GetMoisture())
+        or nil
+end
+
+function DoDeltaTemperatureToEntity(inst, amount)
+    if inst.components.temperature ~= nil then
+        inst.components.temperature:DoDelta(amount)
+        return true
+    elseif inst.components.inventoryitem ~= nil then
+        inst.components.inventoryitem:AddTemperature(amount)
+        return true
+    end
+end
+
+function SetEntityTemperature(inst, newtemp)
+    if inst.components.temperature ~= nil then
+        inst.components.temperature:SetTemperature(newtemp)
+    elseif inst.components.inventoryitem ~= nil then
+        inst.components.inventoryitem:SetTemperature(newtemp)
+    end
+end
+
+function GetEntityTemperature(inst) -- Purposely defaulting to nil. Account for it.
+    return (inst.components.temperature ~= nil and inst.components.temperature:GetCurrent())
+        or (inst.components.inventoryitem ~= nil and inst.components.inventoryitem:GetTemperature())
+        or nil
+end
+
+--------------------------------------------------------------------------
+-- VirtualRoomSet helpers.
+
+function GetPlayersInfoForVirtualRoomSetName(roomsetname)
+    local virtualroommanager = TheWorld.components.virtualroommanager
+    if virtualroommanager then
+        local virtualroomset = virtualroommanager:GetVirtualRoomSet(roomsetname)
+        if virtualroomset then
+            return virtualroomset:GetPlayersInfo()
+        end
+    end
+
+    return nil, 0
+end
+
+--------------------------------------------------------------------------
+
+function FindFirstPrefabInArray(entityarray, prefab)
+    if not entityarray then
+        return nil
+    end
+
+    for _, v in ipairs(entityarray) do
+        if v.prefab == prefab then
+            return v
+        end
+    end
+
+    return nil
+end
+
+--------------------------------------------------------------------------
+
+function IsStalkerCorruptable(inst, corrupter)
+    -- check just one state
+    return (inst.sg and inst.sg:HasState("stalker_corruption_pre") and inst.sg.mem.canstalkercorrupt)
+        or (inst.CanStalkerCorrupt and inst:CanStalkerCorrupt(corrupter)) -- batbosscave
+end
+
+--------------------------------------------------------------------------
+--replicating client-safe drownable:IsOverWater() checks, with ice tile checks added.
+--NOTE: platfrom check excluded; do inst:GetPlatform() b4 calling this so we don't to
+--      run platform check using coordinates here.
+--returns: (bool)isoceanorice, (bool)isice
+function IsOceanOrIceAtPoint(x, y, z)
+	local map = TheWorld.Map
+	local tx, ty = map:GetTileXYAtPoint(x, y, z)
+	local tile = map:GetTile(tx, ty)
+	if tile == WORLD_TILES.OCEAN_ICE then
+		return true, true
+	end
+
+	local isocean = TileGroupManager:IsOceanTile(tile)
+	if not (isocean or TileGroupManager:IsInvalidTile(tile)) then --for ocean/void, we need to do visual ground check
+		return false, false
+	elseif map:IsVisualGroundAtPoint(x, y, z) then
+		local cx, _, cz = map:GetTileCenterPoint(tx, ty)
+		if cx == x and cz == z then
+			return false, false
+		end
+
+		local txa, txb
+		if x > cx then
+			txa, txb = tx, tx + 1
+		elseif x < cx then
+			txa, txb = tx - 1, tx
+		else
+			txa, txb = tx, tx
+		end
+
+		local tya, tyb
+		if z > cz then
+			tya, tyb = ty, ty + 1
+		elseif z < cz then
+			tya, tyb = ty - 1, ty
+		else
+			tya, tyb = ty, ty
+		end
+
+		for tx1 = txa, txb do
+			for ty1 = tya, tyb do
+				if map:GetTile(tx1, ty1) == WORLD_TILES.OCEAN_ICE then
+					return true, true
+				end
+			end
+		end
+		return false, false
+	end
+	return isocean and map:IsInMapBounds(x, y, z), false
 end

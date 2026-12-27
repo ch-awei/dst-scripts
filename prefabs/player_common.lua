@@ -910,9 +910,13 @@ local function EnableMovementPrediction(inst, enable)
                 inst.components.locomotor.is_prediction_enabled = true
                 --This is unfortunate but it doesn't seem like you can send an rpc on the first
                 --frame when a character is spawned
-                inst:DoTaskInTime(0, function(inst)
-                    SendRPCToServer(RPC.SetMovementPredictionEnabled, true)
-                    end)
+				if inst._setpredictionrpctask then
+					inst._setpredictionrpctask:Cancel()
+				end
+				inst._setpredictionrpctask = inst:DoTaskInTime(0, function(inst)
+					inst._setpredictionrpctask = nil
+					SendRPCToServer(RPC.SetMovementPredictionEnabled, true)
+				end)
             end
         elseif inst.components.locomotor ~= nil then
             inst:RemoveEventCallback("cancelmovementprediction", OnCancelMovementPrediction)
@@ -928,9 +932,13 @@ local function EnableMovementPrediction(inst, enable)
             print("Movement prediction disabled")
             --This is unfortunate but it doesn't seem like you can send an rpc on the first
             --frame when a character is spawned
-            inst:DoTaskInTime(0, function(inst)
-                SendRPCToServer(RPC.SetMovementPredictionEnabled, false)
-                end)
+			if inst._setpredictionrpctask then
+				inst._setpredictionrpctask:Cancel()
+			end
+			inst._setpredictionrpctask = inst:DoTaskInTime(0, function(inst)
+				inst._setpredictionrpctask = nil
+				SendRPCToServer(RPC.SetMovementPredictionEnabled, false)
+			end)
         end
     end
 end
@@ -1054,6 +1062,10 @@ function fns.CommonSeamlessPlayerSwap(inst)
     inst.userid = ""
     if inst.components.playercontroller ~= nil then
         RemovePlayerComponents(inst)
+		if inst._setpredictionrpctask then
+			inst._setpredictionrpctask:Cancel()
+			inst._setpredictionrpctask = nil
+		end
     end
     inst:PushEvent("seamlessplayerswap")
 end
@@ -1096,6 +1108,15 @@ end
 
 function fns.MasterSeamlessPlayerSwapTarget(inst)
     fns.CommonSeamlessPlayerSwapTarget(inst)
+end
+
+function fns.OnPlayerReroll(inst)
+    if inst.components.socketholder then
+        local items = inst.components.socketholder:UnsocketEverything()
+        for _, item in ipairs(items) do
+            Launch2(item, inst, 1, 1, 0.2, 0, 4)
+        end
+    end
 end
 
 function fns.EnableLoadingProtection(inst)
@@ -1417,6 +1438,12 @@ local function OnDespawn(inst, migrationdata)
 
     if (GetGameModeProperty("drop_everything_on_despawn") or TUNING.DROP_EVERYTHING_ON_DESPAWN) and migrationdata == nil then
         inst.components.inventory:DropEverything()
+        if inst.components.socketholder then
+            local items = inst.components.socketholder:UnsocketEverything()
+            for _, item in ipairs(items) do
+                Launch2(item, inst, 1, 1, 0.2, 0, 4)
+            end
+        end
 
 		local followers = inst.components.leader.followers
 		for k, v in pairs(followers) do
@@ -1425,6 +1452,12 @@ local function OnDespawn(inst, migrationdata)
 			elseif k.components.container ~= nil then
 				k.components.container:DropEverything()
 			end
+            if k.components.socketholder then
+                local items = k.components.socketholder:UnsocketEverything()
+                for _, item in ipairs(items) do
+                    Launch2(item, k, 1, 1, 0.2, 0, 4)
+                end
+            end
 		end
     else
         inst.components.inventory:DropEverythingWithTag("irreplaceable")
@@ -1575,6 +1608,12 @@ fns.SetCameraZoomed = function(inst, iszoomed)
     end
 end
 
+fns.SetAerialCamera = function(inst, isaerial)
+	if TheWorld.ismastersim then
+		inst.player_classified.isaerialcamera:set(isaerial)
+	end
+end
+
 fns.SnapCamera = function(inst, resetrot)
     if TheWorld.ismastersim then
         --Forces a netvar to be dirty regardless of value
@@ -1644,6 +1683,60 @@ fns.SetBathingPoolCamera = function(inst, target)
 	if TheWorld.ismastersim then
 		inst.player_classified:SetBathingPoolCamera(target)
 	end
+end
+
+
+--------------------------------------------------------------------------
+
+-- Only Wx needs the effect block currently, but we can easily move the netvars to player_classified if we need in the future.
+local function SetFreezingEffectBlockModifier(inst, source, boolval, key)
+    if inst._freezingeffectblock == nil then
+        inst._freezingeffectblock = SourceModifierList(inst, false, SourceModifierList.boolean)
+    end
+    local old = inst._freezingeffectblock:Get()
+    inst._freezingeffectblock:SetModifier(source, boolval, source)
+    local newval = inst._freezingeffectblock:Get()
+    if old ~= newval then
+        inst:PushEvent("updateiceover")
+    end
+    if inst.wx78_classified ~= nil then
+        inst.wx78_classified.freezeeffectblocked:set(newval)
+    end
+end
+
+local function SetOverheatingEffectBlockModifier(inst, source, boolval, key)
+    if inst._overheatingeffectblock == nil then
+        inst._overheatingeffectblock = SourceModifierList(inst, false, SourceModifierList.boolean)
+    end
+    local old = inst._overheatingeffectblock:Get()
+    inst._overheatingeffectblock:SetModifier(source, boolval, source)
+    local newval = inst._overheatingeffectblock:Get()
+    if old ~= newval then
+        inst:PushEvent("updateheatover")
+    end
+    if inst.wx78_classified ~= nil then
+        inst.wx78_classified.overheateffectblocked:set(newval)
+    end
+end
+
+local function IsFreezingEffectBlocked(inst)
+    if inst._freezingeffectblock ~= nil then
+        return inst._freezingeffectblock:Get()
+    elseif inst.wx78_classified ~= nil then
+        return inst.wx78_classified.freezeeffectblocked:value()
+    end
+
+    return false
+end
+
+local function IsOverheatingEffectBlocked(inst)
+    if inst._overheatingeffectblock ~= nil then
+        return inst._overheatingeffectblock:Get()
+    elseif inst.wx78_classified ~= nil then
+        return inst.wx78_classified.overheateffectblocked:value()
+    end
+
+    return false
 end
 
 --------------------------------------------------------------------------
@@ -1837,18 +1930,6 @@ local function OnSharkSound(inst)
     end
 end
 
-local function OnWormDigestionSound(inst)
-    if ThePlayer ~= nil and  ThePlayer == inst then
-        if inst._wormdigestionsound:value() == true then
-            if not TheFocalPoint.SoundEmitter:PlayingSound("worm_boss_digest") then
-                TheFocalPoint.SoundEmitter:PlaySound("rifts4/worm_boss/beingdigested_lp" ,"worm_boss_digest")
-            end
-        else
-            TheFocalPoint.SoundEmitter:KillSound("worm_boss_digest")
-        end
-    end 
-end
-
 local BLACKOUT_COLOURCUBES =
 {
     day = "images/colour_cubes/blackout_cc.tex",
@@ -1920,7 +2001,6 @@ local function MakePlayerCharacter(name, customprefabs, customassets, common_pos
         Asset("ANIM", "anim/player_actions_cannon.zip"),
 		Asset("ANIM", "anim/player_actions_scythe.zip"),
 		Asset("ANIM", "anim/player_actions_deploytoss.zip"),
-		Asset("ANIM", "anim/player_actions_spray.zip"),
 
         Asset("ANIM", "anim/player_boat.zip"),
         Asset("ANIM", "anim/player_boat_plank.zip"),
@@ -2105,6 +2185,11 @@ local function MakePlayerCharacter(name, customprefabs, customassets, common_pos
         Asset("ANIM", "anim/player_gallop_run.zip"),
         Asset("ANIM", "anim/player_lancecharge.zip"),
         Asset("ANIM", "anim/player_lancejab.zip"),
+
+		Asset("ANIM", "anim/player_actions_golf.zip"),
+		Asset("ANIM", "anim/player_skate_ice.zip"),
+
+        Asset("ANIM", "anim/player_witchbroom_run.zip"),
     }
 
     local prefabs =
@@ -2213,6 +2298,10 @@ local function MakePlayerCharacter(name, customprefabs, customassets, common_pos
         inst.GetSeeableTilePercent = ex_fns.GetSeeableTilePercent
         inst.MakeGenericCommander = ex_fns.MakeGenericCommander
 		inst.CommandWheelAllowsGameplay = ex_fns.CommandWheelAllowsGameplay
+		inst.SetFreezingEffectBlockModifier = SetFreezingEffectBlockModifier
+		inst.SetOverheatingEffectBlockModifier = SetOverheatingEffectBlockModifier
+        inst.IsFreezingEffectBlocked = IsFreezingEffectBlocked
+		inst.IsOverheatingEffectBlocked = IsOverheatingEffectBlocked
 	end
 
     local max_range = TUNING.MAX_INDICATOR_RANGE * 1.5
@@ -2297,22 +2386,16 @@ local function MakePlayerCharacter(name, customprefabs, customassets, common_pos
         end
     end
 
-local function auratest(inst, target, can_initiate)
-
+local function auratest(inst, target)
     if target.components.minigame_participator ~= nil then
         return false
     end
 
-    if (target:HasTag("player") and not TheNet:GetPVPEnabled()) or target:HasTag("ghost") or target:HasTag("noauradamage") then
+	if (target.isplayer and not TheNet:GetPVPEnabled()) or target:HasAnyTag("ghost", "noauradamage") then
         return false
     end
 
-    if target.components.follower and target.components.follower:GetLeader() ~= nil and
-         target.components.follower:GetLeader():HasTag("player") then
-        return false
-    end
-
-    return true
+	return not inst.components.combat:IsAlly(target)
 end
 
 
@@ -2343,45 +2426,9 @@ end
         end
         inst.AnimState:PlayAnimation("idle")
 
-        -- NOTES(JBK): Keep these in sync with wortox_decoy. [WSDCSC]
-        inst.AnimState:Hide("ARM_carry")
-        inst.AnimState:Hide("HAT")
-        inst.AnimState:Hide("HAIR_HAT")
-        inst.AnimState:Show("HAIR_NOHAT")
-        inst.AnimState:Show("HAIR")
-        inst.AnimState:Show("HEAD")
-        inst.AnimState:Hide("HEAD_HAT")
-		inst.AnimState:Hide("HEAD_HAT_NOHELM")
-		inst.AnimState:Hide("HEAD_HAT_HELM")
-
-        inst.AnimState:OverrideSymbol("fx_wipe", "wilson_fx", "fx_wipe")
-        inst.AnimState:OverrideSymbol("fx_liquid", "wilson_fx", "fx_liquid")
-        inst.AnimState:OverrideSymbol("shadow_hands", "shadow_hands", "shadow_hands")
-        inst.AnimState:OverrideSymbol("snap_fx", "player_actions_fishing_ocean_new", "snap_fx")
-        inst.AnimState:OverrideSymbol("chalice_swap_comp", "chalice_swap", "chalice_swap_comp")
-
-        --Additional effects symbols for hit_darkness animation
-        inst.AnimState:AddOverrideBuild("player_hit_darkness")
-        inst.AnimState:AddOverrideBuild("player_receive_gift")
-        inst.AnimState:AddOverrideBuild("player_actions_uniqueitem")
-        inst.AnimState:AddOverrideBuild("player_actions_uniqueitem_2")
-        inst.AnimState:AddOverrideBuild("player_wrap_bundle")
-        inst.AnimState:AddOverrideBuild("player_lunge")
-        inst.AnimState:AddOverrideBuild("player_attack_leap")
-        inst.AnimState:AddOverrideBuild("player_superjump")
-        inst.AnimState:AddOverrideBuild("player_multithrust")
-        inst.AnimState:AddOverrideBuild("player_parryblock")
-        inst.AnimState:AddOverrideBuild("player_emote_extra")
-        inst.AnimState:AddOverrideBuild("player_boat_plank")
-        inst.AnimState:AddOverrideBuild("player_boat_net")
-        inst.AnimState:AddOverrideBuild("player_boat_sink")
-        inst.AnimState:AddOverrideBuild("player_oar")
-
-        inst.AnimState:AddOverrideBuild("player_actions_fishing_ocean_new")
-        inst.AnimState:AddOverrideBuild("player_actions_farming")
-        inst.AnimState:AddOverrideBuild("player_actions_cowbell")
-
-        inst.AnimState:AddOverrideBuild("player_shadow_thrall_parasite")
+        ex_fns.SetupBaseSymbolVisibility(inst)
+        ex_fns.SetupOverrideSymbols(inst)
+        ex_fns.SetupOverrideBuilds(inst)
 
         inst.DynamicShadow:SetSize(1.3, .6)
 
@@ -2436,6 +2483,7 @@ end
         inst:ListenForEvent("local_seamlessplayerswaptarget", fns.LocalSeamlessPlayerSwapTarget)
         inst:ListenForEvent("master_seamlessplayerswap", fns.MasterSeamlessPlayerSwap)
         inst:ListenForEvent("master_seamlessplayerswaptarget", fns.MasterSeamlessPlayerSwapTarget)
+        inst:ListenForEvent("ms_playerreroll", fns.OnPlayerReroll)
 
         inst:AddComponent("talker")
         inst.components.talker:SetOffsetFn(GetTalkerOffset)
@@ -2519,7 +2567,6 @@ end
         inst._lunarportalmax = net_event(inst.GUID, "localplayer._lunarportalmax")
         inst._shadowportalmax = net_event(inst.GUID, "localplayer._shadowportalmax")
         inst._skilltreeactivatedany = net_event(inst.GUID, "localplayer._skilltreeactivatedany")
-        inst._wormdigestionsound = net_bool(inst.GUID, "localplayer._wormdigestionsound","wormdigestionsounddirty")
         inst._parasiteoverlay = net_bool(inst.GUID, "localplayer._parasiteoverlay","parasiteoverlaydirty")
         inst._parasiteoverlay:set(false)
         inst._blackout = net_bool(inst.GUID, "localplayer._blackout","blackoutdirty")
@@ -2543,7 +2590,6 @@ end
         end
 
         inst:ListenForEvent("sharksounddirty", OnSharkSound)
-        inst:ListenForEvent("wormdigestionsounddirty", OnWormDigestionSound)        
         --inst:ListenForEvent("underleafcanopydirty", OnUnderLeafCanopy)
 
         inst:ListenForEvent("finishseamlessplayerswap", onfinishseamlessplayerswap)
@@ -2851,6 +2897,7 @@ end
         inst.AddCameraExtraDistance = fns.AddCameraExtraDistance
         inst.RemoveCameraExtraDistance = fns.RemoveCameraExtraDistance
         inst.SetCameraZoomed = fns.SetCameraZoomed
+		inst.SetAerialCamera = fns.SetAerialCamera
         inst.SnapCamera = fns.SnapCamera
         inst.ScreenFade = fns.ScreenFade
         inst.ScreenFlash = fns.ScreenFlash

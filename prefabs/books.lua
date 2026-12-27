@@ -717,7 +717,7 @@ local book_defs =
         fn = function(inst, reader)
             local x, y, z = reader.Transform:GetWorldPosition()
             local players = FindPlayersInRange( x, y, z, TUNING.BOOK_TEMPERATURE_RADIUS, true )
-            
+
             for _, player in pairs(players) do
                 player.components.temperature:SetTemperature(TUNING.BOOK_TEMPERATURE_AMOUNT)
                 player.components.moisture:SetMoistureLevel(0)
@@ -730,6 +730,7 @@ local book_defs =
                 for _, item in ipairs(items) do
                     if item.components.inventoryitem ~= nil then
                         item.components.inventoryitem:DryMoisture()
+                        item.components.inventoryitem:SetTemperature(TUNING.BOOK_TEMPERATURE_AMOUNT)
                     end
                 end
             end
@@ -1002,7 +1003,8 @@ local function MakeBook(def)
         inst.AnimState:PlayAnimation(def.name)
         inst.scrapbook_anim = def.name
 
-        MakeInventoryFloatable(inst, "med", nil, 0.75)
+        local swap_data = {bank = "books", anim = def.name}
+        MakeInventoryFloatable(inst, "med", nil, 0.75, nil, nil, swap_data)
 
         inst:AddTag("book")
         inst:AddTag("bookcabinet_item")

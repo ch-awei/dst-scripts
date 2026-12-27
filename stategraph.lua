@@ -200,9 +200,9 @@ function SoundTimeEvent(time, sound_event)
     end)
 end
 
-function SoundFrameEvent(frame, sound_event)
+function SoundFrameEvent(frame, sound_event, vol)
     return TimeEvent(frame * FRAMES, function(inst)
-        inst.SoundEmitter:PlaySound(sound_event)
+        inst.SoundEmitter:PlaySound(sound_event, nil, vol)
     end)
 end
 
@@ -636,6 +636,21 @@ function StateGraphInstance:HasAnyStateTag(...)
 		end
 	end
     return false
+end
+
+if BRANCH == "dev" then
+	local _hasstatetag = StateGraphInstance.HasStateTag
+	local _hasanystatetag = StateGraphInstance.HasAnyStateTag
+
+	function StateGraphInstance:HasStateTag(...)
+		assert(select('#', ...) == 1 and type(select(1, ...)) ~= "table", "Did you mean to use HasAnyStateTag?")
+		return _hasstatetag(self, ...)
+	end
+
+	function StateGraphInstance:HasAnyStateTag(...)
+		assert(select('#', ...) > 1 or type(select(1, ...)) == "table", "Did you mean to use HasStateTag?")
+		return _hasanystatetag(self, ...)
+	end
 end
 
 function StateGraphInstance:SetTimeout(time)

@@ -1,4 +1,5 @@
 local SourceModifierList = require("util/sourcemodifierlist")
+local TickRate = require("util/tickrate")
 
 --local DOZE_OFF_TIME = 2
 
@@ -314,6 +315,7 @@ local LocoMotor = Class(function(self, inst)
     --self.tempgroundspeedmultiplier = nil
     --self.tempgroundspeedmulttime = nil
     --self.tempgroundtile = nil
+    --self.modifytempgroundspeedmultiplier = nil
     self.isrunning = false
 
     self._externalspeedmultipliers = {}
@@ -469,9 +471,24 @@ function LocoMotor:OverridePredictTimer(t)
 	self.predictmovestarttime = t
 end
 
+local function WorldToLocalVelXZ(inst, vx, vz)
+	local theta = inst.Transform:GetRotation() * DEGREES
+	local costheta = math.cos(theta)
+	local sintheta = math.sin(theta)
+	return vx * costheta - vz * sintheta, vx * sintheta + vz * costheta
+end
+
 function LocoMotor:StopMoving()
     self.isrunning = false
-    self.inst.Physics:Stop()
+	if self:IsDrifting() then
+		local vx, vz = WorldToLocalVelXZ(self.inst, self.driftx, self.driftz)
+		self.inst.Physics:SetMotorVel(vx, 0, vz)
+		if not self.ismastersim then
+			self.predict_drift = true
+		end
+	else
+		self.inst.Physics:Stop()
+	end
 end
 
 --V2C: we always call this to recalculate even if only one value
@@ -636,6 +653,10 @@ end
 
 function LocoMotor:PushTempGroundSpeedMultiplier(mult, tile)
     if self.enablegroundspeedmultiplier then
+        if self.modifytempgroundspeedmultiplier ~= nil then
+            mult = self.modifytempgroundspeedmultiplier(self.inst, mult)
+        end
+
         local t = GetTime()
         if self.tempgroundspeedmultiplier == nil or
             t > self.tempgroundspeedmulttime or
@@ -669,6 +690,10 @@ function LocoMotor:TempGroundTile()
     end
 end
 
+function LocoMotor:SetTempGroundSpeedMultiplierModifier(modifierfn) -- Call for both client and server, make sure results are synced
+    self.modifytempgroundspeedmultiplier = modifierfn
+end
+
 function LocoMotor:StartStrafing()
 	if self.ismastersim and not self.inst.player_classified.isstrafing:value() then
 		self:SetStrafing(true)
@@ -693,6 +718,42 @@ function LocoMotor:SetStrafing(strafing)
 	end
 end
 
+function LocoMotor:SetDriftVelXZ(vx, vz)
+	self.driftx, self.driftz = vx, vz
+	if not self.updating then
+		vx, vz = WorldToLocalVelXZ(self.inst, vx, vz)
+		self.inst.Physics:SetMotorVel(vx, 0, vz)
+		if not self.ismastersim then
+			self.predict_drift = true
+		end
+	end
+end
+
+function LocoMotor:ClearDriftVel()
+	if self:IsDrifting() then
+		self.driftx, self.driftz, self.predict_drift = nil, nil, nil
+		if not self.updating then
+			self:StopMoving()
+		end
+	end
+end
+
+--This flag allows us to network the dir even when there's no velocity
+function LocoMotor:UsePredictDriftDir(use)
+	if not self.ismastersim then
+		self.predict_drift_dir = use or nil
+	end
+end
+
+--used by playercontroller
+function LocoMotor:ResetRemotePredictDriftSpeed()
+	self._last_remote_predict_drift_speed = nil
+end
+
+function LocoMotor:IsDrifting()
+	return self.driftx ~= nil
+end
+
 function LocoMotor:SetMoveDir(dir)
 	if self.strafedir then
 		self.strafedir = dir
@@ -715,11 +776,79 @@ local function SetMotorVelRelToStrafeDir(inst, speed, dir, strafedir)
 end
 
 function LocoMotor:SetMotorSpeed(speed)
+	--strafing
 	if self.strafedir then
 		SetMotorVelRelToStrafeDir(self.inst, speed, self.inst.Transform:GetRotation(), self.strafedir)
-	else
-		self.inst.Physics:SetMotorVel(speed, 0, 0)
+		return
 	end
+
+	--drifting
+	local playercontroller = self.inst.components.playercontroller
+	if playercontroller and playercontroller.remote_predicting then
+		--server handling client predicted drifting
+		if playercontroller.remote_predict_drift_dir or self:IsDrifting() then
+			local dest = playercontroller:GetRemotePredictPositionExternal()
+			if dest then
+				local tickrate = self._remote_predict_drift_tickrate
+				if tickrate == nil then
+					tickrate = TickRate()
+					self._remote_predict_drift_tickrate = tickrate
+				end
+				if playercontroller.remote_predict_drift_dir and self._last_remote_predict_drift_speed == nil then
+					tickrate:AddTick() --Tracking rate of remote RPC data
+				end
+				local dt = (tickrate:GetIntervalSimTicks() or 1) + 2
+				local x, _, z = self.inst.Transform:GetWorldPosition()
+				local dx = dest.x - x
+				local dz = dest.z - z
+				local dist = math.sqrt(dx * dx + dz * dz)
+				if playercontroller.remote_predict_drift_dir == nil then
+					speed = math.min(speed, dist / (dt * FRAMES))
+					self._last_remote_predict_drift_speed = nil
+				elseif self._last_remote_predict_drift_speed == nil then
+					speed = math.min(speed, dist / (dt * FRAMES))
+					self._last_remote_predict_drift_speed = speed
+				else
+					speed = math.min(speed, math.min(self._last_remote_predict_drift_speed, dist / FRAMES))
+					self._last_remote_predict_drift_speed = speed
+				end
+				speed = speed / dist
+				dx, dz = WorldToLocalVelXZ(self.inst, dx * speed, dz * speed)
+				self.inst.Physics:SetMotorVel(dx, 0, dz)
+				return
+			end
+		end
+	elseif self:IsDrifting() then
+		--server (local + non-predicted clients) or client (local) predicted drifting
+		local vx, vz = WorldToLocalVelXZ(self.inst, self.driftx, self.driftz)
+		if speed > 0 then
+			if vx > 0 then
+				local vxsqmax = speed * speed - vz * vz
+				if vx * vx < vxsqmax then
+					vx = math.sqrt(vxsqmax)
+				elseif vx > speed then
+					vx = speed
+				end
+			end
+		elseif speed < 0 then
+			if vx < 0 then
+				local vxsqmax = speed * speed - vz * vz
+				if vx * vx < vxsqmax then
+					vx = -math.sqrt(vxsqmax)
+				elseif vx < speed then
+					vx = speed
+				end
+			end
+		end
+		self.inst.Physics:SetMotorVel(vx, 0, vz)
+		if not self.ismastersim then
+			self.predict_drift = self.inst.Physics:GetMotorSpeed() < speed - 0.001
+		end
+		return
+	end
+
+	--default
+	self.inst.Physics:SetMotorVel(speed, 0, 0)
 end
 
 function LocoMotor:OnStrafeFacingChanged(dir)
@@ -833,7 +962,7 @@ function LocoMotor:PreviewAction(bufferedaction, run, try_instant)
         if action_pos ~= nil then
             self:GoToPoint(nil, bufferedaction, run)
         end
-	elseif bufferedaction.action.instant or bufferedaction.action.do_not_locomote or bufferedaction.options.instant then
+	elseif bufferedaction.action.instant or bufferedaction.action.do_not_locomote or bufferedaction.options.instant or bufferedaction.options.do_not_locomote then
         self.inst:PreviewBufferedAction(bufferedaction)
     elseif bufferedaction.target ~= nil then
 		local inventoryitem = bufferedaction.target.replica.inventoryitem
@@ -934,7 +1063,7 @@ function LocoMotor:PushAction(bufferedaction, run, try_instant)
         if action_pos ~= nil then
             self:GoToPoint(nil, bufferedaction, run, bufferedaction.overridedest)
         end
-	elseif bufferedaction.action.instant or bufferedaction.action.do_not_locomote or bufferedaction.options.instant then
+	elseif bufferedaction.action.instant or bufferedaction.action.do_not_locomote or bufferedaction.options.instant or bufferedaction.options.do_not_locomote then
         self.inst:PushBufferedAction(bufferedaction)
     elseif bufferedaction.target ~= nil then
 		local owner = bufferedaction.target.components.inventoryitem ~= nil and bufferedaction.target.components.inventoryitem.owner or nil
@@ -997,7 +1126,7 @@ function LocoMotor:GoToEntity(target, bufferedaction, run)
 
         local extra_arrive_dist = (bufferedaction ~= nil and bufferedaction.action ~= nil and bufferedaction.action.extra_arrive_dist) or nil
         if extra_arrive_dist ~= nil then
-            arrive_dist = arrive_dist + extra_arrive_dist(self.inst, self.dest, bufferedaction)
+            arrive_dist = arrive_dist + extra_arrive_dist(self.inst, self.dest, bufferedaction, arrive_dist)
         end
 
         if bufferedaction ~= nil and bufferedaction.action.mindistance ~= nil and bufferedaction.action.mindistance > arrive_dist then
@@ -1107,17 +1236,23 @@ end
 function LocoMotor:WalkInDirection(direction, should_run)
     --Print(VERBOSITY.DEBUG, "LocoMotor:WalkInDirection ", self.inst.prefab)
     self:SetBufferedAction(nil)
+	self.dest = nil
+	self:ResetPath()
+	self.lastdesttile = nil
+
     if not self.inst.sg or self.inst.sg:HasStateTag("canrotate") then
 		self:SetMoveDir(direction)
     end
 
     self.wantstomoveforward = true
     self.wantstorun = should_run
-    self:ResetPath()
-    self.lastdesttile = nil
 
     if self.directdrive then
-        self:WalkForward()
+		if should_run then
+			self:RunForward()
+		else
+			self:WalkForward()
+		end
     end
 	self.inst:PushEvent("locomote", self.pusheventwithdirection and { dir = direction } or nil)
     self:StartUpdatingInternal()
@@ -1127,24 +1262,7 @@ function LocoMotor:RunInDirection(direction, throttle)
     --Print(VERBOSITY.DEBUG, "LocoMotor:RunInDirection ", self.inst.prefab)
 
     self.throttle = throttle or 1
-
-    self:SetBufferedAction(nil)
-    self.dest = nil
-    self:ResetPath()
-    self.lastdesttile = nil
-
-    if not self.inst.sg or self.inst.sg:HasStateTag("canrotate") then
-		self:SetMoveDir(direction)
-    end
-
-    self.wantstomoveforward = true
-    self.wantstorun = true
-
-    if self.directdrive then
-        self:RunForward()
-    end
-	self.inst:PushEvent("locomote", self.pusheventwithdirection and { dir = direction } or nil)
-    self:StartUpdatingInternal()
+	self:WalkInDirection(direction, true)
 end
 
 function LocoMotor:GetDebugString()
@@ -1442,7 +1560,8 @@ function LocoMotor:OnUpdate(dt, arrive_check_only)
         local tx, ty = TheWorld.Map:GetTileCoordsAtPoint(x, 0, z)
         if tx ~= self.lastpos.x or ty ~= self.lastpos.y then
             self:UpdateGroundSpeedMultiplier()
-            self.lastpos = { x = tx, y = ty }
+            self.lastpos.x = tx
+            self.lastpos.y = ty
         end
     end
 
@@ -1466,7 +1585,7 @@ function LocoMotor:OnUpdate(dt, arrive_check_only)
 
         local reached_dest, invalid, in_cooldown = nil, nil, false
 		if self.bufferedaction and self.bufferedaction.action.customarrivecheck then
-			reached_dest, invalid = self.bufferedaction.action.customarrivecheck(self.inst, self.dest)
+			reached_dest, invalid = self.bufferedaction.action.customarrivecheck(self.inst, self.dest, self.bufferedaction)
 		else
 			local dsq = distsq(destpos_x, destpos_z, mypos_x, mypos_z)
 			local arrive_dsq = self.arrive_dist * self.arrive_dist
@@ -1566,56 +1685,66 @@ function LocoMotor:OnUpdate(dt, arrive_check_only)
 			local canrotate = self.inst.sg == nil or self.inst.sg:HasStateTag("canrotate")
 			if canrotate or self.pusheventwithdirection then
                 --Print(VERBOSITY.DEBUG, "CANROTATE")
-                local facepos_x, facepos_y, facepos_z = destpos_x, destpos_y, destpos_z
+				facedir = self.inst.components.playercontroller and self.inst.components.playercontroller.remote_predict_drift_dir or nil
 
-                if self.path and self.path.steps and self.path.currentstep < #self.path.steps then
-                    --Print(VERBOSITY.DEBUG, "FOLLOW PATH")
-                    local step = self.path.steps[self.path.currentstep]
-                    local steppos_x, steppos_y, steppos_z = step.x, step.y, step.z
-
-                    --Print(VERBOSITY.DEBUG, string.format("CURRENT STEP %d/%d - %s", self.path.currentstep, #self.path.steps, tostring(steppos)))
-
-                    local step_distsq = distsq(mypos_x, mypos_z, steppos_x, steppos_z)
-
-                    local maxsteps = #self.path.steps
-                    if self.path.currentstep < maxsteps then -- Add tolerance to step points that aren't the final destination.
-                        local physdiameter = self.inst:GetPhysicsRadius(0)*2
-                        step_distsq = step_distsq - physdiameter * physdiameter
-                    end
-
-                    if step_distsq <= (self.arrive_step_dist)*(self.arrive_step_dist) then
-                        self.path.currentstep = self.path.currentstep + 1
-
-                        if self.path.currentstep < maxsteps then
-                            step = self.path.steps[self.path.currentstep]
-                            steppos_x, steppos_y, steppos_z = step.x, step.y, step.z
-
-                            --Print(VERBOSITY.DEBUG, string.format("NEXT STEP %d/%d - %s", self.path.currentstep, #self.path.steps, tostring(steppos)))
-                        else
-                            --Print(VERBOSITY.DEBUG, string.format("LAST STEP %s", tostring(destpos)))
-                            steppos_x, steppos_y, steppos_z = destpos_x, destpos_y, destpos_z
-                        end
-                    end
-                    facepos_x, facepos_y, facepos_z = steppos_x, steppos_y, steppos_z
-                end
-
-				facedir = self.inst:GetAngleToPoint(facepos_x, facepos_y, facepos_z)
-
-                local x,y,z = self.inst.Physics:GetMotorVel()
-				if x < 0 and self.strafedir == nil then
-					facedir = facedir + 180
+				if facedir then
+					--drifting
 					if canrotate then
-						--V2C: matching legacy behaviour, where this ignores busy state
-						--Print(VERBOSITY.DEBUG, "SET ROT", facedir)
 						self:SetMoveDir(facedir)
 					end
-				elseif canrotate and not (self.inst.sg and self.inst.sg:HasStateTag("busy")) then
-					--V2C: while I'd like to remove the busy check,
-					--     we'll keep it to match legacy behaviour:
-					--     it used to call self.inst:FaceMovePoint(...)
-					--Print(VERBOSITY.DEBUG, "FACE PT", Point(facepos_x, facepos_y, facepos_z))
-					self:SetMoveDir(facedir)
-                end
+				else
+					local facepos_x, facepos_y, facepos_z = destpos_x, destpos_y, destpos_z
+
+					if self.path and self.path.steps and self.path.currentstep < #self.path.steps then
+						--Print(VERBOSITY.DEBUG, "FOLLOW PATH")
+						local step = self.path.steps[self.path.currentstep]
+						local steppos_x, steppos_y, steppos_z = step.x, step.y, step.z
+
+						--Print(VERBOSITY.DEBUG, string.format("CURRENT STEP %d/%d - %s", self.path.currentstep, #self.path.steps, tostring(steppos)))
+
+						local step_distsq = distsq(mypos_x, mypos_z, steppos_x, steppos_z)
+
+						local maxsteps = #self.path.steps
+						if self.path.currentstep < maxsteps then -- Add tolerance to step points that aren't the final destination.
+						local physdiameter = self.inst:GetPhysicsRadius(0)*2
+							step_distsq = step_distsq - physdiameter * physdiameter
+						end
+
+						if step_distsq <= (self.arrive_step_dist)*(self.arrive_step_dist) then
+							self.path.currentstep = self.path.currentstep + 1
+
+							if self.path.currentstep < maxsteps then
+								step = self.path.steps[self.path.currentstep]
+								steppos_x, steppos_y, steppos_z = step.x, step.y, step.z
+
+								--Print(VERBOSITY.DEBUG, string.format("NEXT STEP %d/%d - %s", self.path.currentstep, #self.path.steps, tostring(steppos)))
+							else
+								--Print(VERBOSITY.DEBUG, string.format("LAST STEP %s", tostring(destpos)))
+								steppos_x, steppos_y, steppos_z = destpos_x, destpos_y, destpos_z
+							end
+						end
+						facepos_x, facepos_y, facepos_z = steppos_x, steppos_y, steppos_z
+					end
+
+					facedir = self.inst:GetAngleToPoint(facepos_x, facepos_y, facepos_z)
+
+					local x, _, z = self.inst.Physics:GetMotorVel()
+					if x < 0 and self.strafedir == nil then
+						facedir = facedir + 180
+						if canrotate then
+							--V2C: matching legacy behaviour, where this ignores busy state
+							--Print(VERBOSITY.DEBUG, "SET ROT", facedir)
+							self:SetMoveDir(facedir)
+						end
+					elseif canrotate --[[and not (self.inst.sg and self.inst.sg:HasStateTag("busy"))]] then
+						--V2C: while I'd like to remove the busy check,
+						--     we'll keep it to match legacy behaviour:
+						--     it used to call self.inst:FaceMovePoint(...)
+						--V2C [2026/07/23]: removing the "busy" check after all...
+						--Print(VERBOSITY.DEBUG, "FACE PT", Point(facepos_x, facepos_y, facepos_z))
+						self:SetMoveDir(facedir)
+					end
+				end
             end
 
             self.wantstomoveforward = self.wantstomoveforward or not self:WaitingForPathSearch()
@@ -1630,10 +1759,17 @@ function LocoMotor:OnUpdate(dt, arrive_check_only)
     if (self.ismastersim and not self.inst:IsInLimbo()) or not (self.ismastersim or self.inst:HasTag("INLIMBO")) then
         local is_moving = self.inst.sg ~= nil and self.inst.sg:HasStateTag("moving")
         local is_running = self.inst.sg ~= nil and self.inst.sg:HasStateTag("running")
-        --'not' is being used below as a cast-to-boolean operator
-        should_locomote =
-            (not is_moving ~= not self.wantstomoveforward) or
-            (is_moving and (not is_running ~= not self.wantstorun))
+		if not is_moving and self.dest == nil and self.inst.sg and self.inst.sg:HasStateTag("overridelocomote") then
+			--Special case for "overridelocomote" states, and direct movement (no dest).
+			--Generally we won't actually go to a "moving" state, even though "locomote"
+			--should already be handled.
+			should_locomote = false
+		else
+			--'not' is being used below as a cast-to-boolean operator
+			should_locomote =
+				(not is_moving ~= not self.wantstomoveforward) or
+				(is_moving and (not is_running ~= not self.wantstorun))
+		end
 
         if is_moving or is_running then
             self:StartMoveTimerInternal()

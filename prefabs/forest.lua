@@ -565,6 +565,15 @@ local prefabs =
 
     -- Year of the Clockwork Knight
     "yothknightwarningsound",
+
+    "hot_splash",
+
+    -- Halloween 2026
+    -- leafpilemanager
+    "leafpile",
+
+    -- Winter's Feast 2026
+    "sharkboi_arena_shadow",
 }
 
 local FISH_DATA = require("prefabs/oceanfishdef")
@@ -680,6 +689,7 @@ local function master_postinit(inst)
         inst:AddComponent("wintersurprisespawner")
     end
     inst:AddComponent("snowballmanager")
+    inst:AddComponent("leafpilemanager")
 
     inst:AddComponent("feasts")
 

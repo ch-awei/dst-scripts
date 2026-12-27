@@ -249,11 +249,25 @@ end
 local function MakeRift5Banner(self, banner_root, uianim)
 	_MakeGenericBanner(uianim, "dst_menu_rift5")
 end
-]]
 
 local function MakeRift6Banner(self, banner_root, uianim)
 	_MakeGenericBanner(uianim, "dst_menu_rift6")
 end
+
+local function MakeMeta6Banner(self, banner_root, uianim)
+    _MakeGenericBanner(uianim, "dst_menu_meta6")
+end
+
+local function MakeRift7Banner(self, banner_root, uianim)
+    _MakeGenericBanner(uianim, "dst_menu_rift7")
+end
+
+]]
+
+local function MakeRift8Banner(self, banner_root, uianim)
+    _MakeGenericBanner(uianim, "dst_menu_rift8"):GetAnimState():Hide("halloween")
+end
+
 
 --------------------------------------------------------------------------
 --YOT_ banners
@@ -305,25 +319,31 @@ end
 --Event banners
 
 local function MakeCawnivalBanner(self, banner_root, uianim)
-	_MakeGenericBanner(uianim, "dst_menu_carnival")
+	_MakeGenericBanner(uianim, "dst_menu_minigolf_carnival")
 end
 
 local function MakeHallowedNightsBanner(self, banner_root, uianim)
-	--_MakeGenericBanner(uianim, "dst_menu_halloween2")
+	-- _MakeGenericBanner(uianim, "dst_menu_halloween2")
 
 	--2024
-	--_MakeGenericBanner(uianim, "dst_menu_halloween3")
+	-- _MakeGenericBanner(uianim, "dst_menu_halloween3")
 
 	--2025
-	_MakeGenericBanner(uianim, "dst_menu_halloween4")
+	-- _MakeGenericBanner(uianim, "dst_menu_halloween4")
+
+    --2026
+    _MakeGenericBanner(uianim, "dst_menu_rift8")
 end
 
 local function MakeWintersFeastBanner(self, banner_root, uianim)
 	--2024
-	--_MakeGenericBanner(uianim, "dst_menu_winter2024")
+	-- _MakeGenericBanner(uianim, "dst_menu_winter2024")
 
 	--2025
-	_MakeGenericBanner(uianim, "dst_menu_winter2025")
+	-- _MakeGenericBanner(uianim, "dst_menu_winter2025")
+
+	--2026
+	_MakeGenericBanner(uianim, "dst_menu_winter2026")
 end
 
 --------------------------------------------------------------------------
@@ -367,7 +387,7 @@ function MakeBanner(self)
 		--
 		--REMINDER: Check MakeBannerFront as well!
 		--
-		MakeHallowedNightsBanner(self, banner_root, uianim)
+		MakeRift8Banner(self, banner_root, uianim)
     elseif IsSpecialEventActive(SPECIAL_EVENTS.YOTH) then
         MakeYOTHBanner(self, banner_root, uianim)
 	elseif IsSpecialEventActive(SPECIAL_EVENTS.YOTS) then
@@ -390,7 +410,7 @@ function MakeBanner(self)
 		--*** !!! ***
 		--REMINDER: Check MakeBannerFront as well!
 		--
-		MakeRift6Banner(self, banner_root, uianim)
+		MakeRift8Banner(self, banner_root, uianim)
 		--MakeWurtWinonaQOLBanner(self, banner_root, uianim)
 		--MakeRiftsMetaQoLBanner(self, banner_root, uianim)
 		--MakeMeta2Banner(self, banner_root, uianim)
@@ -888,7 +908,7 @@ function MultiplayerMainScreen:Quit()
     self.last_focus_widget = TheFrontEnd:GetFocusWidget()
     TheFrontEnd:PushScreen(PopupDialogScreen(
             STRINGS.UI.MAINSCREEN.ASKQUIT,
-            STRINGS.UI.MAINSCREEN.ASKQUITDESC,
+            TheGenericKV:GetKV("charlie_defeated") == "1" and STRINGS.UI.MAINSCREEN.ASKQUITDESC_NOCHARLIE or STRINGS.UI.MAINSCREEN.ASKQUITDESC,
             {
                 { text=STRINGS.UI.MAINSCREEN.YES, cb = function() RequestShutdown() end },
                 { text=STRINGS.UI.MAINSCREEN.NO, cb = function() TheFrontEnd:PopScreen() end },

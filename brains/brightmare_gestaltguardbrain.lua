@@ -3,11 +3,7 @@ require "behaviours/wander"
 require "behaviours/standstill"
 require "behaviours/faceentity"
 
-local BRIGHTMARE_AVOID_DIST = 2
-local BRIGHTMARE_AVOID_STOP = 4
-
-local MAX_CHASE_TIME = 10
-local MAX_CHASE_DIST = 20
+local BrainCommon = require("brains/braincommon")
 
 local ATTACK_CHASE_TIME = 5
 
@@ -16,6 +12,10 @@ local WANDER_TIMES = { minwalktime = 2, randwalktime = 2, minwaittime = 3, randw
 local RELOCATED_DISTSQ = 3*3
 
 local GETFACINGTARGET_DISTSQ = TUNING.GESTALTGUARD_WATCHING_RANGE*TUNING.GESTALTGUARD_WATCHING_RANGE
+
+local AVOID_STALKER_DIST = 10 -- keep in sync with gestalt_guard.lua::AVOID_STALKER_DIST
+local AVOID_STALKER_STOP = 12
+local STALKER_TAGS = {tags = {"stalker"}}
 
 local GestaltGuardBrain = Class(Brain, function(self, inst)
     Brain._ctor(self, inst)
@@ -43,10 +43,18 @@ local function KeepFacingTarget(inst, target)
 	return GetFacingTarget(inst) == target
 end
 
+local function onrunaway(target, inst)
+	inst.components.combat:DropTarget()
+	return true
+end
+
+local UPDATE_RATE = 0.1
 function GestaltGuardBrain:OnStart()
     local root = PriorityNode({
 		WhileNode(function() return not self.inst.sg:HasStateTag("jumping") end, "",
 			PriorityNode({
+				RunAway(self.inst, STALKER_TAGS, AVOID_STALKER_DIST, AVOID_STALKER_STOP, onrunaway),
+
 				WhileNode( function() return self.inst.behaviour_level == 3 end, "Aggressive",
 					ChaseAndAttack(self.inst, ATTACK_CHASE_TIME, nil, nil, nil, true)
 				),
@@ -58,10 +66,12 @@ function GestaltGuardBrain:OnStart()
 					}
 				),
 
+				BrainCommon.PossessChassisNode(self, UPDATE_RATE),
+
 				FaceEntity(self.inst, GetFacingTarget, KeepFacingTarget),
 				Wander(self.inst, nil, nil, WANDER_TIMES),
-			}, 0.1)),
-		}, 0.1)
+			}, UPDATE_RATE)),
+		}, UPDATE_RATE)
 
     self.bt = BT(self.inst, root)
 end

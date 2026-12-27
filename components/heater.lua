@@ -4,6 +4,7 @@ local Heater = Class(function(self, inst)
     self.heatfn = nil
 	self.equippedheat = nil
 	self.equippedheatfn = nil
+	--self.equippedheataffectsinventory = nil
 	self.carriedheat = nil
 	self.carriedheatfn = nil
 	self.carriedheatmultiplier = 1
@@ -62,8 +63,11 @@ function Heater:GetHeatRate(observer)
 end
 
 function Heater:GetEquippedHeat(observer)
-    return (self.equippedheatfn ~= nil and self.equippedheatfn(self.inst, observer))
-        or self.equippedheat
+	if self.equippedheatfn then
+		return self.equippedheatfn(self.inst, observer), self.carriedheatmultiplier
+    else
+	    return self.equippedheat, self.carriedheatmultiplier
+    end
 end
 
 function Heater:GetCarriedHeat(observer)

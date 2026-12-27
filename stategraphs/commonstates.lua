@@ -27,7 +27,9 @@ end
 
 --------------------------------------------------------------------------
 local function onsleep(inst)
-	if not (inst.components.health and inst.components.health:IsDead() or inst.sg:HasStateTag("electrocute")) then
+	if not (inst.components.health and inst.components.health:IsDead()) and
+		(not inst.sg:HasAnyStateTag("electrocute", "knockback") or inst.sg:HasState("caninterrupt"))
+	then
         local fallingreason = inst.components.drownable and inst.components.drownable:GetFallingReason() or nil
         if fallingreason ~= nil and inst.sg:HasStateTag("jumping") then
             if fallingreason == FALLINGREASON.OCEAN then
@@ -426,13 +428,12 @@ CommonStates.AddIdle = function(states, funny_idle_state, anim_override, timelin
                     inst.AnimState:PlayAnimation(pushanim)
                 end
                 inst.AnimState:PushAnimation(anim, true)
-            elseif not inst.AnimState:IsCurrentAnimation(anim) then
-                inst.AnimState:PlayAnimation(anim, true)
-            end
-
-			if not pushanim then
+			else
+				if not inst.AnimState:IsCurrentAnimation(anim) then
+					inst.AnimState:PlayAnimation(anim, true)
+				end
 				inst.sg:SetTimeout(inst.AnimState:GetCurrentAnimationLength())
-			end
+            end
         end,
 
         timeline = timeline,
@@ -443,7 +444,7 @@ CommonStates.AddIdle = function(states, funny_idle_state, anim_override, timelin
 
         events =
         {
-            EventHandler("animover", function(inst)
+			EventHandler("animqueueover", function(inst)
                 if inst.AnimState:AnimDone() then
 					inst.sg:GoToState(funny_idle_state and math.random() < 0.1 and funny_idle_state or "idle")
                 end
@@ -1065,7 +1066,7 @@ CommonStates.AddAmphibiousCreatureHopStates = function(states, config, anims, ti
 				end
             elseif inst.sg.statemem.timeout or
                    (inst.sg.statemem.tryexit and inst.sg.statemem.swimming == TheWorld.Map:IsVisualGroundAtPoint(inst.Transform:GetWorldPosition())) or
-                   (not inst.components.locomotor.dest and not inst.components.locomotor.wantstomoveforward) then
+                   (not inst.components.locomotor.dest and not inst.components.locomotor:WantsToMoveForward()) then
 				inst.components.embarker:Cancel()
 				local x, y, z = inst.Transform:GetWorldPosition()
 				inst.sg:GoToState("hop_pst", not TheWorld.Map:IsVisualGroundAtPoint(x, y, z) and inst:GetCurrentPlatform() == nil)
@@ -1193,6 +1194,9 @@ local function onwakeup(inst)
 end
 
 local function onentersleeping(inst)
+	if inst.components.locomotor then
+		inst.components.locomotor:StopMoving()
+	end
     inst.AnimState:PlayAnimation("sleep_loop")
 end
 
@@ -1265,7 +1269,7 @@ end
 
 --------------------------------------------------------------------------
 local function onunfreeze(inst)
-    inst.sg:GoToState(inst.sg.sg.states.hit ~= nil and "hit" or "idle")
+    inst.sg:GoToState(inst.sg:HasState("hit") and "hit" or "idle")
 end
 
 local function onthaw(inst)
@@ -1756,6 +1760,9 @@ CommonStates.AddSleepExStates = function(states, timelines, fns)
         tags = { "busy", "sleeping" },
 
         onenter = function(inst)
+			if inst.components.locomotor then
+				inst.components.locomotor:StopMoving()
+			end
             inst.AnimState:PlayAnimation("sleep_loop")
             if fns ~= nil and fns.onsleeping ~= nil then
                 fns.onsleeping(inst)
@@ -2122,10 +2129,11 @@ local function DoWashAshore(inst, skip_splash)
 	inst.components.drownable:WashAshore()
 end
 
-CommonStates.AddSinkAndWashAshoreStates = function(states, anims, timelines, fns)
+CommonStates.AddSinkAndWashAshoreStates = function(states, anims, timelines, fns, data)
 	anims = anims or {}
 	timelines = timelines or {}
 	fns = fns or {}
+    data = data or {}
 
     table.insert(states, State{
         name = "sink",
@@ -2160,6 +2168,9 @@ CommonStates.AddSinkAndWashAshoreStates = function(states, anims, timelines, fns
 				DoWashAshore(inst, skip_anim)
 			end
 
+            if fns.sink_onenter ~= nil then
+                fns.sink_onenter(inst)
+            end
         end,
 
 		timeline = timelines.sink,
@@ -2168,7 +2179,7 @@ CommonStates.AddSinkAndWashAshoreStates = function(states, anims, timelines, fns
         {
             EventHandler("animover", function(inst)
                 if inst.sg.statemem.has_anim and inst.AnimState:AnimDone() then
-					DoWashAshore(inst)
+					DoWashAshore(inst, data.skip_splash)
 				end
             end),
 
@@ -2205,6 +2216,10 @@ CommonStates.AddSinkAndWashAshoreStates = function(states, anims, timelines, fns
 				inst.components.combat:DropTarget()
 			end
 
+            if fns.sink_onexit ~= nil then
+                fns.sink_onexit(inst)
+            end
+
 			inst:RestartBrain("sinking")
         end,
     })
@@ -2236,9 +2251,13 @@ CommonStates.AddSinkAndWashAshoreStates = function(states, anims, timelines, fns
 				inst.components.drownable:TakeDrowningDamage()
 			end
 
-			local x, y, z = inst.Transform:GetWorldPosition()
-			SpawnPrefab("washashore_puddle_fx").Transform:SetPosition(x, y, z)
-			SpawnPrefab("splash_green").Transform:SetPosition(x, y, z)
+			local x, _, z = inst.Transform:GetWorldPosition()
+			SpawnPrefab("washashore_puddle_fx").Transform:SetPosition(x, 0, z)
+			SpawnPrefab("splash_green").Transform:SetPosition(x, 0, z)
+
+			if fns.washashore_onenter then
+				fns.washashore_onenter(inst)
+			end
         end,
 
 		timeline = timelines.washashore,
@@ -2253,6 +2272,10 @@ CommonStates.AddSinkAndWashAshoreStates = function(states, anims, timelines, fns
         },
 
         onexit = function(inst)
+			if fns.washashore_onexit then
+				fns.washashore_onexit(inst)
+			end
+
 			inst:RestartBrain("washed_ashore")
         end,
 	})
@@ -2291,11 +2314,7 @@ local function DoVoidFall(inst, skip_vfx)
     end
 end
 
-CommonStates.AddVoidFallStates = function(states, anims, timelines, fns)
-	anims = anims or {}
-	timelines = timelines or {}
-	fns = fns or {}
-
+CommonStates.AddVoidFallStates = function(states, anims, timelines, fns, options)
     table.insert(states, State{
         name = "abyss_fall",
 		tags = { "busy", "nopredict", "nomorph", "falling", "nointerrupt", "nosleep" },
@@ -2322,23 +2341,26 @@ CommonStates.AddVoidFallStates = function(states, anims, timelines, fns)
 			inst:StopBrain("abyss_fall")
 
 			local skip_anim = data ~= nil and data.noanim
-			if anims.fallinvoid ~= nil and not skip_anim then
+			if not skip_anim and anims and anims.fallinvoid then
 				inst.sg.statemem.has_anim = true
 	            inst.AnimState:PlayAnimation(anims.fallinvoid)
                 -- TODO(JBK): Add inst.AnimState:SetLayer(LAYER_BELOW_GROUND) and inst.AnimState:SetLayer(LAYER_WORLD) timing if overriding the animation.
 			else
-				DoVoidFall(inst, skip_anim)
+				DoVoidFall(inst, options and options.skip_vfx or skip_anim)
 			end
 
+			if fns and fns.fallinvoid_onenter then
+				fns.fallinvoid_onenter(inst)
+			end
         end,
 
-		timeline = timelines.fallinvoid,
+		timeline = timelines and timelines.fallinvoid,
 
         events =
         {
             EventHandler("animover", function(inst)
                 if inst.sg.statemem.has_anim and inst.AnimState:AnimDone() then
-					DoVoidFall(inst)
+					DoVoidFall(inst, options and options.skip_vfx)
 				end
             end),
 
@@ -2376,6 +2398,10 @@ CommonStates.AddVoidFallStates = function(states, anims, timelines, fns)
 			end
 
 			inst:RestartBrain("abyss_fall")
+
+			if fns and fns.fallinvoid_onexit then
+				fns.fallinvoid_onexit(inst)
+			end
         end,
     })
 
@@ -2385,7 +2411,7 @@ CommonStates.AddVoidFallStates = function(states, anims, timelines, fns)
 
         onenter = function(inst)
             inst.components.locomotor:Stop()
-            if type(anims.voiddrop) == "table" then
+			if anims and type(anims.voiddrop) == "table" then
                 for i, v in ipairs(anims.voiddrop) do
                     if i == 1 then
                         inst.AnimState:PlayAnimation(v)
@@ -2393,7 +2419,7 @@ CommonStates.AddVoidFallStates = function(states, anims, timelines, fns)
                         inst.AnimState:PushAnimation(v, false)
                     end
                 end
-            elseif anims.voiddrop ~= nil then
+			elseif anims and anims.voiddrop then
                 inst.AnimState:PlayAnimation(anims.voiddrop)
             else
                 inst.AnimState:PlayAnimation("sleep_loop")
@@ -2402,11 +2428,17 @@ CommonStates.AddVoidFallStates = function(states, anims, timelines, fns)
 
 			inst:StopBrain("abyss_drop")
 
-            local x, y, z = inst.Transform:GetWorldPosition()
-            SpawnPrefab("fallingswish_clouds_fast").Transform:SetPosition(x, y, z)
+			if not (options and options.skip_vfx) then
+				local x, y, z = inst.Transform:GetWorldPosition()
+				SpawnPrefab("fallingswish_clouds_fast").Transform:SetPosition(x, y, z)
+			end
+
+			if fns and fns.voiddrop_onenter then
+				fns.voiddrop_onenter(inst)
+			end
         end,
 
-		timeline = timelines.fallinvoid,
+		timeline = timelines and timelines.voiddrop,
 
         events =
         {
@@ -2419,6 +2451,10 @@ CommonStates.AddVoidFallStates = function(states, anims, timelines, fns)
 
         onexit = function(inst)
 			inst:RestartBrain("abyss_drop")
+
+			if fns and fns.voiddrop_onexit then
+				fns.voiddrop_onexit(inst)
+			end
         end,
 	})
 end
@@ -2493,9 +2529,29 @@ CommonStates.AddCorpseStates = function(states, anims, fns, overridecorpseprefab
         end
     end
 
+    local function TryReplaceWithCorpsePrefab(inst)
+        local corpseprefab = overridecorpseprefab or inst.sg.sg.name.."corpse"
+        local corpse = TryEntityToCorpse(inst, corpseprefab) or nil
+        if corpse == nil then
+			inst:AddTag("NOCLICK")
+			inst.persists = false
+			RemovePhysicsColliders(inst)
+
+			-- time since death anim started
+			local delay = (inst.components.health.destroytime or 2) - inst.sg.statemem.deathtimeelapsed
+            if delay > 0 then
+				inst.sg:SetTimeout(delay)
+			else
+				DoCorpseErode(inst)
+			end
+        elseif fns and fns.corpseoncreate ~= nil then
+            fns.corpseoncreate(inst, corpse)
+        end
+    end
+
     table.insert(states, State{
 		name = "corpse",
-		tags = { "dead", "busy", "noattack" },
+		tags = { "dead", "busy", "noattack", "noknockback" },
 
 		onenter = function(inst, loading)
             if fns and fns.corpseonenter then
@@ -2504,7 +2560,7 @@ CommonStates.AddCorpseStates = function(states, anims, fns, overridecorpseprefab
 
             -- Assuming the death animation is one animation. Is there a case where it's split up?
             inst.sg.statemem.deathtimeelapsed = (inst.AnimState:GetCurrentAnimationNumFrames() + 1) * FRAMES
-			
+
             if inst.components.locomotor ~= nil then
                 inst.components.locomotor:Stop()
             end
@@ -2515,28 +2571,15 @@ CommonStates.AddCorpseStates = function(states, anims, fns, overridecorpseprefab
             end
 		end,
 
+        events =
+        {
+            -- For sleep cases.
+            EventHandler("forcecorpsereplace", TryReplaceWithCorpsePrefab)
+        },
+
 		timeline =
 		{
-            --a 1 frame delay in case we are loading
-            FrameEvent(1, function(inst)
-                local corpseprefab = overridecorpseprefab or inst.sg.sg.name.."corpse"
-                local corpse = TryEntityToCorpse(inst, corpseprefab) or nil
-                if corpse == nil then
-	        		inst:AddTag("NOCLICK")
-	        		inst.persists = false
-	        		RemovePhysicsColliders(inst)
-
-	        		-- time since death anim started
-	        		local delay = (inst.components.health.destroytime or 2) - inst.sg.statemem.deathtimeelapsed
-                    if delay > 0 then
-	        			inst.sg:SetTimeout(delay)
-	        		else
-	        			DoCorpseErode(inst)
-	        		end
-                elseif fns and fns.corpseoncreate ~= nil then
-                    fns.corpseoncreate(inst, corpse)
-                end
-            end)
+            FrameEvent(1, TryReplaceWithCorpsePrefab) --a 1 frame delay in case we are loading
 		},
 
 		ontimeout = DoCorpseErode,
@@ -2545,7 +2588,7 @@ CommonStates.AddCorpseStates = function(states, anims, fns, overridecorpseprefab
     -- For corpse prefab
     table.insert(states, State{
         name = "corpse_idle",
-        tags = { "corpse" },
+		tags = { "corpse", "noknockback" },
 
         onenter = function(inst, start_anim)
             local anim, loop = FunctionOrValue(anims.corpse, inst)
@@ -2561,7 +2604,7 @@ CommonStates.AddCorpseStates = function(states, anims, fns, overridecorpseprefab
 
     table.insert(states, State{
         name = "corpse_hit",
-        tags = { "corpse", "hit" },
+		tags = { "corpse", "hit", "noknockback" },
 
         onenter = function(inst, data)
             data = data or {}
@@ -2838,7 +2881,8 @@ CommonStates.AddLunarRiftMutationStates = function(states, timelines, anims, fns
 end
 
 local function oncorpsedeathanimover(inst)
-    if inst.AnimState:AnimDone() and EntityHasCorpse(inst) then
+    local is_corpsing = inst.components.health ~= nil and inst.components.health.is_corpsing or nil
+    if inst.AnimState:AnimDone() and is_corpsing then
         inst.sg:GoToState("corpse")
     end
 end
@@ -2876,19 +2920,535 @@ CommonStates.AddInitState = function(states, default_state)
 end
 --------------------------------------------------------
 
-CommonStates.AddParasiteReviveState = function(states)
+CommonStates.AddParasiteReviveState = function(states, timeline, fns)
     table.insert(states, State{
         name = "parasite_revive",
         tags = { "busy", "noelectrocute" },
 
         onenter = function(inst)
+			if inst.components.locomotor then
+				inst.components.locomotor:StopMoving()
+			end
             inst.AnimState:PlayAnimation("parasite_death_pst")
-            inst.Physics:Stop()
+
+			if fns and fns.onenter then
+				fns.onenter(inst)
+			end
         end,
+
+		timeline = timeline,
 
         events =
         {
-            EventHandler("animover", function(inst) inst.sg:GoToState("idle") end ),
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("idle")
+				end
+			end),
+        },
+
+		onexit = fns and fns.onexit,
+    })
+end
+
+--------------------------------------------------------
+
+-- Gestalt chassis possess common states
+
+local function onpossesschassis(inst, data)
+    if not inst.sg:HasStateTag("busy") then
+        inst.sg:GoToState("possess_chassis", data.target)
+    end
+end
+
+CommonHandlers.OnPossessChassis = function()
+    return EventHandler("possess_chassis", onpossesschassis)
+end
+
+CommonStates.AddPossessChassisState = function(states, anim, possess_frame_timing, fns)
+    fns = fns or {}
+
+    table.insert(states, State{
+        name = "possess_chassis",
+        tags = { "busy", "noattack", "jumping" },
+
+        onenter = function(inst, target)
+            inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation(FunctionOrValue(anim, inst))
+            inst.SoundEmitter:PlaySound("rifts5/gestalt_evolved/melt")
+			inst:ForceFacePoint(target.Transform:GetWorldPosition())
+			inst.sg.statemem.target = target
+
+            if fns.onenter ~= nil then
+                fns.onenter(inst)
+            end
+		end,
+
+        timeline =
+        {
+            FrameEvent(possess_frame_timing, function(inst)
+                local isplanar = inst.components.gestaltcapturable and inst.components.gestaltcapturable:GetIsPlanar()
+				if inst.sg.statemem.target:TryToSpawnPossessedBody(isplanar, true) then
+					inst.persists = false
+				end
+			end),
+        },
+
+        events =
+        {
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					if inst.persists then
+						inst.sg:GoToState("idle")
+					else
+						inst:Remove()
+					end
+				end
+			end),
         },
     })
+end
+
+--------------------------------------------------------
+
+-- Stalker corruption
+
+local function onstalkercorrupt(inst)
+    inst.sg:GoToState("stalker_corruption_stun")
+end
+
+CommonHandlers.OnStalkerCorrupt = function()
+    return EventHandler("stalker_corruption_stun", onstalkercorrupt)
+end
+
+CommonStates.AddStalkerCorruptionStates = function(states, timelines, fns)
+    table.insert(states, State{
+		name = "stalker_corruption_stun",
+		tags = { "busy", "nointerrupt", "noattack", "temp_invincible", "stalkercorruptingstun", },
+
+		onenter = function(inst)
+			inst.components.locomotor:StopMoving()
+			inst.AnimState:PlayAnimation("stun_pre", false)
+			inst.AnimState:PushAnimation("stun_loop", true)
+		end,
+
+		events =
+		{
+            EventHandler("interruptcorruption", function(inst)
+                inst.AnimState:PlayAnimation("stun_pst")
+                inst.sg.statemem.exitstate = true
+            end),
+			EventHandler("startcorruption", function(inst)
+				inst.sg:GoToState("stalker_corruption_pre")
+			end),
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() and inst.sg.statemem.exitstate then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+		},
+	})
+
+    table.insert(states, State{
+		name = "stalker_corruption_pre",
+		tags = { "busy", "nointerrupt", "noattack", "temp_invincible", "stalkercorrupting", },
+
+		onenter = function(inst)
+			inst.components.locomotor:StopMoving()
+            inst.AnimState:PlayAnimation("stalker_corrupt_pre")
+            inst.AnimState:AddOverrideBuild("stalker_corrupt_fx_build")
+            if fns and fns.preonenter then
+                fns.preonenter(inst)
+            end
+        end,
+
+		timeline = timelines ~= nil and timelines.corruption_pre or nil,
+
+		events =
+		{
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+                    local x, y, z = inst.Transform:GetWorldPosition()
+					local rot = inst.Transform:GetRotation()
+					local corrupted = SpawnPrefab(inst.prefab.."_shadow")
+                    corrupted.Transform:SetPosition(x, y, z)
+					corrupted.Transform:SetRotation(rot)
+					corrupted.AnimState:MakeFacingDirty() --not needed for clients
+					corrupted.sg:GoToState("stalker_corruption_pst")
+                    inst:Remove()
+				end
+			end),
+		},
+
+		onexit = function(inst)
+            inst.AnimState:ClearOverrideBuild("stalker_corrupt_fx_build")
+			assert(BRANCH ~= "dev", "We exited stalker_corruption_pre state somehow :(")
+		end,
+	})
+
+    table.insert(states, State{
+		name = "stalker_corruption_pst",
+		tags = { "busy", "nointerrupt", "noattack", "temp_invincible", "stalkercorrupting", },
+
+		onenter = function(inst)
+			inst.components.locomotor:StopMoving()
+            inst.AnimState:SetMultColour(0, 0, 0, 1)
+			inst.AnimState:PlayAnimation("stalker_corrupt_pst")
+            inst.AnimState:AddOverrideBuild("stalker_corrupt_fx_build")
+            if fns and fns.pstonenter then
+                fns.pstonenter(inst)
+            end
+        end,
+
+		timeline = timelines ~= nil and timelines.corruption_pst or nil,
+
+		events =
+		{
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					inst.sg:GoToState("taunt")
+				end
+			end),
+		},
+
+        onexit = function(inst)
+            inst.AnimState:SetMultColour(1, 1, 1, 1)
+            inst.AnimState:ClearOverrideBuild("stalker_corrupt_fx_build")
+        end,
+	})
+end
+
+--------------------------------------------------------
+-- Knockback
+
+local function try_knockback_onevent(inst, data, ongotostatefn)
+	--if using a shared SG then set sg.mem.noknockback = true
+	if not (inst.sg:HasAnyStateTag("nointerrupt", "noknockback") or
+			inst.sg.mem.noknockback)
+	then
+        local state = nil
+		local swimming = inst:HasTag("swimming")
+		if inst.sg:HasState("knockbacklanded") and
+			(	data.forcelanded or
+				swimming or
+				inst:HasTag("heavybody") or
+				(inst.components.inventory and inst.components.inventory:EquipHasTag("heavyarmor"))
+			)
+		then
+            state = "knockbacklanded"
+		elseif inst.sg:HasState("knockback") and not swimming then
+            state = "knockback"
+		end
+
+        if state ~= nil then
+            if ongotostatefn then
+	        	ongotostatefn(inst)
+	        end
+            inst.sg:GoToState(state, data)
+        end
+	end
+end
+
+local function onknockback(inst, data)
+	if not (inst.components.health and inst.components.health:IsDead()) then
+		try_knockback_onevent(inst, data)
+	end
+end
+
+CommonHandlers.TryKnockbackOnEvent = try_knockback_onevent
+
+CommonHandlers.OnKnockback = function()
+	return EventHandler("knockback", onknockback)
+end
+
+local _knockback_timeline =
+{
+	FrameEvent(12, function(inst)
+		if inst.components.drownable then
+			inst.components.drownable:CheckDrownable()
+			if not inst:IsValid() or inst.sg.currentstate.name ~= "knockback" then
+				return
+			end
+		end
+		if inst.components.amphibiouscreature then
+			inst.components.amphibiouscreature:CheckSwimming()
+			if inst.sg.currentstate.name ~= "knockback" then
+				return
+			end
+		end
+		if inst.sg.statemem.limitmask then
+			inst.Physics:CollidesWith(inst.sg.statemem.limitmask)
+			inst.sg.statemem.limitmask = nil
+		end
+		if inst.sg.statemem.needstoland then
+			inst.sg.statemem.needstoland = nil
+			inst.SoundEmitter:PlaySound("dontstarve/movement/bodyfall_dirt")
+			if inst.components.inventoryitem then
+				inst.components.inventoryitem:SetLanded(true, false)
+			end
+		end
+		inst.sg.statemem.landed = true
+	end),
+	FrameEvent(14, function(inst)
+		inst.sg:RemoveStateTag("nofreeze")
+		inst.sg:RemoveStateTag("noelectrocute")
+	end),
+	FrameEvent(32, function(inst)
+		if inst.components.sleeper then
+			inst.components.sleeper:WakeUp()
+		end
+		inst.sg:RemoveStateTag("nosleep")
+		inst.sg:AddStateTag("caninterrupt")
+	end),
+	FrameEvent(35, function(inst)
+		inst.sg:RemoveStateTag("busy")
+	end),
+}
+
+local _knockbacklanded_timeline =
+{
+	FrameEvent(6, function(inst)
+		inst.sg:RemoveStateTag("nofreeze")
+		inst.sg:RemoveStateTag("noelectrocute")
+		if inst.components.sleeper then
+			inst.components.sleeper:WakeUp()
+		end
+		inst.sg:RemoveStateTag("nosleep")
+		inst.sg:AddStateTag("caninterrupt")
+	end),
+}
+
+local function _knockback_onexit(inst)
+	if inst.sg.statemem.speed then
+		inst.Physics:ClearMotorVelOverride()
+		inst.Physics:Stop()
+	end
+	if inst.sg.statemem.limitmask then
+		inst.Physics:CollidesWith(inst.sg.statemem.limitmask)
+	end
+	if inst.sg.statemem.needstoland and inst.components.inventoryitem then
+		inst.components.inventoryitem:SetLanded(true, false)
+	end
+end
+
+CommonStates.AddKnockbackStates = function(states, timelines, anims, fns, speedmult)
+	speedmult = speedmult or 1
+
+	table.insert(states, State{
+		name = "knockback",
+		tags = { "knockback", "busy", "nosleep", "nofreeze", "noelectrocute", "jumping" },
+
+		onenter = function(inst, data)
+			inst.components.locomotor:StopMoving()
+			inst.AnimState:PlayAnimation(anims and FunctionOrValue(anims.knockback, inst) or "knockback")
+
+			local speed = 0
+			local x, z
+			if data and data.radius and data.knocker and data.knocker:IsValid() then
+				local x1, _, z1 = data.knocker.Transform:GetWorldPosition()
+				x, _, z = inst.Transform:GetWorldPosition()
+				local dx = x1 - x
+				local dz = z1 - z
+				local dsq = dx * dx + dz * dz
+				local rangesq = data.radius * data.radius
+				local k = dsq < rangesq and 0.3 * dsq / rangesq - 1 or -0.7
+				speed = (data.strengthmult or 1) * 10 * k
+				if speed < 0 then
+					local rot = inst.Transform:GetRotation()
+					local rot1 = dsq > 0 and math.atan2(-dz, dx) * RADIANS or data.knocker.Transform:GetRotation() + 180
+					if DiffAngle(rot, rot1) > 90 then
+						inst.sg.statemem.reverse = true
+						inst.Transform:SetRotation(rot1 + 180)
+						inst.Physics:SetMotorVelOverride(-speed * speedmult, 0, 0)
+					else
+						inst.Transform:SetRotation(rot1)
+						inst.Physics:SetMotorVelOverride(speed * speedmult, 0, 0)
+					end
+				end
+			end
+
+			if speed < 0 then
+				inst.sg.statemem.speed = speed
+				inst.sg.statemem.dspeed = 0
+
+				if not (inst:HasTag("companion") or IsPointInWalledOffVRS(x, 0, z)) then
+					local limitmask = bit.band(inst.Physics:GetCollisionMask(), COLLISION.LIMITS)
+					if limitmask ~= 0 then
+						inst.Physics:ClearCollidesWith(limitmask)
+						inst.sg.statemem.limitmask = limitmask
+					end
+				end
+			end
+
+			if inst.components.inventoryitem and not inst:HasTag("flying") then
+				if x == nil then
+					local _
+					x, _, z = inst.Transform:GetWorldPosition()
+				end
+				inst.Transform:SetPosition(x, 0, z)
+				inst.components.inventoryitem:SetLanded(false, false)
+				inst.sg.statemem.needstoland = true
+			end
+
+			if fns and fns.knockback_onenter then
+				fns.knockback_onenter(inst, data)
+			end
+		end,
+
+		onupdate = function(inst)
+			local speed = inst.sg.statemem.speed
+			if speed then
+				speed = speed + inst.sg.statemem.dspeed
+				if speed < 0 then
+					inst.sg.statemem.speed = speed
+					inst.sg.statemem.dspeed = inst.sg.statemem.dspeed + 0.075
+					inst.Physics:SetMotorVelOverride((inst.sg.statemem.reverse and -speed or speed) * speedmult, 0, 0)
+				else
+					inst.sg.statemem.speed = nil
+					inst.sg.statemem.dspeed = nil
+					inst.Physics:ClearMotorVelOverride()
+					inst.Physics:Stop()
+					if inst.sg.statemem.landed then
+						inst.sg:RemoveStateTag("jumping")
+					end
+
+					if inst.sg.statemem.limitmask then
+						inst.Physics:CollidesWith(inst.sg.statemem.limitmask)
+						inst.sg.statemem.limitmask = nil
+					end
+				end
+			end
+		end,
+
+		timeline =
+			timelines and
+			timelines.knockback and
+			ConcatArrays(timelines.knockback, _knockback_timeline) or
+			_knockback_timeline,
+
+		events =
+		{
+			EventHandler("ms_enterwater", function(inst)
+				local _, sz, _ = GetCombatFxSize(inst)
+				local x, _, z = inst.Transform:GetWorldPosition()
+				SpawnPrefab((sz == "tiny" and "splash_green_small") or (sz == "large" and "splash_green_large") or "splash_green").Transform:SetPosition(x, 0, z)
+
+				if inst.sg.mem.sleeping then
+					inst.sg:GoToState("sleep")
+				else
+					inst.sg:GoToState("idle")
+				end
+			end),
+			EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+					if inst.components.drownable then
+						inst.components.drownable:CheckDrownable()
+						if inst.sg.currentstate.name ~= "knockback" then
+							return
+						end
+					end
+					if inst.sg.mem.sleeping then
+						inst.sg:GoToState("sleep")
+					else
+						local nextstate = fns and fns.knockback_onanimover or "idle"
+						if type(nextstate) == "string" then
+							inst.sg:GoToState(nextstate)
+						else
+							nextstate(inst)
+						end
+					end
+				end
+			end),
+		},
+
+		onexit =
+			fns and
+			fns.knockback_onexit and
+			function(inst)
+				_knockback_onexit(inst)
+				fns.knockback_onexit(inst)
+			end or
+			_knockback_onexit,
+	})
+
+	table.insert(states, State{
+		name = "knockbacklanded",
+		tags = { "knockback", "busy", "nosleep", "nofreeze", "noelectrocute", "jumping" },
+
+		onenter = function(inst, data)
+			inst.components.locomotor:StopMoving()
+			inst.AnimState:PlayAnimation(anims and FunctionOrValue(anims.knockbacklanded, inst) or "hit")
+
+			local speed = 0
+			if data and data.radius and data.knocker and data.knocker:IsValid() then
+				local x, _, z = inst.Transform:GetWorldPosition()
+				local x1, _, z1 = data.knocker.Transform:GetWorldPosition()
+				local dx = x1 - x
+				local dz = z1 - z
+				local dsq = dx * dx + dz * dz
+				local rangesq = data.radius * data.radius
+				local k = dsq < rangesq and 0.3 * dsq / rangesq - 1 or -0.7
+				speed = (data.strengthmult or 1) * 9 * k
+				if speed < 0 then
+					local rot = inst.Transform:GetRotation()
+					local rot1 = dsq > 0 and math.atan2(-dz, dx) * RADIANS or data.knocker.Transform:GetRotation() + 180
+					if DiffAngle(rot, rot1) > 90 then
+						inst.sg.statemem.reverse = true
+						inst.Transform:SetRotation(rot1 + 180)
+						inst.Physics:SetMotorVelOverride(-speed * speedmult, 0, 0)
+					else
+						inst.Transform:SetRotation(rot1)
+						inst.Physics:SetMotorVelOverride(speed * speedmult, 0, 0)
+					end
+				end
+			end
+
+			if speed < 0 then
+				inst.sg.statemem.speed = speed
+				inst.sg.statemem.dspeed = 0
+			end
+
+			if fns and fns.knockbacklanded_onenter then
+				fns.knockbacklanded_onenter(inst, data)
+			end
+		end,
+
+		onupdate = function(inst)
+			local speed = inst.sg.statemem.speed
+			if speed then
+				speed = speed + inst.sg.statemem.dspeed
+				if speed < 0 then
+					inst.sg.statemem.speed = speed
+					inst.sg.statemem.dspeed = inst.sg.statemem.dspeed + 0.15
+					inst.Physics:SetMotorVelOverride((inst.sg.statemem.reverse and -speed or speed) * speedmult, 0, 0)
+				else
+					inst.sg.statemem.speed = nil
+					inst.sg.statemem.dspeed = nil
+					inst.Physics:ClearMotorVelOverride()
+					inst.Physics:Stop()
+					inst.sg:RemoveStateTag("jumping")
+				end
+			end
+		end,
+
+		timeline =
+			timelines and
+			timelines.knockbacklanded and
+			ConcatArrays(timelines.knockbacklanded, _knockbacklanded_timeline) or
+			_knockbacklanded_timeline,
+
+		events =
+		{
+			CommonHandlers.OnNoSleepAnimOver(fns and fns.knockbacklanded_onanimover or "idle")
+		},
+
+		onexit =
+			fns and
+			fns.knockbacklanded_onexit and
+			function(inst)
+				_knockback_onexit(inst)
+				fns.knockbacklanded_onexit(inst)
+			end or
+			_knockback_onexit,
+	})
 end

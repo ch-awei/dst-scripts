@@ -514,7 +514,8 @@ local function MakeSlingshot(name, assets, prefabs, common_postinit, master_post
 		--inst._iconlayers = nil
 		inst.layeredinvimagefn = LayeredInvImageFn
 
-		MakeInventoryFloatable(inst, "med", 0.07, { 0.53, 0.5, 0.5 })
+        local swap_data = {bank = "slingshot", anim = "float"}
+		MakeInventoryFloatable(inst, "med", 0.07, { 0.53, 0.5, 0.5 }, nil, nil, swap_data)
 
 		if common_postinit then
 			common_postinit(inst)
@@ -778,6 +779,8 @@ local function slingshot2ex_common_postinit(inst)
 	inst.components.aoetargeting.reticule.invalidcolour = { .5, 0, 0, 1 }
 	inst.components.aoetargeting.reticule.ease = true
 	inst.components.aoetargeting.reticule.mouseenabled = true
+	inst.components.aoetargeting.reticule.twinstickmode = 1
+	inst.components.aoetargeting.reticule.twinstickrange = 6.5
 end
 
 local function slingshot2ex_SpellFn(inst, doer, pos)

@@ -431,6 +431,13 @@ function c_addelectricity(n)
     end
 end
 
+function c_setwxshield(n)
+    local player = ConsoleCommandPlayer()
+    if player ~= nil and player.components.wx78_shield ~= nil then
+        player.components.wx78_shield:SetPercent(n)
+    end
+end
+
 function c_setwereness(n)
     local player = ConsoleCommandPlayer()
     if player ~= nil and player.components.wereness ~= nil and not player:HasTag("playerghost") then
@@ -755,7 +762,7 @@ function c_findnext(prefab, radius, inst)
     local total = 0
     local idx = -1
     for k,v in pairs(ents) do
-        if v ~= inst and v.prefab == prefab then
+        if v ~= inst and not dbg_IsInPool(v) and v.prefab == prefab then
             total = total+1
             if v.GUID > lastfound and (foundlowestid == nil or v.GUID < foundlowestid) then
                 idx = total
@@ -898,7 +905,7 @@ end
 function c_countprefabs(prefab, noprint)
     local count = 0
     for k,v in pairs(Ents) do
-        if v.prefab == prefab then
+		if not dbg_IsInPool(v) and v.prefab == prefab then
             count = count + 1
         end
     end
@@ -911,7 +918,7 @@ end
 function c_counttagged(tag, noprint)
     local count = 0
     for k,v in pairs(Ents) do
-        if v:HasTag(tag) then
+		if not dbg_IsInPool(v) and v:HasTag(tag) then
             count = count + 1
         end
     end
@@ -926,7 +933,9 @@ function c_countallprefabs()
     local unk = 0
     local counted = {}
     for k,v in pairs(Ents) do
-        if v.prefab ~= nil then
+		if dbg_IsInPool(v) then
+			--skip
+		elseif v.prefab then
             if counted[v.prefab] == nil then
             counted[v.prefab] = 1
             else
@@ -1195,27 +1204,28 @@ end
 function c_removeallwithtags(...)
     local count = 0
     for k,ent in pairs(Ents) do
-        for i,tag in ipairs(arg) do
-            if ent:HasTag(tag) then
-                ent:Remove()
-                count = count + 1
-                break
-            end
-        end
+		if not dbg_IsInPool(ent) then
+			for i, tag in ipairs(arg) do
+				if ent:HasTag(tag) then
+					ent:Remove()
+					count = count + 1
+					break
+				end
+			end
+		end
     end
     print("removed",count)
 end
 
 function c_emptyworld()
     for k,ent in pairs(Ents) do
-        if ent.widget == nil
+		if not dbg_IsInPool(ent)
+			and ent.widget == nil
 			and not ent.isplayer
 			and ent.entity:GetParent() == nil
 			and ent.Network ~= nil
-			and not ent:HasTag("CLASSIFIED")
-			and not ent:HasTag("INLIMBO")
-			then
-
+			and not ent:HasAnyTag("CLASSIFIED", "INLIMBO")
+		then
             ent:Remove()
         end
     end
@@ -1260,7 +1270,7 @@ end
 function c_removeall(name)
     local count = 0
     for k,ent in pairs(Ents) do
-        if ent.prefab == name then
+		if not dbg_IsInPool(ent) and ent.prefab == name then
             ent:Remove()
             count = count + 1
         end
@@ -1390,7 +1400,7 @@ function c_debugshards()
     print("Portals not known:")
     local portals = {}
     for k,v in pairs(Ents) do
-        if v.components and v.components.worldmigrator then
+		if not dbg_IsInPool(v) and v.components and v.components.worldmigrator then
             table.insert(portals, v)
         end
     end
@@ -1659,24 +1669,23 @@ function c_dumpentities()
 
 	local total = 0
     for k,v in pairs(Ents) do
-        local name = v.prefab or (v.widget and v.widget.name) or v.name
-
-        if(type(name) == "table") then
-            name = tostring(name)
-        end
-
-
-		if name == nil then
-			name = "NONAME"
+		if not dbg_IsInPool(v) then
+			local name = v.prefab or (v.widget and v.widget.name) or v.name
+			if type(name) == "table" then
+				name = tostring(name)
+			end
+			if name == nil then
+				name = "NONAME"
+			end
+			local count = ent_counts[name]
+			if count == nil then
+				count = 1
+			else
+				count = count + 1
+			end
+			ent_counts[name] = count
+			total = total + 1
 		end
-        local count = ent_counts[name]
-        if count == nil then
-            count = 1
-        else
-            count = count + 1
-        end
-        ent_counts[name] = count
-		total = total + 1
     end
 
     local sorted_ent_counts = {}
@@ -2043,19 +2052,21 @@ local function showradius_createent()
     ent.AnimState:SetLightOverride(1)
     ent.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     ent.AnimState:SetLayer(LAYER_BACKGROUND)
-    ent.AnimState:SetSortOrder(1)
+    ent.AnimState:SetSortOrder(7)
     ent.AnimState:SetAddColour(0, .2, .5, 0)
     return ent
 end
 local _showradius_ents = nil
-function c_showradius(radius, parent)
-    if _showradius_ents then
-        for _, ent in ipairs(_showradius_ents) do
-            if ent:IsValid() then
-                ent:Remove()
+function c_showradius(radius, parent, dontclearoldones)
+    if not dontclearoldones then
+        if _showradius_ents then
+            for _, ent in ipairs(_showradius_ents) do
+                if ent:IsValid() then
+                    ent:Remove()
+                end
             end
+            _showradius_ents = nil
         end
-        _showradius_ents = nil
     end
     if not radius then
         return
@@ -2066,7 +2077,7 @@ function c_showradius(radius, parent)
     end
     parent = parent or ConsoleWorldEntityUnderMouse() or ConsoleCommandPlayer()
 
-    _showradius_ents = {}
+    _showradius_ents = _showradius_ents or {}
     for _, radius in ipairs(radius) do
         local ent = showradius_createent()
         if parent ~= nil then

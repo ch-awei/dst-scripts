@@ -22,6 +22,16 @@ local assets_atrium =
     Asset("ANIM", "anim/stalker_atrium_build.zip"),
 }
 
+local assets_npc =
+{
+    Asset("ANIM", "anim/stalker_basic.zip"),
+    Asset("ANIM", "anim/stalker_action.zip"),
+    Asset("ANIM", "anim/stalker_atrium.zip"),
+    Asset("ANIM", "anim/stalker_npc.zip"),
+    Asset("ANIM", "anim/stalker_shadow_build.zip"),
+    Asset("ANIM", "anim/stalker_atrium_build.zip"),
+}
+
 local prefabs_cave =
 {
     "shadowheart",
@@ -61,6 +71,12 @@ local prefabs_atrium =
 	"chesspiece_stalker_sketch",
 }
 
+local prefabs_npc =
+{
+    "shadowheart_infused",
+    "fossil_piece",
+}
+
 local brain = require("brains/stalkerbrain")
 
 SetSharedLootTable('stalker',
@@ -87,8 +103,9 @@ end
 
 local function OnTalk(inst)
     OnDoneTalking(inst)
-    inst.SoundEmitter:PlaySound("dontstarve/creatures/together/stalker/talk_LP", "talk")
-    inst.talktask = inst:DoTaskInTime(1.5 + math.random() * .5, OnDoneTalking)
+    inst.SoundEmitter:PlaySound(inst.npcstalker and "dontstarve/creatures/together/stalker/talk_calm_LP" or "dontstarve/creatures/together/stalker/talk_LP", "talk")
+    local timeouttalk = inst.npcstalker and (2.5 + math.random() * .5) or (1.5 + math.random() * .5)
+    inst.talktask = inst:DoTaskInTime(timeouttalk, OnDoneTalking)
 end
 
 --------------------------------------------------------------------------
@@ -106,7 +123,10 @@ end
 
 local function OnCameraFocusDirty(inst)
     if inst._camerafocus:value() then
-        TheFocalPoint.components.focalpoint:StartFocusSource(inst, nil, nil, 6, 22, 6)
+        local minrange = inst.camerafocus_minrange or 6
+        local maxrange = inst.camerafocus_maxrange or 22
+        local offset = inst.camerafocus_offset or nil
+        TheFocalPoint.components.focalpoint:StartFocusSource(inst, nil, nil, minrange, maxrange, 6, nil, offset)
         if inst._camerafocustask == nil then
             inst._camerafocustask = inst:DoPeriodicTask(0, OnFocusCamera)
             OnFocusCamera(inst)
@@ -960,6 +980,26 @@ local function IsNearAtrium(inst, other)
         and stargate:HasTag("intense")
 end
 
+local function teleport_override_fn(inst)
+	local stargate = inst.components.entitytracker:GetEntity("stargate")
+
+    if stargate ~= nil
+        and stargate:IsObjectInAtriumArena(inst)
+        and stargate:HasTag("intense")
+    then
+        local pt = stargate:GetPosition()
+        local offset = FindWalkableOffset(pt, math.random() * TWOPI, 4, 8, false, false) or
+	    				FindWalkableOffset(pt, math.random() * TWOPI, 8, 8, false, false)
+        if offset then
+            pt = pt + offset
+        end
+
+	    return pt
+    end
+
+    return nil
+end
+
 local function OnLostAtrium(inst)
     if not inst.components.health:IsDead() then
         inst.atriumdecay = true
@@ -1036,8 +1076,10 @@ local function CheckAtriumDecay(inst)
 end
 
 local function trackattackers(inst,data)
-    if data.attacker and data.attacker:HasTag("player") then
-        inst.attackerUSERIDs[data.attacker.userid] = true
+    -- afflicter comes from death event
+    local attacker = data.afflicter or data.attacker
+    if attacker and attacker.isplayer then
+        inst.attackerUSERIDs[attacker.userid] = true
     end
 end
 
@@ -1275,6 +1317,9 @@ local function OnDestroyOther(inst, other)
         other.components.workable.action ~= ACTIONS.DIG and
         other.components.workable.action ~= ACTIONS.NET and
         not inst.recentlycharged[other] then
+        if inst.npcstalker and other:HasTag("structure") then
+            inst:ChatterRandom("destroy_structure")
+        end
         SpawnPrefab("collapse_small").Transform:SetPosition(other.Transform:GetWorldPosition())
         other.components.workable:Destroy(inst)
         if other:IsValid() and other.components.workable ~= nil and other.components.workable:CanBeWorked() then
@@ -1298,179 +1343,263 @@ end
 
 --------------------------------------------------------------------------
 
-local function common_fn(bank, build, shadowsize, canfight, atriumstalker)
-    local inst = CreateEntity()
+local function MakeStalker(name, common_postinit, master_postinit, data, _assets, _prefabs)
+    local bank = data.bank
+    local build = data.build
+    local shadowsize = data.shadowsize
+    local atriumstalker = data.atriumstalker
+    local canfight = data.canfight
+    local isnpc = data.isnpc
 
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddNetwork()
+    local function fn()
+        local inst = CreateEntity()
 
-    inst.Transform:SetFourFaced()
+        inst.entity:AddTransform()
+        inst.entity:AddAnimState()
+        inst.entity:AddDynamicShadow()
+        inst.entity:AddSoundEmitter()
+        inst.entity:AddNetwork()
 
-    inst.DynamicShadow:SetSize(unpack(shadowsize))
+        inst.Transform:SetFourFaced()
 
-    MakeGiantCharacterPhysics(inst, 1000, .75)
+        inst.DynamicShadow:SetSize(unpack(shadowsize))
 
-    inst.AnimState:SetBank(bank)
-    inst.AnimState:SetBuild("stalker_shadow_build")
-    inst.AnimState:AddOverrideBuild(build)
-    inst.AnimState:PlayAnimation("idle", true)
-    inst.scrapbook_overridebuild = build
+        MakeGiantCharacterPhysics(inst, 1000, .75)
 
-    inst:AddTag("epic")
-    inst:AddTag("monster")
-    inst:AddTag("hostile")
-    inst:AddTag("scarytoprey")
-    inst:AddTag("largecreature")
-    inst:AddTag("stalker")
-    inst:AddTag("fossil")
-    inst:AddTag("shadow_aligned")
+        inst.AnimState:SetBank(bank)
+        inst.AnimState:SetBuild("stalker_shadow_build")
+        inst.AnimState:AddOverrideBuild(build)
+        inst.AnimState:PlayAnimation("idle", true)
+        inst.scrapbook_overridebuild = build
 
-    if atriumstalker then
-        inst:AddTag("noepicmusic")
+        inst:AddTag("epic")
+        inst:AddTag("monster")
+        inst:AddTag("scarytoprey")
+        inst:AddTag("largecreature")
+        inst:AddTag("stalker")
+        inst:AddTag("fossil")
+        inst:AddTag("shadow_aligned")
+        inst:AddTag("followsthroughvirtualrooms")
+        inst:AddTag("chessbff")
+        inst:AddTag(isnpc and "npcstalker" or "hostile")
 
-        inst._camerafocus = net_bool(inst.GUID, "stalker._camerafocus", "camerafocusdirty")
-        inst._camerafocustask = nil
-        inst._music = net_tinybyte(inst.GUID, "stalker._music", "musicdirty")
-        inst._playingmusic = false
-        inst._musictask = nil
-        SetMusicLevel(inst, 1)
+        if atriumstalker or isnpc then
+            inst._camerafocus = net_bool(inst.GUID, "stalker._camerafocus", "camerafocusdirty")
+            inst._camerafocustask = nil
+        end
 
-		--Lower priority to regular monster when it is shielded
-		inst._hasshield = net_bool(inst.GUID, "stalker._hasshield")
-		inst.controller_priority_override_is_epic = function()
-			return not inst._hasshield:value()
-		end
-    else
-        inst:AddTag("smallepic")
-    end
-
-    if canfight then
-        local talker = inst:AddComponent("talker")
-        talker.fontsize = 40
-        talker.font = TALKINGFONT
-        talker.colour = Vector3(238 / 255, 69 / 255, 105 / 255)
-        talker.offset = Vector3(0, -700, 0)
-        talker.symbol = "fossil_chest"
-        talker.name_colour = Vector3(233/256, 85/256, 107/256)
-        talker.chaticon = "npcchatflair_stalker"
-        talker:MakeChatter()
-    end
-
-    inst.entity:SetPristine()
-
-    if not TheWorld.ismastersim then
         if atriumstalker then
-            inst:ListenForEvent("camerafocusdirty", OnCameraFocusDirty)
-            inst:ListenForEvent("musicdirty", OnMusicDirty)
+            inst:AddTag("noepicmusic")
+
+            inst._music = net_tinybyte(inst.GUID, "stalker._music", "musicdirty")
+            inst._playingmusic = false
+            inst._musictask = nil
+            SetMusicLevel(inst, 1)
+
+    		--Lower priority to regular monster when it is shielded
+    		inst._hasshield = net_bool(inst.GUID, "stalker._hasshield")
+    		inst.controller_priority_override_is_epic = function()
+    			return not inst._hasshield:value()
+    		end
+        else
+            inst:AddTag("smallepic")
+        end
+
+        if canfight or isnpc then
+            local talker = inst:AddComponent("talker")
+            talker.fontsize = 40
+            talker.font = TALKINGFONT
+            talker.colour = Vector3(238 / 255, 69 / 255, 105 / 255)
+            talker.offset = Vector3(0, -700, 0)
+            talker.symbol = "fossil_chest"
+            talker.name_colour = Vector3(233/256, 85/256, 107/256)
+            talker.chaticon = "npcchatflair_stalker"
+            talker:MakeChatter()
+        end
+
+        if common_postinit ~= nil then
+            common_postinit(inst)
+        end
+
+        inst.entity:SetPristine()
+
+        if not TheWorld.ismastersim then
+            if atriumstalker then
+                inst:ListenForEvent("camerafocusdirty", OnCameraFocusDirty)
+                inst:ListenForEvent("musicdirty", OnMusicDirty)
+            end
+
+            return inst
+        end
+
+        inst.recentlycharged = {}
+        inst.Physics:SetCollisionCallback(OnCollide)
+
+        inst:AddComponent("inspectable")
+        inst.components.inspectable:RecordViews()
+
+        inst:AddComponent("lootdropper")
+        inst.components.lootdropper:SetChanceLootTable("stalker")
+
+        inst:AddComponent("locomotor")
+        inst.components.locomotor.pathcaps = not isnpc and { ignorewalls = true } or nil
+        inst.components.locomotor.walkspeed = TUNING.STALKER_SPEED
+
+        inst:AddComponent("health")
+        inst.components.health:SetMaxHealth(atriumstalker and TUNING.STALKER_ATRIUM_HEALTH or TUNING.STALKER_HEALTH)
+        inst.components.health.nofadeout = true
+
+        inst:AddComponent("sanityaura")
+        inst.components.sanityaura.aura = -TUNING.SANITYAURA_HUGE
+
+        inst:AddComponent("drownable")
+
+        inst:AddComponent("combat")
+        inst.components.combat.hiteffectsymbol = "torso"
+        if canfight then
+            inst.canfight = true --Need this b4 setting brain
+
+            inst.components.combat:SetDefaultDamage(TUNING.STALKER_DAMAGE)
+            inst.components.combat:SetAttackPeriod(atriumstalker and TUNING.STALKER_ATRIUM_ATTACK_PERIOD or TUNING.STALKER_ATTACK_PERIOD)
+            inst.components.combat.playerdamagepercent = .5
+            inst.components.combat:SetRange(TUNING.STALKER_ATTACK_RANGE, TUNING.STALKER_HIT_RANGE)
+            inst.components.combat:SetAreaDamage(TUNING.STALKER_AOE_RANGE, TUNING.STALKER_AOE_SCALE)
+            inst.components.combat:SetRetargetFunction(3, atriumstalker and AtriumRetargetFn or RetargetFn)
+            inst.components.combat:SetKeepTargetFunction(atriumstalker and AtriumKeepTargetFn or KeepTargetFn)
+            inst.components.combat.battlecryinterval = 10
+            inst.components.combat.GetBattleCryString = atriumstalker and AtriumBattleCry or BattleCry
+
+            inst:AddComponent("grouptargeter")
+
+            inst:AddComponent("timer")
+
+            inst:AddComponent("epicscare")
+            inst.components.epicscare:SetRange(TUNING.STALKER_EPICSCARE_RANGE)
+
+            inst._recentattackers = not atriumstalker and {} or nil
+            inst:ListenForEvent("attacked", OnAttacked)
+
+            inst.StartAbility = StartAbility
+            inst.FindSnareTargets = FindSnareTargets
+            inst.SpawnSnares = SpawnSnares
+            inst.SetEngaged = atriumstalker and AtriumSetEngaged or SetEngaged
+            inst:SetEngaged(false)
+        else
+            inst.components.combat:SetKeepTargetFunction(DoNotKeepTargetFn)
+        end
+
+        inst:AddComponent("explosiveresist")
+
+        if atriumstalker then
+            inst.atriumstalker = true --Need this b4 setting brain
+
+            inst:AddComponent("entitytracker")
+        end
+        if isnpc then
+            inst.npcstalker = true --Need this b4 setting brain
+        end
+
+        inst:SetStateGraph("SGstalker")
+        inst:SetBrain(brain)
+
+        inst:ListenForEvent("ontalk", OnTalk)
+        inst:ListenForEvent("donetalking", OnDoneTalking)
+
+        TheWorld:PushEvent("ms_registerstalker", inst)
+
+        if master_postinit ~= nil then
+            master_postinit(inst)
         end
 
         return inst
     end
 
-    inst.recentlycharged = {}
-    inst.Physics:SetCollisionCallback(OnCollide)
-
-    inst:AddComponent("inspectable")
-    inst.components.inspectable:RecordViews()
-
-    inst:AddComponent("lootdropper")
-    inst.components.lootdropper:SetChanceLootTable("stalker")
-
-    inst:AddComponent("locomotor")
-    inst.components.locomotor.pathcaps = { ignorewalls = true }
-    inst.components.locomotor.walkspeed = TUNING.STALKER_SPEED
-
-    inst:AddComponent("health")
-    inst.components.health:SetMaxHealth(atriumstalker and TUNING.STALKER_ATRIUM_HEALTH or TUNING.STALKER_HEALTH)
-    inst.components.health.nofadeout = true
-
-    inst:AddComponent("sanityaura")
-    inst.components.sanityaura.aura = -TUNING.SANITYAURA_HUGE
-
-    inst:AddComponent("drownable")
-
-    inst:AddComponent("combat")
-    inst.components.combat.hiteffectsymbol = "torso"
-    if canfight then
-        inst.canfight = true --Need this b4 setting brain
-
-        inst.components.combat:SetDefaultDamage(TUNING.STALKER_DAMAGE)
-        inst.components.combat:SetAttackPeriod(atriumstalker and TUNING.STALKER_ATRIUM_ATTACK_PERIOD or TUNING.STALKER_ATTACK_PERIOD)
-        inst.components.combat.playerdamagepercent = .5
-        inst.components.combat:SetRange(TUNING.STALKER_ATTACK_RANGE, TUNING.STALKER_HIT_RANGE)
-        inst.components.combat:SetAreaDamage(TUNING.STALKER_AOE_RANGE, TUNING.STALKER_AOE_SCALE)
-        inst.components.combat:SetRetargetFunction(3, atriumstalker and AtriumRetargetFn or RetargetFn)
-        inst.components.combat:SetKeepTargetFunction(atriumstalker and AtriumKeepTargetFn or KeepTargetFn)
-        inst.components.combat.battlecryinterval = 10
-        inst.components.combat.GetBattleCryString = atriumstalker and AtriumBattleCry or BattleCry
-
-        inst:AddComponent("grouptargeter")
-
-        inst:AddComponent("timer")
-
-        inst:AddComponent("epicscare")
-        inst.components.epicscare:SetRange(TUNING.STALKER_EPICSCARE_RANGE)
-
-        inst._recentattackers = not atriumstalker and {} or nil
-        inst:ListenForEvent("attacked", OnAttacked)
-
-        inst.StartAbility = StartAbility
-        inst.FindSnareTargets = FindSnareTargets
-        inst.SpawnSnares = SpawnSnares
-        inst.SetEngaged = atriumstalker and AtriumSetEngaged or SetEngaged
-        inst:SetEngaged(false)
-    else
-        inst.components.combat:SetKeepTargetFunction(DoNotKeepTargetFn)
-    end
-
-    inst:AddComponent("explosiveresist")
-
-    if atriumstalker then
-        inst.atriumstalker = true --Need this b4 setting brain
-
-        inst:AddComponent("entitytracker")
-    end
-
-    inst:SetStateGraph("SGstalker")
-    inst:SetBrain(brain)
-
-    inst:ListenForEvent("ontalk", OnTalk)
-    inst:ListenForEvent("donetalking", OnDoneTalking)
-
-    return inst
+    return Prefab(name, fn, _assets, _prefabs)
 end
 
-local function cave_fn()
-    local inst = common_fn("stalker", "stalker_cave_build", { 4, 2 }, true)
+------------------------------------------------
 
-    if not TheWorld.ismastersim then
-        return inst
+local function OnCaveDecay(inst)
+    inst.sleeptask = nil
+    if not inst.components.health:IsDead() then
+        inst.cavedecay = true
+        inst.components.lootdropper:SetLoot(nil)
+        inst.components.lootdropper:AddChanceLoot("shadowheart", 1)
+        inst.components.health:Kill()
     end
+end
 
-    inst.components.lootdropper:AddChanceLoot("shadowheart", 1)
-    inst.components.lootdropper:AddChanceLoot("nightmarefuel", 1)
-    inst.components.lootdropper:AddChanceLoot("nightmarefuel", 1)
-    inst.components.lootdropper:AddChanceLoot("nightmarefuel", .5)
-    inst.components.lootdropper:AddChanceLoot("nightmarefuel", .5)
+local function OnCaveOffscreenDeath(inst)
+    inst.sleeptask = nil
+    if inst.persists then
+        inst.persists = false
+        inst.components.lootdropper:DropLoot(inst:GetPosition())
+    end
+    inst:Remove()
+end
+
+local function CaveOnEntitySleep(inst)
+    if inst.sleeptask ~= nil then
+        inst.sleeptask:Cancel()
+    end
+    inst.sleeptask =
+        inst.components.health:IsDead() and
+        inst:DoTaskInTime(1, OnCaveOffscreenDeath) or
+        inst:DoTaskInTime(30, OnCaveDecay)
+end
+
+local function CaveOnEntityWake(inst)
+    if inst.sleeptask ~= nil then
+        inst.sleeptask:Cancel()
+        inst.sleeptask = nil
+    end
+end
+
+local function CaveLootFn(lootdropper)
+    lootdropper:SetLoot(nil)
+    if lootdropper.inst.cavedecay then
+        lootdropper:AddChanceLoot("shadowheart", 1)
+    else
+        lootdropper:AddChanceLoot("shadowheart", 1)
+        lootdropper:AddChanceLoot("nightmarefuel", 1)
+        lootdropper:AddChanceLoot("nightmarefuel", 1)
+        lootdropper:AddChanceLoot("nightmarefuel", .5)
+        lootdropper:AddChanceLoot("nightmarefuel", .5)
+    end
+end
+
+local function CaveOnSave(inst, data)
+    data.decay = inst.cavedecay or nil
+end
+
+local function CaveOnLoad(inst, data)
+    if data ~= nil then
+        if inst.components.health:IsDead() then
+            inst.cavedecay = data.decay == true
+        end
+    end
+end
+
+local function cave_master_postinit(inst)
+    inst.components.lootdropper:SetLootSetupFn(CaveLootFn)
 
     inst:AddComponent("healthtrigger")
     inst.components.healthtrigger:AddTrigger(CAVE_PHASE2_HEALTH, CaveEnterPhase2Trigger)
 
-    return inst
+    inst.OnEntityWake = CaveOnEntityWake
+    inst.OnEntitySleep = CaveOnEntitySleep
+
+    inst.OnSave = CaveOnSave
+    inst.OnLoad = CaveOnLoad
 end
 
-local function forest_fn()
-    local inst = common_fn("stalker_forest", "stalker_forest_build", { 5, 3 })
+------------------------------------------------
 
+local function forest_common_postinit(inst)
     inst:SetPrefabNameOverride("stalker")
+end
 
-    if not TheWorld.ismastersim then
-        return inst
-    end
-
+local function forest_master_postinit(inst)
     inst.foreststalker = true
 
     inst.components.lootdropper:AddChanceLoot("shadowheart", 1)
@@ -1492,20 +1621,17 @@ local function forest_fn()
 
     inst:WatchWorldState("isnight", OnIsNight)
     OnIsNight(inst, TheWorld.state.isnight)
-
-    return inst
 end
 
-local function atrium_fn()
-    local inst = common_fn("stalker", "stalker_atrium_build", { 4, 2 }, true, true)
+------------------------------------------------
 
-    if not TheWorld.ismastersim then
-        return inst
-    end
-
+local function atrium_master_postinit(inst)
     inst.components.lootdropper:SetLootSetupFn(AtriumLootFn)
 
     inst:AddComponent("commander")
+
+	inst:AddComponent("teleportedoverride")
+	inst.components.teleportedoverride:SetDestPositionFn(teleport_override_fn)
 
     inst.components.health.redirect = nodmgshielded
 
@@ -1536,10 +1662,139 @@ local function atrium_fn()
     inst:ListenForEvent("miniondeath", OnMinionDeath)
     inst:ListenForEvent("death", AtriumOnDeath)
     inst:ListenForEvent("attacked", trackattackers)
-
-    return inst
 end
 
-return Prefab("stalker", cave_fn, assets_cave, prefabs_cave),
-    Prefab("stalker_forest", forest_fn, assets_forest, prefabs_forest),
-    Prefab("stalker_atrium", atrium_fn, assets_atrium, prefabs_atrium)
+------------------------------------------------
+
+local function NPCLootFn(lootdropper)
+    lootdropper:SetLoot(nil)
+    if lootdropper.inst.npcdecay then
+        lootdropper:AddChanceLoot("shadowheart_infused", 1)
+    else
+        lootdropper:AddChanceLoot("shadowheart_infused", 1)
+        -- lootdropper:AddChanceLoot("nightmarefuel", 1)
+        -- lootdropper:AddChanceLoot("nightmarefuel", 1)
+        -- lootdropper:AddChanceLoot("nightmarefuel", 1)
+        -- lootdropper:AddChanceLoot("nightmarefuel", 1)
+        -- lootdropper:AddChanceLoot("nightmarefuel", .5)
+        -- lootdropper:AddChanceLoot("nightmarefuel", .5)
+    end
+end
+
+local function GetRandomIndexFromString(strtbl)
+    local table_entries = strtbl:split(".")
+    local string_data = STRINGS
+    for _, entry in ipairs(table_entries) do
+        string_data = string_data[entry]
+    end
+
+    return math.random(#string_data)
+end
+
+--For searching:
+-- STRINGS.STALKER_NPC_FIRST_SPAWN
+-- STRINGS.STALKER_NPC_SEE_BIOMES
+-- STRINGS.STALKER_NPC_INSPECT
+local function NPCChatter(inst, id, cb)
+    local strtbl = "STALKER_NPC_"..string.upper(id)
+
+    inst.components.npc_talker:Chatter(strtbl, nil, CHATPRIORITIES.LOW, true, nil, nil, cb)
+    inst.components.npc_talker:DoNextLine()
+end
+
+--For searching:
+-- STRINGS.STALKER_NPC_SPAWN
+-- STRINGS.STALKER_NPC_DESTROY_STRUCTURE
+-- STRINGS.STALKER_NPC_IDLE
+-- STRINGS.STALKER_NPC_GREETING
+-- STRINGS.STALKER_NPC_FOLLOW_THURIBLE
+-- STRINGS.STALKER_NPC_FOLLOWING_THURIBLE
+-- STRINGS.STALKER_NPC_BIOMES_IDLE
+local function NPCChatterRandom(inst, id)
+    local strtbl = "STALKER_NPC_"..string.upper(id)
+    inst.components.npc_talker:Chatter(strtbl, GetRandomIndexFromString(strtbl), CHATPRIORITIES.LOW, true)
+    inst.components.npc_talker:DoNextLine()
+end
+
+local function SetNPCData(inst, var, val)
+    if TheWorld.components.stalkermanager then
+        TheWorld.components.stalkermanager:SetData(var, val)
+    end
+end
+
+local function GetNPCData(inst, var)
+    return TheWorld.components.stalkermanager and TheWorld.components.stalkermanager:GetData(var)
+end
+
+local function NPCOnNewTarget(inst, data)
+    if data.target ~= nil then
+        inst:PushEvent("roar")
+    end
+end
+
+local function NPCOnAttacked(inst, data)
+    if not data then
+        return
+    end
+
+    local weapon = data.weapon or (data.attacker and data.attacker.components.inventory and data.attacker.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS))
+    if weapon and weapon:HasTag("shadowlure") then
+        inst.components.health:Kill()
+    end
+    -- if data.attacker ~= nil then
+    --     inst.components.combat:SetTarget(data.attacker)
+    -- end
+end
+
+local function npc_common_postinit(inst)
+    inst.camerafocus_minrange = 8
+    inst.camerafocus_maxrange = 16
+    inst.camerafocus_offset = Vector3(0, 2.5, 0)
+
+    local npc_talker = inst:AddComponent("npc_talker")
+    npc_talker.default_chatpriority = CHATPRIORITIES.HIGH
+    npc_talker.speaktime = 3
+
+    -- --trader (from trader component) added to pristine state for optimization
+    -- inst:AddTag("trader")
+    -- --alltrader (from trader component) added to pristine state for optimization
+    -- inst:AddTag("alltrader")
+end
+
+local function npc_master_postinit(inst)
+	-- inst:AddComponent("trader")
+    -- inst.components.trader:SetAcceptTest(ShouldAcceptItem)
+    -- inst.components.trader.onaccept = OnGetItemFromPlayer
+    -- inst.components.trader.onrefuse = OnRefuseItem
+    -- inst.components.trader.deleteitemonaccept = false
+	-- inst.components.trader.acceptnontradable = true
+
+    inst:AddComponent("areaaware")
+    inst:AddComponent("follower")
+
+    inst:AddComponent("epicscare")
+    inst.components.epicscare:SetRange(TUNING.STALKER_EPICSCARE_RANGE)
+
+    inst.components.lootdropper:SetLootSetupFn(NPCLootFn)
+
+    inst.EnableCameraFocus = EnableCameraFocus
+    inst.Chatter = NPCChatter
+    inst.ChatterRandom = NPCChatterRandom
+
+    inst.SetNPCData = SetNPCData
+    inst.GetNPCData = GetNPCData
+
+    inst.cancorrupt = true
+
+    -- TODO commenting for now
+    -- inst:ListenForEvent("newcombattarget", NPCOnNewTarget)
+    inst:ListenForEvent("attacked", NPCOnAttacked)
+end
+
+------------------------------------------------
+
+return MakeStalker("stalker", nil, cave_master_postinit, { bank = "stalker", build = "stalker_cave_build", shadowsize = { 4, 2 }, canfight = true }, assets_cave, prefabs_cave),
+    MakeStalker("stalker_forest", forest_common_postinit, forest_master_postinit, { bank = "stalker_forest", build = "stalker_forest_build", shadowsize = { 5, 3 } }, assets_forest, prefabs_forest),
+    MakeStalker("stalker_atrium", nil, atrium_master_postinit, { bank = "stalker", build = "stalker_atrium_build", shadowsize = { 4, 2 }, canfight = true, atriumstalker = true }, assets_atrium, prefabs_atrium),
+    MakeStalker("stalker_npc", npc_common_postinit, npc_master_postinit, { bank = "stalker", build = "stalker_atrium_build", shadowsize = { 4, 2 }, isnpc = true }, assets_npc, prefabs_npc)
+    -- MakeStalker("stalker_npc_combat", npc_combat_common_postinit, npc_combat_master_postinit, { shadowsize = { 4, 2 }, isnpc = true, canfight = true }, assets_npc_combat, prefabs_npc_combat)

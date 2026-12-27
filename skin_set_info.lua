@@ -331,6 +331,11 @@ return
 			"legs_pj_grey",
 			"bedroll_furry_quilt_grey",
 		},
+		{
+			"body_pj_polkadot_blue_agean",
+			"legs_pj_polkadot_blue_agean",
+			"bedroll_furry_quilt_polkadot_blue_agean",
+		},
 	},
 	emote_tiphat =
 	{
@@ -351,6 +356,23 @@ return
 			"hand_wes_western",
 			"legs_wes_western",
 			"feet_wes_western",
+		},
+		{
+			"waxwell_western",
+			"body_waxwell_western",
+			"hand_waxwell_western",
+			"legs_waxwell_western",
+		},
+		{
+			"wolfgang_western",
+			"body_wolfgang_western",
+			"legs_wolfgang_western",
+		},
+		{
+			"wurt_western",
+			"body_wurt_western",
+			"hand_wurt_western",
+			"legs_wurt_western",
 		},
 	},
 	emote_yawn =

@@ -69,8 +69,8 @@ end
 
 local function OnDespawnPet(inst, pet)
     if pet:HasTag("shadowminion") then
-        if not inst.is_snapshot_user_session then
-            if pet.components.inventory then --Because we can despawn without dying, e.g. 0 damage weapon from a maxwell which despawns us
+        if not inst.is_snapshot_user_session and not inst.is_despawning then
+            if pet.components.inventory then --Because the pet can despawn without dying, e.g. 0 damage weapon from a maxwell which despawns us
                 pet.components.inventory:DropEverything()
             end
         end
@@ -150,6 +150,7 @@ local function ForceDespawnShadowMinions(inst)
 end
 
 local function OnDespawn(inst, migrationdata)
+	inst.is_despawning = true
 	if migrationdata ~= nil then
 		ForceDespawnShadowMinions(inst)
 	end
@@ -177,7 +178,7 @@ end
 
 local function GetEquippableDapperness(owner, equippable)
 	local dapperness = equippable:GetDapperness(owner, owner.components.sanity.no_moisture_penalty)
-	return equippable.inst:HasTag("shadow_item")
+	return (equippable.inst:HasTag("shadow_item") and dapperness < 0)
 		and dapperness * TUNING.WAXWELL_SHADOW_ITEM_RESISTANCE
 		or dapperness
 end
@@ -323,6 +324,8 @@ local function master_postinit(inst)
 		levels = {},
 	}
 	--
+
+	inst:AddComponent("stalkerinspectable")
 
     if TheNet:GetServerGameMode() == "lavaarena" then
         event_server_data("lavaarena", "prefabs/waxwell").master_postinit(inst)

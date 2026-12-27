@@ -37,7 +37,7 @@ local function AddSkinSounds(inst)
         inst.skin_wrap_sound = sounds.wrap
         -- Bug Net
         inst.overridebugnetsound = sounds.net
-        -- Glomling, reviver, staff
+        -- Glomling [string], reviver [string], staff [string], WX-78 scanner [table]
         inst.skin_sound = sounds.genericuse -- FIXME(JBK): This variable name on both sides and split the objects out.
         -- Staff
         inst.skin_castsound = sounds.cast
@@ -313,8 +313,8 @@ decor_flowervase_clear_fn = function(inst)
 end
 decor_lamp_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "decor_lamp") end
 decor_lamp_clear_fn = function(inst) basic_clear_fn(inst, "decor_lamp") end
-phonograph_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "phonograph") end
-phonograph_clear_fn = function(inst) basic_clear_fn(inst, "phonograph") end
+phonograph_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "decor_phonograph") end
+phonograph_clear_fn = function(inst) basic_clear_fn(inst, "decor_phonograph") end
 decor_pictureframe_init_fn = function(inst, build_name)
 	basic_init_fn(inst, build_name, "decor_pictureframe")
 	if not TheWorld.ismastersim then
@@ -756,6 +756,9 @@ lighter_clear_fn = function(inst) basic_clear_fn(inst, "lighter" ) end
 spear_init_fn = function(inst, build_name) basic_init_fn( inst, build_name, "swap_spear" ) end
 spear_clear_fn = function(inst) basic_clear_fn(inst, "swap_spear" ) end
 
+waterballoon_init_fn = function(inst, build_name) basic_init_fn( inst, build_name, "waterballoon" ) end
+waterballoon_clear_fn = function(inst) basic_clear_fn(inst, "waterballoon" ) end
+
 spear_wathgrithr_init_fn = function(inst, build_name) basic_init_fn( inst, build_name, "swap_spear_wathgrithr" ) end
 spear_wathgrithr_clear_fn = function(inst) basic_clear_fn(inst, "swap_spear_wathgrithr" ) end
 spear_wathgrithr_lightning_init_fn = function(inst, build_name) basic_init_fn( inst, build_name, "spear_wathgrithr_lightning" ) end
@@ -1074,6 +1077,33 @@ lucy_clear_fn = function(inst)
     basic_clear_fn(inst, "Lucy_axe")
     RemoveSkinSounds(inst)
 end
+brush_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "beefalobrush")
+end
+brush_clear_fn = function(inst)
+    basic_clear_fn(inst, "beefalobrush")
+end
+cartographydesk_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "cartography_desk")
+    if inst.components.placer == nil and not inst:HasTag("burnt") then
+        local skin_fx = SKIN_FX_PREFAB[build_name]
+        if skin_fx ~= nil then
+            if skin_fx[1] ~= nil then
+                inst.glow_fx = SpawnPrefab(skin_fx[1])
+                inst.glow_fx.entity:SetParent(inst.entity)
+                inst.glow_fx.AnimState:OverrideItemSkinSymbol("glow", build_name, "glow", inst.GUID, "cartography_desk")
+            end
+        end
+    end
+end
+cartographydesk_clear_fn = function(inst)
+    basic_clear_fn(inst, "cartography_desk")
+
+    if inst.glow_fx ~= nil then
+        inst.glow_fx:Remove()
+        inst.glow_fx = nil
+    end
+end
 
 townportal_init_fn = function(inst, build_name)
     basic_init_fn(inst, build_name, "townportal")
@@ -1119,6 +1149,116 @@ wx78_scanner_item_init_fn = wx78_scanner_init_fn
 wx78_scanner_item_clear_fn = wx78_scanner_clear_fn
 wx78_scanner_succeeded_init_fn = wx78_scanner_init_fn
 wx78_scanner_succeeded_clear_fn = wx78_scanner_clear_fn
+
+wx78_drone_scout_init_fn = function(inst, build_name)
+	basic_init_fn(inst, build_name, "wx78_drone_scout")
+	if not TheWorld.ismastersim then
+		return
+	end
+	inst:OnDroneScoutSkinChanged(build_name)
+end
+
+wx78_drone_scout_clear_fn = function(inst)
+	basic_clear_fn(inst, "wx78_drone_scout")
+	inst:OnDroneScoutSkinChanged(nil)
+end
+
+wx78_drone_delivery_init_fn = function(inst, build_name)
+	inst.linked_skinname = build_name:gsub("wx78_dronedelivery", "wx78_dronedelivery_item")
+	if inst.components.placer == nil and not TheWorld.ismastersim then
+		return
+	end
+	inst.AnimState:SetSkin(build_name, "wx78_drone_delivery")
+end
+wx78_drone_delivery_clear_fn = function(inst)
+	inst.linked_skinname = nil
+	inst.AnimState:SetBuild("wx78_drone_delivery")
+end
+
+wx78_drone_delivery_item_init_fn = function(inst, build_name)
+	inst.linked_skinname = build_name
+	if not TheWorld.ismastersim then
+		return
+	end
+	inst.AnimState:SetSkin(build_name, "wx78_drone_delivery")
+	inst.components.inventoryitem:ChangeImageName(inst:GetSkinName())
+end
+wx78_drone_delivery_item_clear_fn = function(inst)
+	inst.linked_skinname = nil
+	inst.AnimState:SetBuild("wx78_drone_delivery")
+	inst.components.inventoryitem:ChangeImageName()
+end
+
+
+wx78_drone_delivery_small_init_fn = function(inst, build_name)
+	inst.linked_skinname = build_name:gsub("wx78_dronedeliverysmall", "wx78_dronedeliverysmall_item")
+	if inst.components.placer == nil and not TheWorld.ismastersim then
+		return
+	end
+	inst.AnimState:SetSkin(build_name, "wx78_drone_delivery_small")
+end
+wx78_drone_delivery_small_clear_fn = function(inst)
+	inst.linked_skinname = nil
+	inst.AnimState:SetBuild("wx78_drone_delivery_small")
+end
+
+
+wx78_drone_delivery_small_item_init_fn = function(inst, build_name)
+	inst.linked_skinname = build_name
+	if not TheWorld.ismastersim then
+		return
+	end
+	inst.AnimState:SetSkin(build_name, "wx78_drone_delivery_small")
+	inst.components.inventoryitem:ChangeImageName(inst:GetSkinName())
+end
+wx78_drone_delivery_small_item_clear_fn = function(inst)
+	inst.linked_skinname = nil
+	inst.AnimState:SetBuild("wx78_drone_delivery_small")
+	inst.components.inventoryitem:ChangeImageName()
+end
+
+
+wx78_drone_zap_init_fn = function(inst, build_name)
+	inst.linked_skinname = build_name
+	if not TheWorld.ismastersim then
+		return
+	end
+	inst.AnimState:SetSkin(build_name, "wx78_drone_zap")
+	if inst.OnDroneZapSkinChanged then
+		inst:OnDroneZapSkinChanged(build_name)
+	end
+end
+wx78_drone_zap_clear_fn = function(inst)
+	inst.linked_skinname = nil
+	inst.AnimState:SetBuild("wx78_drone_zap")
+	if inst.OnDroneZapSkinChanged then
+		inst:OnDroneZapSkinChanged(nil)
+	end
+end
+wx78_drone_zap_remote_init_fn = wx78_drone_zap_init_fn
+wx78_drone_zap_remote_clear_fn = wx78_drone_zap_clear_fn
+
+
+wx78_shadowdrone_harvester_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "wx78_shadowdrone_harvester")
+end
+wx78_shadowdrone_harvester_clear_fn = function(inst)
+    basic_clear_fn(inst, "wx78_shadowdrone_harvester")
+end
+wx78_shadowdrone_debuffer_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "wx78_shadowdrone_debuffer")
+end
+wx78_shadowdrone_debuffer_clear_fn = function(inst)
+    basic_clear_fn(inst, "wx78_shadowdrone_debuffer")
+end
+
+
+wx78_moduleremover_init_fn = function(inst, build_name)
+	basic_init_fn(inst, build_name, "wx78_moduleremover")
+end
+wx78_moduleremover_clear_fn = function(inst)
+	basic_clear_fn(inst, "wx78_moduleremover")
+end
 
 portableblender_init_fn = function(inst, build_name)
     inst.linked_skinname = build_name
@@ -1588,6 +1728,59 @@ armor_lunarplant_husk_clear_fn = function(inst) basic_clear_fn(inst, "armor_luna
 wagdrone_rolling_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "wagdrone_rolling") end
 wagdrone_rolling_clear_fn = function(inst) basic_clear_fn(inst, "wagdrone_rolling") end
 
+thurible_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "thurible")
+    if inst._body then
+        inst._body.AnimState:SetSkin(build_name, "thurible")
+    end
+end
+thurible_clear_fn = function(inst)
+    basic_clear_fn(inst, "thurible")
+    if inst._body then
+        inst._body.AnimState:SetBuild("thurible")
+    end
+end
+
+voidclothhat_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "hat_voidcloth") end
+voidclothhat_clear_fn = function(inst) basic_clear_fn(inst, "hat_voidcloth") end
+
+armor_voidcloth_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "armor_voidcloth") end
+armor_voidcloth_clear_fn = function(inst) basic_clear_fn(inst, "armor_voidcloth") end
+
+armor_rocky_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "armor_rocky") end
+armor_rocky_clear_fn = function(inst) basic_clear_fn(inst, "armor_rocky") end
+
+bat_bosscorpsehat_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "hat_bat_bosscorpse") end
+bat_bosscorpsehat_clear_fn = function(inst) basic_clear_fn(inst, "hat_bat_bosscorpse") end
+
+king_cane_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "king_cane")
+    if inst.fx then
+        inst.fx.AnimState:OverrideItemSkinSymbol("swap_king_cane_art", build_name, "swap_king_cane_art", inst.GUID, "king_cane")
+        inst.fx.AnimState:OverrideItemSkinSymbol("king_cane01", build_name, "king_cane01", inst.GUID, "king_cane")
+    end
+    if inst.gem then
+        inst.components.inventoryitem:ChangeImageName(build_name .. "_" .. inst.gem)
+    else
+        inst.components.inventoryitem:ChangeImageName(build_name)
+    end
+end
+king_cane_clear_fn = function(inst)
+    basic_clear_fn(inst, "king_cane")
+    if inst.fx then
+        inst.fx.AnimState:ClearOverrideSymbol("swap_king_cane_art")
+        inst.fx.AnimState:ClearOverrideSymbol("king_cane01")
+    end
+    if inst.gem then
+        inst.components.inventoryitem:ChangeImageName("king_cane_" .. inst.gem)
+    else
+        inst.components.inventoryitem:ChangeImageName("king_cane")
+    end
+end
+
+queen_torch_init_fn = function(inst, build_name) basic_init_fn(inst, build_name, "queen_torch") end
+queen_torch_clear_fn = function(inst) basic_clear_fn(inst, "queen_torch") end
+
 --------------------------------------------------------------------------
 --[[ rabbithouse skin functions ]]
 --------------------------------------------------------------------------
@@ -1847,6 +2040,22 @@ end
 saddle_basic_clear_fn = function(inst)
     basic_clear_fn(inst, "saddle_basic" )
     inst.components.saddler:SetSwaps("saddle_basic", "swap_saddle")
+end
+saddle_race_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "saddle_race")
+    inst.components.saddler:SetSwaps(build_name, "swap_saddle", inst.GUID)
+end
+saddle_race_clear_fn = function(inst)
+    basic_clear_fn(inst, "saddle_race")
+    inst.components.saddler:SetSwaps("saddle_race", "swap_saddle")
+end
+saddle_war_init_fn = function(inst, build_name)
+    basic_init_fn(inst, build_name, "saddle_war")
+    inst.components.saddler:SetSwaps(build_name, "swap_saddle", inst.GUID)
+end
+saddle_war_clear_fn = function(inst)
+    basic_clear_fn(inst, "saddle_war")
+    inst.components.saddler:SetSwaps("saddle_war", "swap_saddle")
 end
 
 
@@ -2217,14 +2426,28 @@ function campfire_init_fn(inst, build_name, fxoffset)
     end
 
     inst.AnimState:SetSkin(build_name, "campfire")
-    if inst.components.burnable.fxchildren[1] ~= nil then
-        inst.components.burnable.fxchildren[1].Transform:SetPosition(fxoffset.x, fxoffset.y, fxoffset.z)
+    local firefxdata = inst.components.burnable.fxdata[1]
+    if firefxdata then
+        if fxoffset then
+            firefxdata.x = fxoffset.x
+            firefxdata.y = fxoffset.y
+            firefxdata.z = fxoffset.z
+        else
+            firefxdata.x = 0
+            firefxdata.y = 0
+            firefxdata.z = 0
+        end
+        inst.components.burnable:FixFX()
     end
 end
 function campfire_clear_fn(inst)
     inst.AnimState:SetBuild("campfire")
-    if inst.components.burnable.fxchildren[1] ~= nil then
-        inst.components.burnable.fxchildren[1].Transform:SetPosition(0, 0, 0)
+    local firefxdata = inst.components.burnable.fxdata[1]
+    if firefxdata then
+        firefxdata.x = 0
+        firefxdata.y = 0
+        firefxdata.z = 0
+        inst.components.burnable:FixFX()
     end
 end
 
@@ -2349,6 +2572,17 @@ function critter_bulbin_builder_clear_fn(inst)
     inst.linked_skinname = nil
 end
 
+function critter_eets_init_fn(inst, build_name)
+    basic_init_fn(inst, build_name, "eets_basic")
+end
+function critter_eets_clear_fn(inst)
+    -- No default build fallback.
+    inst.persists = false
+    inst:DoStaticTaskInTime(0, inst.Remove)
+end
+function critter_eets_builder_clear_fn(inst)
+    inst.linked_skinname = nil
+end
 
 --------------------------------------------------------------------------
 --[[ Mini Sign skin functions ]]
@@ -2926,7 +3160,7 @@ end
 --------------------------------------------------------------------------
 --[[ Cane skin functions ]]
 --------------------------------------------------------------------------
-local TRAIL_FLAGS = { "shadowtrail" }
+local TRAIL_FLAGS = { "shadowtrail", "canetrail" }
 local function cane_do_trail(inst)
     local owner = inst.components.inventoryitem:GetGrandOwner() or inst
     if not owner.entity:IsVisible() then
@@ -2944,18 +3178,42 @@ local function cane_do_trail(inst)
     local map = TheWorld.Map
     local offset = FindValidPositionByFan(
         math.random() * TWOPI,
-        (mounted and 1 or .5) + math.random() * .5,
+        (mounted and 1 or .5) + math.random() * .5, -- NOTES(JBK): Keep in sync with cane vfx radius checks. [CSTRC]
         4,
         function(offset)
             local pt = Vector3(x + offset.x, 0, z + offset.z)
             return map:IsPassableAtPoint(pt:Get())
                 and not map:IsPointNearHole(pt)
-                and #TheSim:FindEntities(pt.x, 0, pt.z, .7, TRAIL_FLAGS) <= 0
+                and #TheSim:FindEntities(pt.x, 0, pt.z, .7, nil, nil, TRAIL_FLAGS) <= 0
         end
     )
 
     if offset ~= nil then
-        SpawnPrefab(inst.trail_fx).Transform:SetPosition(x + offset.x, 0, z + offset.z)
+        local fx = SpawnPrefab(inst.trail_fx)
+        fx.Transform:SetPosition(x + offset.x, 0, z + offset.z)
+        if fx.SetOwnerAffinity then
+            local skilltreeowner = owner
+            if skilltreeowner.prefab == "wx78_backupbody_inventory" then
+                -- Hack to move the reference to the backupbody.
+                local parent = skilltreeowner.entity:GetParent()
+                if parent and parent.prefab == "wx78_backupbody" then
+                    skilltreeowner = parent
+                end
+            end
+            if skilltreeowner.wx78_classified then
+                skilltreeowner = skilltreeowner.wx78_classified:GetOwningPlayer() or skilltreeowner
+            end
+            if skilltreeowner.components.skilltreeupdater then
+                if skilltreeowner.components.skilltreeupdater:HasSkillTag("lunar_favor") then
+                    fx:SetOwnerAffinity("LUNAR")
+                elseif skilltreeowner.components.skilltreeupdater:HasSkillTag("shadow_favor") then
+                    fx:SetOwnerAffinity("SHADOW")
+                end
+            end
+        end
+        if fx.TrackOwnerAndCane then
+            fx:TrackOwnerAndCane(owner, inst)
+        end
     end
 end
 
@@ -3809,6 +4067,13 @@ function hermitcrab_teashop_clear_fn(inst)
     if inst.front then
         basic_clear_fn(inst.front, "hermitcrab_teashop")
     end
+end
+
+function wintersfeaststocking_init_fn(inst, build_name)
+    basic_init_fn(inst, build_name, "wintersfeaststocking")
+end
+function wintersfeaststocking_clear_fn(inst)
+    basic_clear_fn(inst, "wintersfeaststocking")
 end
 
 function CreatePrefabSkin(name, info)

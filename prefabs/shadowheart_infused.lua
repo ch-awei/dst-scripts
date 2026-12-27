@@ -1,3 +1,5 @@
+local WX78Common = require("prefabs/wx78_common")
+
 local assets =
 {
     Asset("ANIM", "anim/shadowheart_infused.zip"),
@@ -43,6 +45,12 @@ local function OnLanded(inst)
     local drownable = inst.components.drownable
     if drownable then
         drownable:CheckDrownable()
+    end
+end
+
+local function OnDroppedAsLoot(inst, data)
+    if data and data.dropper and data.dropper:HasTag("npcstalker") then
+        inst.sg:GoToState("stunned", GetRandomWithVariance(10, 1))
     end
 end
 
@@ -100,6 +108,8 @@ local function fn()
     inst:AddTag("canbetrapped")
     inst:AddTag("shadowheart")
 
+    MakeItemSocketable_Client(inst, SOCKETNAMES.SHADOW)
+
     inst.Transform:SetFourFaced()
 
     if not TheNet:IsDedicated() then
@@ -111,6 +121,9 @@ local function fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
+    WX78Common.MakeItemSocketable(inst)
+    inst.components.socketable:SetSocketQuality(SOCKETQUALITY.PERFECT)
 
     inst.scrapbook_anim = "scrapbook"
 
@@ -144,6 +157,7 @@ local function fn()
     inst:ListenForEvent("enterlimbo", inst.OnEntitySleep)
 
     inst:ListenForEvent("on_landed", OnLanded)
+	inst:ListenForEvent("on_loot_dropped", OnDroppedAsLoot)
 
     MakeHauntable(inst)
 

@@ -143,25 +143,13 @@ function FilterBar:AddSorter()
     return btn
 end
 
-local search_match = function( search, str )
-    search = search:gsub(" ", "")
-    str = str:gsub(" ", "")
 
-    --Simple find in strings for multi word search
-    if string.find( str, search, 1, true ) ~= nil then
-        return true
-    end
-    local sub_len = string.len(search)
 
-    if sub_len > 3 then
-        if do_search_subwords( search, str, sub_len, 1 ) then return true end
-
-        --Try again with 1 fewer character
-        if do_search_subwords( search, str, sub_len - 1, 1 ) then return true end
-    end
-
-    return false
-end
+local SKIN_NAME_REDIRECTS = {
+    -- NOTES(JBK): This is a hack for a discrepency between itemdefs and what the game has for the prefab naming.
+    -- Instead of adjusting the game the itemdef should be changed but it is too late for that now.
+    wx78_drone_delivery_small = "wx78_drone_delivery",
+}
 
 function FilterBar:AddSearch( thin )
     self.thin_mode = thin
@@ -223,7 +211,7 @@ function FilterBar:AddSearch( thin )
 
         local base_prefab = GetSkinData(item_key).base_prefab
         if base_prefab ~= nil then
-            if search_match( search_str, string.upper(STRINGS.NAMES[string.upper(base_prefab)]) ) then
+            if search_match( search_str, string.upper(STRINGS.NAMES[string.upper(SKIN_NAME_REDIRECTS[base_prefab] or base_prefab)]) ) then
                 return true
             end
         end

@@ -2207,6 +2207,21 @@ local function Scrapbook_IsOnCraftingFilter(filter, entry)
     return table.contains(CRAFTING_FILTERS[string.upper(filter)].recipes, entry)
 end
 
+local IS_A_DRONE =
+{
+    wx78_scanner = true,
+    wx78_scanner_item = true,
+    wx78_drone_scout = true,
+    wx78_drone_delivery = true,
+    wx78_drone_delivery_small = true,
+    wx78_drone_zap = true,
+    wx78_drone_zap_remote = true,
+    wx78_shadowdrone_debuffer = true,
+    wx78_shadowdrone_harvester = true,
+    wagdrone_rolling = true,
+    wagdrone_flying = true,
+}
+
 local function Scrapbook_DefineSubCategory(t)
     local subcat = nil
 
@@ -2240,12 +2255,18 @@ local function Scrapbook_DefineSubCategory(t)
         subcat = "oceanfish"
     elseif t:HasTag("wagstafftool") then
         subcat = "wagstafftool"
+    elseif t:HasAnyTag("trap", "mine") then
+        subcat = "trap"
     elseif t:HasTag("pocketwatch") then
         subcat = "pocketwatch"
     elseif t:HasTag("groundtile") then
         subcat = "turf"
     elseif t:HasTag("backpack") then
         subcat = "backpack"
+    elseif t.components.upgrademodule then -- has to be above container
+        subcat = "upgrademodule"
+    elseif IS_A_DRONE[t.prefab] then
+        subcat = "drone"
     elseif t:HasTag("chest") or Scrapbook_IsOnCraftingFilter("CONTAINERS", t.prefab) then
         subcat = "container"
     elseif t:HasTag("battlesong") then
@@ -2254,7 +2275,10 @@ local function Scrapbook_DefineSubCategory(t)
         subcat = "elixer"
     elseif t:HasTag("farm_plant") then
         subcat = "farmplant"
-	elseif t.components.tool then
+    elseif Scrapbook_IsOnCraftingFilter("RIDING", t.prefab) or t.components.saddler or t:HasTag("bell") then
+        subcat = "riding"
+	elseif (t.components.tool or Scrapbook_IsOnCraftingFilter("TOOLS", t.prefab))
+        and not t:HasAnyTag("structure", "hat") then
         subcat = "tool"
 	elseif t.components.weapon then
         subcat = "weapon"
@@ -2284,7 +2308,7 @@ local function Scrapbook_DefineSubCategory(t)
         subcat = "craftingstation"
     elseif t:HasAnyTag("brightmare", "brightmare_gestalt", "brightmareboss") then
         subcat = "gestalt"
-    elseif t:HasAnyTag("shadow", "shadowminion", "shadowchesspiece", "stalker", "stalkerminion", "shadowthrall", "shadowhand") then
+	elseif t:HasAnyTag("shadow", "shadowminion", "shadowchesspiece", "stalker", "stalkerminion", "shadowthrall", "shadowhand", "shadowboss") then
         subcat = "shadow"
     elseif t:HasTag("book") then
         subcat = "book"
@@ -2292,8 +2316,6 @@ local function Scrapbook_DefineSubCategory(t)
         subcat = "ornament"
     elseif string.find(t.prefab, "trinket") then
         subcat = "trinket"
-    elseif t.components.upgrademodule then
-        subcat = "upgrademodule"
     elseif t:HasTag("halloween_ornament") then
         subcat = "halloweenornament"
     elseif t:HasTag("spider") then
@@ -2304,8 +2326,6 @@ local function Scrapbook_DefineSubCategory(t)
         subcat = "tree"
     elseif (t.prefab:find("atrium_")) and not table.contains({"atrium_key"}, t.prefab) then
         subcat = "atrium"
-    elseif Scrapbook_IsOnCraftingFilter("RIDING", t.prefab) or t.components.saddler or t:HasTag("bell") then
-        subcat = "riding"
     elseif Scrapbook_IsOnCraftingFilter("SEAFARING", t.prefab) or
            Scrapbook_IsOnCraftingFilter("SEAFARING", t.prefab.."_item") or
            Scrapbook_IsOnCraftingFilter("SEAFARING", t.prefab.."_kit")
@@ -2550,6 +2570,8 @@ end
 local SCRAPBOOK_IGNORE_UNLOCKABILITY =
 {
     worm_boss = true,
+    worm_boss_shadow = true,
+    wx78_backupbody_inventory = true,
 }
 
 local SKIP_SPECIALINFO_CHECK =
@@ -2980,14 +3002,22 @@ function d_createscrapbookdata(print_missing_icons)
         if t.components.finiteuses  then
             -- FIXME(JBK): This is a bad assumption for tools that have multiple uses with different use rates but will fix up most cases.
             local count = 0
-            for _ in pairs(t.components.finiteuses.consumption) do
-                count = count + 1
+            for action in pairs(t.components.finiteuses.consumption) do
+                if action ~= ACTIONS.REMOVELUNARBUILDUP and action ~= ACTIONS.TERRAFORM_REMOVE then
+                    count = count + 1
+                end
             end
 
             local rate = 1
             if count == 1 then -- Only apply the modifier for if there is one consumer type.
-                local k, v = next(t.components.finiteuses.consumption)
-                rate = v
+                local k, v
+                while true do
+                    k, v = next(t.components.finiteuses.consumption)
+                    if k ~= ACTIONS.REMOVELUNARBUILDUP and k ~= ACTIONS.TERRAFORM_REMOVE then
+                        rate = v
+                        break
+                    end
+                end
             end
 
             for _, cmpname in ipairs(scrapbook_finiteuses_useamount_modifiers) do
@@ -3348,7 +3378,7 @@ function d_createscrapbookdata(print_missing_icons)
         -----------------------------::   OBSTACLE FLOATER   ::------------------------------
 
         local _floater = t.components.floater
-        if _floater ~= nil and _floater.bob_percent == 0 then
+        if _floater ~= nil and _floater.bob_percent == 0 and not t.projectiledelay--[[to exclude king_cane]] then
             AddInfo( "floater", {_floater.size, _floater.vert_offset or 0, _floater.xscale, _floater.yscale} )
         end
 
@@ -4354,15 +4384,117 @@ function d_activatearchives()
     end
 end
 
-function d_vaultroom(id)
-	local center
-	for i, v in ipairs(TheSim:FindEntities(0, 0, 0, 9001, { "CLASSIFIED" })) do
-		if v.components.vaultroom then
-			v.components.vaultroom:UnloadRoom()
-			v.components.vaultroom:LoadRoom(id)
-			break
-		end
-	end
+local function PrintVirtualRoomUsage(name)
+    print(string.format("Usage: %s(\"roomsetname\")", name))
+    print("Bad roomsetname. Valid roomsetnames:")
+    for name, _ in orderedPairs(VIRTUALROOMS) do
+        print(name)
+    end
+end
+function d_virtualroom_iterateroom(roomsetname)
+    local virtualroomset = TheWorld.components.virtualroommanager.virtualroomsets[roomsetname]
+    if not virtualroomset then
+        PrintVirtualRoomUsage("d_virtualroom_iterateroom")
+        return
+    end
+    local index = virtualroomset.currentroomindex + 1
+    if index > virtualroomset.numberrooms then
+        index = 0
+    end
+    virtualroomset:SetRoom(index)
+end
+
+function d_virtualroom_setroom(roomsetname, roomnameorroomindex)
+    local virtualroomset = TheWorld.components.virtualroommanager.virtualroomsets[roomsetname]
+    if not virtualroomset then
+        PrintVirtualRoomUsage("d_virtualroom_setroom")
+        return
+    end
+    virtualroomset:SetRoom(roomnameorroomindex or 0)
+end
+
+function d_virtualroom_hotreloadroom(roomsetname)
+    local virtualroomset = TheWorld.components.virtualroommanager.virtualroomsets[roomsetname]
+    if not virtualroomset then
+        PrintVirtualRoomUsage("d_virtualroom_hotreloadroom")
+        return
+    end
+    local roomname = virtualroomset:GetCurrentRoomName()
+    virtualroomset:HideRoom(true)
+    virtualroomset:LoadRoom(roomname)
+end
+
+local function createvirtualroomcontroller(roomsetname, defs)
+    local inst = CreateEntity()
+
+    inst:AddTag("CLASSIFIED")
+    --[[Non-networked entity]]
+
+    inst.entity:AddTransform()
+
+    inst.persists = false
+
+    local virtualroomset = inst:AddComponent("virtualroomset")
+    virtualroomset:DeclareVirtualRoomSetName(roomsetname)
+    virtualroomset:SetRoomDefinitions(defs) -- Do last.
+    return inst
+end
+
+function d_virtualroom_test_newroomset(roomsetname, defs, bb)
+    roomsetname = string.upper(roomsetname)
+    local virtualroomset = TheWorld.components.virtualroommanager.virtualroomsets[roomsetname]
+    if virtualroomset then
+        print("That roomsetname already exists, please pick another.")
+        return
+    end
+    if not defs then
+        defs = require("prefabs/vaultroom_defs")
+        bb = shallowcopy(VIRTUALROOM_BOUNDINGBOXES["VAULT"])
+    end
+    if not bb then
+        print("Missing a bounding box for this.")
+        return
+    end
+    VIRTUALROOMS[roomsetname] = roomsetname
+    VIRTUALROOM_BOUNDINGBOXES[roomsetname] = bb
+    local x, y, z = TheInput:GetWorldPosition():Get()
+    local virtualroomcontroller = createvirtualroomcontroller(roomsetname, defs)
+    local cx, cy, cz = TheWorld.Map:GetTileCenterPoint(x, y, z)
+    virtualroomcontroller.Transform:SetPosition(cx, cy, cz)
+end
+
+function d_virtualroom_printtilelayouts(roomsetname)
+    local virtualroomset = TheWorld.components.virtualroommanager.virtualroomsets[roomsetname]
+    if not virtualroomset then
+        PrintVirtualRoomUsage("d_virtualroom_printtilelayouts")
+        return
+    end
+    virtualroomset.floortilesbatch = shallowcopy(virtualroomset.originalfloortiles)
+    virtualroomset:DebugPrintBatch(VIRTUALROOMLOBBY)
+    for roomindex = 1, virtualroomset.numberrooms do
+        local roomname = virtualroomset.rooms[roomindex].roomname
+        virtualroomset.floortilesbatch = shallowcopy(virtualroomset.defs.defaultfloortiles or virtualroomset.originalfloortiles)
+        local layout = virtualroomset.defs.layouts[roomname]
+        if layout.ApplyFloorTiles then
+            layout.ApplyFloorTiles(virtualroomset.inst, virtualroomset)
+        end
+        virtualroomset:DebugPrintBatch(roomname)
+    end
+    virtualroomset.floortilesbatch = nil
+end
+
+function d_vaultcompasspathing()
+    local virtualroomset = TheWorld.components.virtualroommanager:GetVirtualRoomSet(VIRTUALROOMSETS.VAULT)
+    if virtualroomset then
+        for i = 1, virtualroomset.numberrooms do
+            local virtualroom = virtualroomset.rooms[i]
+            if virtualroom then
+                local roomname = virtualroom.roomname
+                local direction = virtualroomset:GetClosestDirectionFromRoomToRoom(roomname, "key1")
+                print(roomname, VIRTUALROOMDIRECTIONS_INDEX[direction] or "?")
+            end
+        end
+    end
 end
 
 function d_spawnvaultactors()
@@ -4449,5 +4581,777 @@ function d_getmigrationpopulation(migrator_type)
     local migrationpopulations = TheWorld.components.migrationmanager:Debug_GetMigrationPopulations()
     if migrationpopulations[migrator_type] then
         return migrationpopulations[migrator_type].populations
+    end
+end
+
+function d_hidehovertext()
+	local controls = ThePlayer and ThePlayer.HUD and ThePlayer.HUD.controls
+	local hover = controls and controls.hover
+	if hover then
+		hover.forcehide = true
+		hover:Hide()
+
+		--in case we are unforcehidden, like coming out of mapscreen
+		if not hover._d_forcehide then
+			hover._d_forcehide = true
+			local _onshow = hover.OnShow
+			hover.OnShow = function(hover)
+				_onshow(hover)
+				hover.forcehide = true
+				hover:Hide()
+			end
+		end
+	end
+	if controls then
+		if controls.playeractionhint then
+			controls.playeractionhint.text:Hide()
+		end
+		if controls.playeractionhint_itemhighlight then
+			controls.playeractionhint_itemhighlight.text:Hide()
+		end
+		if controls.attackhint then
+			controls.attackhint.text:Hide()
+		end
+		if controls.groundactionhint then
+			controls.groundactionhint.text:Hide()
+		end
+	end
+end
+
+function d_notalking()
+	for _, v in ipairs(AllPlayers) do
+		v.components.talker:IgnoreAll("d_notalking")
+	end
+end
+
+----------------------------------------------------------------------------------------------------------------------
+-- Scan Layout Tool
+-- Interactive area scanner that exports Tiled .tmx files.
+--
+-- Usage:
+--   d_scanlayout() - Enter selection mode. Click to set corners.
+----------------------------------------------------------------------------------------------------------------------
+
+local _scanlayout_state = nil
+local _scanlayout_tile_to_gid = nil
+
+local SCANLAYOUT_HIGHLIGHT = {0.1, 0.1, 1, 0}
+local SCANLAYOUT_IGNORE_TAGS = { "locomotor", "NOCLICK", "FX", "DECOR", "placer" }
+local SCANLAYOUT_SAVE_DIR = ""
+
+local GRID_NEIGHBORS = {
+    {dx = -1, dz =  0, dir = "s"},
+    {dx =  1, dz =  0, dir = "n"},
+    {dx =  0, dz = -1, dir = "e"},
+    {dx =  0, dz =  1, dir = "w"},
+}
+local GRID_OPPOSITE = { n = "s", s = "n", e = "w", w = "e" }
+
+local function _grid_update_art_at_coords(inst, tx, tz)
+    local placer = inst.outline_grid:GetDataAtPoint(tx, tz)
+
+    for _, n in ipairs(GRID_NEIGHBORS) do
+        local nplacer = inst.outline_grid:GetDataAtPoint(tx + n.dx, tz + n.dz)
+    
+        if nplacer ~= nil then
+            if placer ~= nil then
+                placer.AnimState:Hide(n.dir)
+            else
+                nplacer.AnimState:Show(GRID_OPPOSITE[n.dir])
+            end
+        end
+    end
+end
+
+local function _grid_place(inst, tx, tz)
+    local index = inst.outline_grid:GetIndex(tx, tz)
+
+    if inst.outline_grid:GetDataAtIndex(index) then
+        return
+    end
+
+    local placer = SpawnPrefab("gridplacer")
+    placer.Transform:SetPosition(TheWorld.Map:GetTileCenterPoint(tx, tz))
+
+    inst.outline_grid:SetDataAtIndex(index, placer)
+    _grid_update_art_at_coords(inst, tx, tz)
+end
+
+local function _grid_remove(inst, tx, tz)
+    local index = inst.outline_grid:GetIndex(tx, tz)
+    local placer = inst.outline_grid:GetDataAtIndex(index)
+
+    if placer == nil then
+        return
+    end
+
+    placer:Remove()
+    inst.outline_grid:SetDataAtIndex(index, nil)
+    _grid_update_art_at_coords(inst, tx, tz)
+end
+
+local function _grid_highlight(inst)
+    for index in pairs(inst.outline_grid.grid) do
+        inst.outline_grid:GetDataAtIndex(index).AnimState:SetMultColour(0.5, 0.5, 1, 1)
+    end
+end
+
+local function _grid_on_remove(inst)
+    for index in pairs(inst.outline_grid.grid) do
+        inst.outline_grid:GetDataAtIndex(index):Remove()
+    end
+
+    inst.outline_grid = nil
+end
+
+local function _create_grid_group_outline()
+    local inst = CreateEntity()
+
+    inst.entity:AddTransform()
+    inst.entity:SetCanSleep(false)
+
+    inst:AddTag("NOCLICK")
+    inst:AddTag("placer")
+
+    inst.persists = false
+
+    inst.outline_grid = DataGrid(TheWorld.Map:GetSize())
+
+    inst.OnRemoveEntity = _grid_on_remove
+
+    inst.PlaceGrid = _grid_place
+    inst.RemoveGrid = _grid_remove
+    inst.Highlight = _grid_highlight
+
+    return inst
+end
+
+local function _scanlayout_get_ground_types()
+    return require("map/static_layout").GROUND_TYPES
+end
+
+local function _scanlayout_get_tile_to_gid()
+    if not _scanlayout_tile_to_gid then
+        _scanlayout_tile_to_gid = {}
+        for gid, tile_id in ipairs(_scanlayout_get_ground_types()) do
+            if tile_id ~= nil then
+                _scanlayout_tile_to_gid[tile_id] = gid
+            end
+        end
+    end
+    return _scanlayout_tile_to_gid
+end
+
+local function _scanlayout_is_scannable(ent)
+    return ent.prefab and ent ~= ThePlayer and not ent:HasAnyTag(SCANLAYOUT_IGNORE_TAGS)
+end
+
+local function _scanlayout_collect_entities(bounds)
+    local map = TheWorld.Map
+    local seen = {}
+    local entities = {}
+
+    for gx = bounds.min_tx, bounds.max_tx do
+        for gz = bounds.min_tz, bounds.max_tz do
+            local cx, _, cz = map:GetTileCenterPoint(gx, gz)
+            for _, ent in ipairs(map:GetEntitiesOnTileAtPoint(cx, 0, cz)) do
+                if not seen[ent.GUID] and _scanlayout_is_scannable(ent) then
+                    seen[ent.GUID] = true
+                    entities[#entities + 1] = ent
+                end
+            end
+        end
+    end
+
+    return entities
+end
+
+local function _scanlayout_unhighlight_ents(state)
+    if not state.highlighted then
+        return
+    end
+
+    for _, ent in pairs(state.highlighted) do
+        if ent:IsValid() and ent.AnimState then
+            ent.AnimState:SetAddColour(0, 0, 0, 0)
+        end
+    end
+
+    state.highlighted = {}
+end
+
+local function _scanlayout_highlight_area(state)
+    _scanlayout_unhighlight_ents(state)
+
+    if not state.bounds then
+        return
+    end
+
+    state.highlighted = {}
+
+    for _, ent in ipairs(_scanlayout_collect_entities(state.bounds)) do
+        state.highlighted[ent.GUID] = ent
+        if ent.AnimState then
+            ent.AnimState:SetAddColour(unpack(SCANLAYOUT_HIGHLIGHT))
+        end
+    end
+end
+
+local function _scanlayout_rebuild_outline(state, min_tx, min_tz, max_tx, max_tz, highlight)
+    if state.outline then
+        state.outline:Remove()
+    end
+
+    state.outline = _create_grid_group_outline()
+
+    state.bounds = {
+        min_tx = min_tx, max_tx = max_tx,
+        min_tz = min_tz, max_tz = max_tz,
+        tiles_w = max_tx - min_tx + 1,
+        tiles_h = max_tz - min_tz + 1,
+    }
+
+    for x = min_tx, max_tx do
+        for z = min_tz, max_tz do
+            state.outline:PlaceGrid(x, z)
+        end
+    end
+
+    if highlight then
+        state.outline:Highlight()
+    end
+end
+
+local function _scanlayout_square_bounds(c1_tx, c1_tz, tx, tz)
+    local dx = tx - c1_tx
+    local dz = tz - c1_tz
+    local side = math.max(math.abs(dx), math.abs(dz))
+    local end_tx = c1_tx + side * (dx >= 0 and 1 or -1)
+    local end_tz = c1_tz + side * (dz >= 0 and 1 or -1)
+
+    return math.min(c1_tx, end_tx), math.min(c1_tz, end_tz),
+           math.max(c1_tx, end_tx), math.max(c1_tz, end_tz)
+end
+
+local function _scanlayout_stop_handlers(state)
+    if state.update_task then
+        state.update_task:Cancel()
+        state.update_task = nil
+    end
+
+    ThePlayer.components.playeractionpicker.rightclickoverride = nil
+end
+
+local function _scanlayout_build_tmx(tmx_w, tmx_h, tile_data, objects)
+    local lines = {
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        string.format('<map version="1.0" orientation="orthogonal" width="%d" height="%d" tilewidth="16" tileheight="16">', tmx_w, tmx_h),
+        ' <tileset firstgid="1" name="tiles" tilewidth="64" tileheight="64">',
+        '  <image source="../../../tools/tiled/dont_starve/tiles.png" width="512" height="1024"/>',
+        ' </tileset>',
+        string.format(' <layer name="BG_TILES" width="%d" height="%d">', tmx_w, tmx_h),
+        '  <data encoding="csv">',
+    }
+
+    for row = 0, tmx_h - 1 do
+        local row_vals = {}
+        for col = 0, tmx_w - 1 do
+            row_vals[#row_vals + 1] = tostring(tile_data[row * tmx_w + col + 1])
+        end
+        local line = table.concat(row_vals, ",")
+        if row < tmx_h - 1 then
+            line = line .. ","
+        end
+        lines[#lines + 1] = line
+    end
+
+    lines[#lines + 1] = '  </data>'
+    lines[#lines + 1] = ' </layer>'
+    lines[#lines + 1] = string.format(' <objectgroup name="FG_OBJECTS" width="%d" height="%d">', tmx_w, tmx_h)
+
+    for _, obj in ipairs(objects) do
+        lines[#lines + 1] = string.format('  <object type="%s" x="%d" y="%d"/>', obj.type, obj.x, obj.y)
+    end
+
+    lines[#lines + 1] = ' </objectgroup>'
+    lines[#lines + 1] = '</map>'
+
+    return table.concat(lines, "\n")
+end
+
+local function _scanlayout_show_export_popup()
+    local Screen = require "widgets/screen"
+    local Widget = require "widgets/widget"
+    local Image = require "widgets/image"
+    local TextEdit = require "widgets/textedit"
+    local Text = require "widgets/text"
+    local TEMPLATES = require "widgets/redux/templates"
+
+    local PANEL_W = 480
+    local PANEL_H = 230
+
+    local ScanLayoutExportScreen = Class(Screen, function(self)
+        Screen._ctor(self, "ScanLayoutExportScreen")
+
+        -- Darken background
+        self.black = self:AddChild(Image("images/global.xml", "square.tex"))
+        self.black:SetVRegPoint(ANCHOR_MIDDLE)
+        self.black:SetHRegPoint(ANCHOR_MIDDLE)
+        self.black:SetVAnchor(ANCHOR_MIDDLE)
+        self.black:SetHAnchor(ANCHOR_MIDDLE)
+        self.black:SetScaleMode(SCALEMODE_FILLSCREEN)
+        self.black:SetTint(0, 0, 0, .75)
+
+        self.proot = self:AddChild(Widget("ROOT"))
+        self.proot:SetVAnchor(ANCHOR_MIDDLE)
+        self.proot:SetHAnchor(ANCHOR_MIDDLE)
+        self.proot:SetPosition(0, 0, 0)
+        self.proot:SetScaleMode(SCALEMODE_PROPORTIONAL)
+
+        self.bg = self.proot:AddChild(Image(CRAFTING_ATLAS, "backing.tex"))
+        self.bg:SetVRegPoint(ANCHOR_MIDDLE)
+        self.bg:SetHRegPoint(ANCHOR_MIDDLE)
+        self.bg:ScaleToSize(PANEL_W, PANEL_H)
+        self.bg:SetTint(1, 1, 1, 0.95)
+
+        self.border_top = self.proot:AddChild(Image(CRAFTING_ATLAS, "top.tex"))
+        self.border_top:SetPosition(0, PANEL_H / 2, 0)
+        self.border_top:ScaleToSize(PANEL_W + 6, 10)
+
+        self.border_bottom = self.proot:AddChild(Image(CRAFTING_ATLAS, "bottom.tex"))
+        self.border_bottom:SetPosition(0, -PANEL_H / 2, 0)
+        self.border_bottom:ScaleToSize(PANEL_W + 6, 10)
+
+        self.border_left = self.proot:AddChild(Image(CRAFTING_ATLAS, "side.tex"))
+        self.border_left:SetPosition(-PANEL_W / 2, 0, 0)
+        self.border_left:ScaleToSize(6, PANEL_H)
+
+        self.border_right = self.proot:AddChild(Image(CRAFTING_ATLAS, "side.tex"))
+        self.border_right:SetPosition(PANEL_W / 2, 0, 0)
+        self.border_right:ScaleToSize(6, PANEL_H)
+
+        self.divider = self.proot:AddChild(Image(CRAFTING_ATLAS, "horizontal_bar.tex"))
+        self.divider:SetPosition(0, 52, 0)
+        self.divider:ScaleToSize(PANEL_W - 20, 3)
+        self.divider:SetTint(1, 1, 1, 0.5)
+
+        -- Title
+        self.title = self.proot:AddChild(Text(CHATFONT, 38))
+        self.title:SetPosition(0, 75, 0)
+        self.title:SetColour(215/255, 210/255, 157/255, 1)
+        self.title:SetString("Export Selection")
+
+        -- Path label
+        self.path_label = self.proot:AddChild(Text(CHATFONT, 18))
+        self.path_label:SetPosition(0, 38, 0)
+        self.path_label:SetColour(0.6, 0.6, 0.5, 1)
+        self.path_label:SetString("Saving to: " .. SCANLAYOUT_SAVE_DIR)
+
+        local edit_width = 380
+        local edit_height = 40
+
+        self.edit_bg = self.proot:AddChild(Image("images/global_redux.xml", "textbox3_gold_normal.tex"))
+        self.edit_bg:SetPosition(0, -5, 0)
+        self.edit_bg:ScaleToSize(edit_width + 20, edit_height)
+
+        self.name_edit = self.proot:AddChild(TextEdit(CHATFONT, 22, "", {.1, .1, .1, 1}))
+        self.name_edit:SetPosition(0, -5, 0)
+        self.name_edit:SetRegionSize(edit_width - 10, edit_height)
+        self.name_edit:SetHAlign(ANCHOR_LEFT)
+        self.name_edit:SetFocusedImage(self.edit_bg, "images/global_redux.xml", "textbox3_gold_normal.tex", "textbox3_gold_hover.tex", "textbox3_gold_focus.tex")
+        self.name_edit:SetTextLengthLimit(128)
+        self.name_edit:SetIdleTextColour(.1, .1, .1, 1)
+        self.name_edit:SetEditTextColour(.1, .1, .1, 1)
+        self.name_edit:SetForceEdit(true)
+        self.name_edit:SetString("")
+        self.name_edit.OnTextEntered = function() self:DoExport() end
+
+        local btn_w, btn_h = 170, 45
+
+        self.save_btn = self.proot:AddChild(TEMPLATES.StandardButton(function() self:DoExport() end, "Save", {btn_w, btn_h}))
+        self.save_btn:SetPosition(-95, -60, 0)
+
+        self.cancel_btn = self.proot:AddChild(TEMPLATES.StandardButton(function() self:Close() end, "Cancel", {btn_w, btn_h}))
+        self.cancel_btn:SetPosition(95, -60, 0)
+
+        self.default_focus = self.name_edit
+    end)
+
+    function ScanLayoutExportScreen:OnBecomeActive()
+        ScanLayoutExportScreen._base.OnBecomeActive(self)
+        self.name_edit:SetFocus()
+        self.name_edit:SetEditing(true)
+    end
+
+    function ScanLayoutExportScreen:OnRawKey(key, down)
+        if ScanLayoutExportScreen._base.OnRawKey(self, key, down) then return true end
+        return false
+    end
+
+    function ScanLayoutExportScreen:OnControl(control, down)
+        if ScanLayoutExportScreen._base.OnControl(self, control, down) then return true end
+        if control == CONTROL_CANCEL and not down then
+            self:Close()
+            return true
+        end
+    end
+
+    function ScanLayoutExportScreen:DoExport()
+        d_scanlayout_export(self.name_edit:GetString())
+        self:Close()
+    end
+
+    function ScanLayoutExportScreen:Close()
+        TheInput:EnableDebugToggle(true)
+
+        d_scanlayout_clear()
+
+        TheFrontEnd:PopScreen(self)
+    end
+
+    TheInput:EnableDebugToggle(false)
+    TheFrontEnd:PushScreen(ScanLayoutExportScreen())
+end
+
+function d_scanlayout_clear()
+    if not _scanlayout_state then
+        return
+    end
+
+    _scanlayout_stop_handlers(_scanlayout_state)
+    _scanlayout_unhighlight_ents(_scanlayout_state)
+
+    if _scanlayout_state.outline then
+        _scanlayout_state.outline:Remove()
+    end
+
+    _scanlayout_state = nil
+end
+
+function d_scanlayout()
+    -- If already selecting, cancel
+    if _scanlayout_state and not _scanlayout_state.done then
+        d_scanlayout_clear()
+        print("ScanLayout: Cancelled.")
+        return
+    end
+
+    d_scanlayout_clear()
+
+    local state = {
+        phase = "pick_first",   -- pick_first -> pick_second -> done
+        corner1 = nil,
+        last_tx = nil,
+        last_tz = nil,
+        outline = nil,
+        bounds = nil,
+        highlighted = {},
+        done = false,
+    }
+    _scanlayout_state = state
+
+    local map = TheWorld.Map
+
+    state.update_task = TheWorld:DoPeriodicTask(0, function()
+        if state.done then
+            return
+        end
+
+        local pos = TheInput:GetWorldPosition()
+        local tx, tz = map:GetTileCoordsAtPoint(pos:Get())
+        if tx == state.last_tx and tz == state.last_tz then return end
+        state.last_tx, state.last_tz = tx, tz
+
+        if state.phase == "pick_first" then
+            _scanlayout_rebuild_outline(state, tx, tz, tx, tz)
+        elseif state.phase == "pick_second" then
+            local c1 = state.corner1
+            local min_tx, min_tz, max_tx, max_tz = _scanlayout_square_bounds(c1.tx, c1.tz, tx, tz)
+            _scanlayout_unhighlight_ents(state)
+            _scanlayout_rebuild_outline(state, min_tx, min_tz, max_tx, max_tz)
+            _scanlayout_highlight_area(state)
+        end
+    end)
+
+    local ap = ThePlayer.components.playeractionpicker
+
+    local scanlayout_action = Action({}, 0, true)
+    scanlayout_action.id = "SCANLAYOUT"
+    scanlayout_action.instant = true
+    scanlayout_action.stroverridefn = function()
+        return state.phase == "pick_first" and "Start Selection" or "End Selection"
+    end
+    scanlayout_action.fn = function(act)
+        if state.done then return true end
+
+        local pos = act:GetActionPoint() or TheInput:GetWorldPosition()
+        local tx, tz = map:GetTileCoordsAtPoint(pos:Get())
+
+        if state.phase == "pick_first" then
+            state.corner1 = {tx = tx, tz = tz}
+            state.phase = "pick_second"
+
+        elseif state.phase == "pick_second" then
+            local c1 = state.corner1
+            local min_tx, min_tz, max_tx, max_tz = _scanlayout_square_bounds(c1.tx, c1.tz, tx, tz)
+
+            _scanlayout_stop_handlers(state)
+            _scanlayout_rebuild_outline(state, min_tx, min_tz, max_tx, max_tz, true)
+            _scanlayout_highlight_area(state)
+
+            state.done = true
+            print(string.format("ScanLayout: %dx%d area selected.", state.bounds.tiles_w, state.bounds.tiles_h))
+            _scanlayout_show_export_popup()
+        end
+        return true
+    end
+
+    ap.rightclickoverride = function(inst, target, position)
+        if not state.done then
+            return { BufferedAction(inst, nil, scanlayout_action, nil, position) }
+        end
+
+        return {}
+    end
+end
+
+function d_scanlayout_export(filename)
+    if not _scanlayout_state or not _scanlayout_state.bounds then
+        print("ScanLayout: No area selected. Run d_scanlayout() first.")
+        return
+    end
+
+    filename = filename or "scanlayout_export"
+
+    local map = TheWorld.Map
+    local b = _scanlayout_state.bounds
+    local tilefactor = TILE_SCALE
+    local tile_to_gid = _scanlayout_get_tile_to_gid()
+
+    local tmx_w = b.tiles_w * tilefactor
+    local tmx_h = b.tiles_h * tilefactor
+
+    -- Build tile layer data
+    local tile_data = {}
+    for i = 1, tmx_w * tmx_h do
+        tile_data[i] = 0
+    end
+
+    for row = 0, b.tiles_h - 1 do
+        for col = 0, b.tiles_w - 1 do
+            local tile_type = map:GetTile(b.min_tx + col, b.min_tz + row)
+            local gid = tile_to_gid[tile_type] or 0
+            local tmx_row = row * tilefactor + (tilefactor - 1)
+            local tmx_col = col * tilefactor
+            tile_data[tmx_row * tmx_w + tmx_col + 1] = gid
+        end
+    end
+
+    -- Compute world-to-TMX coordinate transform
+    local left_wx, _, left_wz = map:GetTileCenterPoint(b.min_tx, b.min_tz)
+    local right_wx, _, right_wz = map:GetTileCenterPoint(b.max_tx, b.max_tz)
+    local center_x = (left_wx + right_wx) / 2
+    local center_z = (left_wz + right_wz) / 2
+    local tmx_center_px = tmx_w * 16 / 2
+    local tmx_center_py = tmx_h * 16 / 2
+
+    -- Collect entity objects
+    local objects = {}
+    for _, ent in ipairs(_scanlayout_collect_entities(b)) do
+        local wx, _, wz = ent.Transform:GetWorldPosition()
+        objects[#objects + 1] = {
+            type = ent.prefab,
+            x = math.floor((wx - center_x) / TILE_SCALE * 64 + tmx_center_px + 0.5),
+            y = math.floor((wz - center_z) / TILE_SCALE * 64 + tmx_center_py + 0.5),
+        }
+    end
+
+    -- Write TMX file
+    local save_path = SCANLAYOUT_SAVE_DIR .. filename .. ".tmx"
+    local f = io.open(save_path, "w")
+    if f then
+        f:write(_scanlayout_build_tmx(tmx_w, tmx_h, tile_data, objects))
+        f:close()
+        print(string.format("ScanLayout: Exported to '%s'", save_path))
+    else
+        print(string.format("ScanLayout: Failed to write '%s'", save_path))
+    end
+
+    return save_path
+end
+
+local TrapFumaroleUtil = require("prefabs/trap_fumarole_util")
+function d_spawnfumarolehash()
+    local inst = CreateEntity()
+    --[[Non-networked entity]]
+    inst.entity:SetCanSleep(false)
+    inst.persists = false
+
+    inst.entity:AddTransform()
+    inst.entity:AddAnimState()
+
+    inst:AddTag("CLASSIFIED")
+    inst:AddTag("NOCLICK")
+
+    inst.AnimState:SetBank("trap_fumarole_ground_fx")
+    inst.AnimState:SetBuild("trap_fumarole_ground_fx")
+    inst.AnimState:PlayAnimation("ember"..math.random(4).."_ground")
+    inst.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+	inst.AnimState:SetLayer(LAYER_BACKGROUND)
+	inst.AnimState:SetSortOrder(0)
+
+    inst.Transform:SetPosition(TrapFumaroleUtil.GetTrapCenterPoint(TheInput:GetWorldPosition():Get()))
+
+    return inst
+end
+
+function d_golfteleport()
+    local inst = c_sel()
+    if not inst or not EntityScript.is_instance(inst) then
+        print("d_golfteleport needs c_sel() to be an inst!")
+        return
+    end
+    local x, y, z = ConsoleWorldPosition():Get()
+    x, z = math.floor(x + 0.5), math.floor(z + 0.5)
+    if inst.Physics ~= nil then
+        inst.Physics:Teleport(x, y, z)
+    else
+        inst.Transform:SetPosition(x, y, z)
+    end
+end
+
+function d_resetfuelweavernpc()
+    if TheWorld.components.stalkermanager then
+        TheWorld.components.stalkermanager:Debug_ResetData()
+    end
+end
+
+function d_bossripple()
+    local duration = 0.8 -- seconds; both inner and outer radius grow to their max over this duration
+
+    local screen_w, screen_h = TheSim:GetScreenSize()
+    local aspect_ratio = screen_w / screen_h
+    local mouse_pos = TheInput:GetScreenPosition() -- raw pixel coords, same origin/orientation as TheSim:GetScreenPos() used elsewhere for this shader's UV points -- no flip needed
+    local mouse_u, mouse_v = mouse_pos.x / screen_w, mouse_pos.y / screen_h
+
+    local guid = GetNextVisualEffectGUID()
+    local scale = 1.0
+
+    StartStaticThread(function()
+        local start_time = GetTime()
+        while true do
+            local linear_t = math.min((GetTime() - start_time) / duration, 1)
+
+            local inner_radius, outer_radius, ring_width_inner, ring_width_outer, spacing_power, inner_fade_amount, strength, ring_count, phase = Effect_BossRipple(linear_t, scale)
+
+            local pushed = PushRingDistortion(guid, mouse_u, mouse_v, mouse_u, mouse_v, aspect_ratio,
+                inner_radius, outer_radius, ring_width_inner, ring_width_outer,
+                spacing_power, inner_fade_amount, strength,
+                ring_count, phase)
+            if not pushed or linear_t >= 1 then
+                break
+            end
+            Yield()
+        end
+        ClearRingDistortion(guid)
+    end)
+end
+
+function d_charliearena_nextstate()
+    local gate = c_findnext("atrium_gate")
+    if not gate then
+        local charlie_boss = c_findnext("charlie_boss")
+        if charlie_boss then
+            charlie_boss.components.health:Kill()
+        end
+    else
+        if gate.components.charliecutscene and not gate.components.charliecutscene:IsGateRepaired() then
+            gate.components.charliecutscene:RepairGate()
+        end
+
+        if not gate:IsVaultKeySocketed() then
+            gate:SocketVaultKey(true)
+        end
+
+        if gate.components.trader.enabled then
+            gate:OnKeyGiven()
+        end
+
+        if gate:GetRitualState() == gate.RITUAL_STATES.ENABLED then
+            local organs = {
+                "atrium_ritual_organ_bat",
+                "atrium_ritual_organ_rocky",
+                "atrium_ritual_organ_worm",
+            }
+            for i = 1, 3 do
+                local marking = gate.components.entitytracker:GetEntity("ritualmarking"..tostring(i))
+                if marking then
+                    SpawnPrefab(organs[i]).Transform:SetPosition(marking.Transform:GetWorldPosition())
+                end
+            end
+        else
+            local nextstate = gate:GetRitualState() + 1
+            if nextstate > gate.RITUAL_STATES.SUMMONED then
+                nextstate = gate.RITUAL_STATES.ENABLED
+            end
+            gate:SetRitualState(nextstate)
+        end
+    end
+end
+
+function d_checkspecialevents()
+    for codename, eventname in pairs(SPECIAL_EVENTS) do
+        if IsSpecialEventActive(eventname) then
+            print("Special event is active:", codename, eventname)
+        end
+    end
+end
+
+function d_spawnitemswithskins(releasegroup)
+    local userid = ThePlayer and ThePlayer.userid or nil
+    if not userid then
+        print("Err: You need to be in the world with a userid before this can work.")
+        return
+    end
+
+    if not releasegroup then
+        releasegroup = require("versioning_skins").VERSION
+    end
+    
+    local BADITEMSTOSPAWN = {
+        ["boat"] = true,
+        ["boat_grass"] = true,
+        ["webber_beard"] = true,
+        ["wilson_beard"] = true,
+    }
+    for _, character in ipairs(DST_CHARACTERLIST) do
+        BADITEMSTOSPAWN[character] = true
+    end
+
+    local x, y, z = ThePlayer.Transform:GetWorldPosition()
+    local padding = 0.5
+    local MAXBBCHECK = 10
+    for prefab, skins in orderedPairs(GetPrefabSkinsForReleaseGroup(releasegroup)) do
+        if not BADITEMSTOSPAWN[prefab] then
+            local ent = SpawnPrefab(prefab)
+            if not ent.AnimState then
+                print("Skipping ent without an AnimState:", ent)
+                ent:Remove()
+            else
+                local x1, y1, x2, y2 = ent.AnimState:GetVisualBB()
+                if math.abs(x1) > MAXBBCHECK or math.abs(x2) > MAXBBCHECK then
+                    print("Bad GetVisualBB for prefab:", prefab, x1, y1, x2, y2)
+                    x1, y1, x2, y2 = -1, 1, -1, 1
+                end
+                local width = x2 - x1
+                x = x - x1
+                ent.Transform:SetPosition(x, y, z)
+                for i, skin in ipairs(skins) do
+                    ent = SpawnPrefab(prefab, skin, nil, userid)
+                    ent.Transform:SetPosition(x, y, z - i * (width + padding))
+                end
+                x = x + x2 + padding
+            end
+        end
     end
 end

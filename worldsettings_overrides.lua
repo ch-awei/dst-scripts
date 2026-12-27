@@ -175,9 +175,9 @@ local applyoverrides_pre = {
             },
 			rare = {
                 DECID_MONSTER_MIN_DAY = 5,
-                DECID_MONSTER_SPAWN_CHANCE_BASE = 0.075,
-                DECID_MONSTER_SPAWN_CHANCE_LOW = 0.04,
-                DECID_MONSTER_SPAWN_CHANCE_MED = 0.0165,
+                DECID_MONSTER_SPAWN_CHANCE_AUTUMN = 0.075,
+                DECID_MONSTER_SPAWN_CHANCE_SPRING = 0.04,
+                DECID_MONSTER_SPAWN_CHANCE_SUMMER = 0.0165,
             },
             --[[
             default = {
@@ -189,15 +189,15 @@ local applyoverrides_pre = {
             --]]
 			often = {
                 DECID_MONSTER_MIN_DAY = 2,
-                DECID_MONSTER_SPAWN_CHANCE_BASE = 0.3,
-                DECID_MONSTER_SPAWN_CHANCE_LOW = 0.16,
-                DECID_MONSTER_SPAWN_CHANCE_MED = 0.066,
+                DECID_MONSTER_SPAWN_CHANCE_AUTUMN = 0.3,
+                DECID_MONSTER_SPAWN_CHANCE_SPRING = 0.16,
+                DECID_MONSTER_SPAWN_CHANCE_SUMMER = 0.066,
             },
 			always = {
                 DECID_MONSTER_MIN_DAY = 1,
-                DECID_MONSTER_SPAWN_CHANCE_BASE = 0.6,
-                DECID_MONSTER_SPAWN_CHANCE_LOW = 0.32,
-                DECID_MONSTER_SPAWN_CHANCE_MED = 0.132,
+                DECID_MONSTER_SPAWN_CHANCE_AUTUMN = 0.6,
+                DECID_MONSTER_SPAWN_CHANCE_SPRING = 0.32,
+                DECID_MONSTER_SPAWN_CHANCE_SUMMER = 0.132,
             },
 		}
 		OverrideTuningVariables(tuning_vars[difficulty])
@@ -536,7 +536,76 @@ local applyoverrides_pre = {
         }
         OverrideTuningVariables(tuning_vars[difficulty])
     end,
+    rocky_boss = function(difficulty)
+        local tuning_vars = {
+            never = {
+                SPAWN_ROCKY_BOSS = false,
+            },
+            rare = {
+                ROCKY_BOSS_SPAWNDELAY_BASE = TUNING.TOTAL_DAY_TIME * 30,
+                ROCKY_BOSS_SPAWNDELAY_RANDOM = TUNING.TOTAL_DAY_TIME * 10,
 
+                ROCKY_BOSS_SPAWNDELAY_RETRY_BASE = TUNING.TOTAL_DAY_TIME * 3,
+                ROCKY_BOSS_SPAWNDELAY_RETRY_RANDOM = TUNING.TOTAL_DAY_TIME * 1,
+            },
+            --[[
+            default = {
+                ROCKY_BOSS_SPAWNDELAY_BASE = TUNING.TOTAL_DAY_TIME * 15,
+                ROCKY_BOSS_SPAWNDELAY_RANDOM = TUNING.TOTAL_DAY_TIME * 5,
+
+                ROCKY_BOSS_SPAWNDELAY_RETRY_BASE = TUNING.TOTAL_DAY_TIME * 1.5,
+                ROCKY_BOSS_SPAWNDELAY_RETRY_RANDOM = TUNING.TOTAL_DAY_TIME * 0.5,
+            },
+            --]]
+            often = {
+                ROCKY_BOSS_SPAWNDELAY_BASE = TUNING.TOTAL_DAY_TIME * 7.5,
+                ROCKY_BOSS_SPAWNDELAY_RANDOM = TUNING.TOTAL_DAY_TIME * 2.5,
+
+                ROCKY_BOSS_SPAWNDELAY_RETRY_BASE = TUNING.TOTAL_DAY_TIME * 0.75,
+                ROCKY_BOSS_SPAWNDELAY_RETRY_RANDOM = TUNING.TOTAL_DAY_TIME * 0.25,
+            },
+            always = {
+                ROCKY_BOSS_SPAWNDELAY_BASE = TUNING.TOTAL_DAY_TIME * 3.75,
+                ROCKY_BOSS_SPAWNDELAY_RANDOM = TUNING.TOTAL_DAY_TIME * 1.25,
+
+                ROCKY_BOSS_SPAWNDELAY_RETRY_BASE = TUNING.TOTAL_DAY_TIME * 0.375,
+                ROCKY_BOSS_SPAWNDELAY_RETRY_RANDOM = TUNING.TOTAL_DAY_TIME * 0.125,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    bat_boss = function(difficulty)
+        local tuning_vars = {
+            never = {
+                BATBOSSCAVE_ENABLED = false,
+            },
+            rare = {
+                BATBOSSCAVE_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 20,
+                BATBOSSCAVE_SPAWN_PERIOD = 40,
+                BATBOSSCAVE_MAX_CHILDREN = 1,
+            },
+            --[[
+            default = {
+                BATBOSSCAVE_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 10,
+                BATBOSSCAVE_SPAWN_PERIOD = 20,
+                BATBOSSCAVE_MAX_CHILDREN = 1,
+
+                BATBOSSCAVE_ENABLED = true,
+            },
+            --]]
+            often = {
+                BATBOSSCAVE_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 5,
+                BATBOSSCAVE_SPAWN_PERIOD = 10,
+                BATBOSSCAVE_MAX_CHILDREN = 1,
+            },
+            always = {
+                BATBOSSCAVE_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 3,
+                BATBOSSCAVE_SPAWN_PERIOD = 5,
+                BATBOSSCAVE_MAX_CHILDREN = 2,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
 
     --monsters
     lureplants = function(difficulty)
@@ -573,7 +642,7 @@ local applyoverrides_pre = {
             never = {
                 HOUNDMOUND_ENABLED = false,
             },
-            few = {
+            rare = {
                 HOUNDMOUND_HOUNDS_MIN = 1,
                 HOUNDMOUND_HOUNDS_MAX = 2,
                 HOUNDMOUND_REGEN_TIME = TUNING.SEG_TIME * 12,
@@ -588,7 +657,7 @@ local applyoverrides_pre = {
                 HOUNDMOUND_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 HOUNDMOUND_HOUNDS_MIN = 3,
                 HOUNDMOUND_HOUNDS_MAX = 5,
                 HOUNDMOUND_REGEN_TIME = TUNING.SEG_TIME * 4,
@@ -610,7 +679,7 @@ local applyoverrides_pre = {
                 BATCAVE_ENABLED = false,
                 CAVE_ENTRANCE_BATS_ENABLED = false,
             },
-            few = {
+            rare = {
                 BATCAVE_REGEN_PERIOD = TUNING.SEG_TIME * 8,
                 BATCAVE_SPAWN_PERIOD = 40,
                 BATCAVE_MAX_CHILDREN = 3,
@@ -630,7 +699,7 @@ local applyoverrides_pre = {
                 CAVE_ENTRANCE_BATS_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 BATCAVE_REGEN_PERIOD = TUNING.SEG_TIME * 2,
                 BATCAVE_SPAWN_PERIOD = 10,
                 BATCAVE_MAX_CHILDREN = 6,
@@ -655,7 +724,7 @@ local applyoverrides_pre = {
             never = {
                 MOLEBAT_ENABLED = false,
             },
-            few = {
+            rare = {
                 MOLEBAT_ALLY_COOLDOWN = TUNING.TOTAL_DAY_TIME * 4,
             },
             --[[
@@ -664,11 +733,38 @@ local applyoverrides_pre = {
                 MOLEBAT_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 MOLEBAT_ALLY_COOLDOWN = TUNING.TOTAL_DAY_TIME * 1,
             },
             always = {
                 MOLEBAT_ALLY_COOLDOWN = TUNING.TOTAL_DAY_TIME / 2,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    ghosts = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                GHOST_ENABLED = false,
+            },
+            rare = {
+                GHOST_MOUND_DIG_CHANCE = 0.025,
+            },
+            --[[
+            default = {
+                GHOST_MOUND_DIG_CHANCE = 0.1,
+                GHOST_MOUND_MAXCHILDREN = 1,
+                GHOST_ENABLED = true,
+            },
+            --]]
+            often = {
+                GHOST_MOUND_DIG_CHANCE = 0.25,
+                GHOST_MOUND_MAXCHILDREN = 2,
+            },
+            always = {
+                GHOST_MOUND_DIG_CHANCE = 0.5,
+                GHOST_MOUND_MAXCHILDREN = 3,
             },
         }
         OverrideTuningVariables(tuning_vars[difficulty])
@@ -679,7 +775,7 @@ local applyoverrides_pre = {
             never = {
                 ITEMMIMIC_CAP = 0,
             },
-            few = {
+            rare = {
                 ITEMMIMIC_CAP = 5,
             },
             --[[
@@ -687,7 +783,7 @@ local applyoverrides_pre = {
                 ITEMMIMIC_CAP = 10,
             },
             --]]
-            many = {
+            often = {
                 ITEMMIMIC_CAP = 20,
             },
             always = {
@@ -702,7 +798,7 @@ local applyoverrides_pre = {
             never = {
                 CHEST_MIMIC_CHANCE = 0.00,
             },
-            few = {
+            rare = {
                 CHEST_MIMIC_CHANCE = 0.165,
             },
             --[[
@@ -710,11 +806,43 @@ local applyoverrides_pre = {
                 CHEST_MIMIC_CHANCE = 0.33,
             },
             --]]
-            many = {
+            often = {
                 CHEST_MIMIC_CHANCE = 0.66,
             },
             always = {
                 CHEST_MIMIC_CHANCE = 1.00,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    cave_vent_mite = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                CAVE_MITE_ENABLED = false,
+            },
+            rare = {
+                CAVE_MITE_RELEASE_TIME = 40,
+                CAVE_MITE_REGEN_TIME = TUNING.TOTAL_DAY_TIME * 2,
+                CAVE_MITE_MAX_CHILDREN = 2,
+            },
+            --[[
+            default = {
+                CAVE_MITE_RELEASE_TIME = 20,
+                CAVE_MITE_REGEN_TIME = TUNING.TOTAL_DAY_TIME,
+                CAVE_MITE_MAX_CHILDREN = 3,
+                CAVE_MITE_ENABLED = true,
+            },
+            --]]
+            often = {
+                CAVE_MITE_RELEASE_TIME = 10,
+                CAVE_MITE_REGEN_TIME = TUNING.TOTAL_DAY_TIME / 2,
+                CAVE_MITE_MAX_CHILDREN = 4,
+            },
+            always = {
+                CAVE_MITE_RELEASE_TIME = 5,
+                CAVE_MITE_REGEN_TIME = TUNING.TOTAL_DAY_TIME / 4,
+                CAVE_MITE_MAX_CHILDREN = 5,
             },
         }
         OverrideTuningVariables(tuning_vars[difficulty])
@@ -725,7 +853,7 @@ local applyoverrides_pre = {
             never = {
                 MUSHGNOME_ENABLED = false,
             },
-            few = {
+            rare = {
                 MUSHGNOME_RELEASE_TIME = 40,
                 MUSHGNOME_REGEN_TIME = TUNING.TOTAL_DAY_TIME * 2,
                 MUSHGNOME_MAX_CHILDREN = 1,
@@ -738,7 +866,7 @@ local applyoverrides_pre = {
                 MUSHGNOME_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 MUSHGNOME_RELEASE_TIME = 10,
                 MUSHGNOME_REGEN_TIME = TUNING.TOTAL_DAY_TIME / 2,
                 MUSHGNOME_MAX_CHILDREN = 1,
@@ -758,7 +886,7 @@ local applyoverrides_pre = {
                 NIGHTMARELIGHT_ENABLED = false,
                 NIGHTMAREFISSURE_ENABLED = false,
             },
-            few = {
+            rare = {
                 NIGHTMARELIGHT_RELEASE_TIME = TUNING.SEG_TIME * 2,
                 NIGHTMARELIGHT_REGEN_TIME = 10,
                 NIGHTMARELIGHT_MINCHILDREN = 1,
@@ -782,7 +910,7 @@ local applyoverrides_pre = {
                 NIGHTMAREFISSURE_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 NIGHTMARELIGHT_RELEASE_TIME = TUNING.SEG_TIME / 2,
                 NIGHTMARELIGHT_REGEN_TIME = 5,
                 NIGHTMARELIGHT_MINCHILDREN = 2,
@@ -812,7 +940,7 @@ local applyoverrides_pre = {
                 SHARK_SPAWN_CHANCE = 0,
                 SHARK_TEST_RADIUS = 0,
             },
-            few = {
+            rare = {
                 SHARK_SPAWN_CHANCE = 0.0375,
                 SHARK_TEST_RADIUS = 150,
             },
@@ -822,7 +950,7 @@ local applyoverrides_pre = {
                 SHARK_TEST_RADIUS = 100,
             },
             --]]
-            many = {
+            often = {
                 SHARK_SPAWN_CHANCE = 0.15,
                 SHARK_TEST_RADIUS = 75,
             },
@@ -839,7 +967,7 @@ local applyoverrides_pre = {
             never = {
                 SPIDERDEN_ENABLED = false,
             },
-            few = {
+            rare = {
                 SPIDERDEN_SPIDERS = {2, 4, 6},
                 SPIDERDEN_WARRIORS = {0, 0, 2},
                 SPIDERDEN_EMERGENCY_WARRIORS = {0, 2, 4},
@@ -856,7 +984,7 @@ local applyoverrides_pre = {
                 SPIDERDEN_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 SPIDERDEN_SPIDERS = {4, 8, 12},
                 SPIDERDEN_WARRIORS = {0, 2, 6},
                 SPIDERDEN_EMERGENCY_WARRIORS = {0, 8, 16},
@@ -893,7 +1021,7 @@ local applyoverrides_pre = {
             never = {
                 SPIDERHOLE_ENABLED = false,
             },
-            few = {
+            rare = {
                 SPIDERHOLE_RELEASE_TIME = TUNING.TOTAL_DAY_TIME,
                 SPIDERHOLE_REGEN_TIME = TUNING.TOTAL_DAY_TIME/2,
                 SPIDERHOLE_MIN_CHILDREN = 1,
@@ -908,7 +1036,7 @@ local applyoverrides_pre = {
                 SPIDERHOLE_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 SPIDERHOLE_RELEASE_TIME = TUNING.TOTAL_DAY_TIME/4,
                 SPIDERHOLE_REGEN_TIME = TUNING.TOTAL_DAY_TIME/8,
                 SPIDERHOLE_MIN_CHILDREN = 3,
@@ -929,7 +1057,7 @@ local applyoverrides_pre = {
             never = {
                 SPIDERHOLE_SPITTER_CHANCE = 0,
             },
-            few = {
+            rare = {
                 SPIDERHOLE_SPITTER_CHANCE = 0.16,
             },
             --[[
@@ -937,7 +1065,7 @@ local applyoverrides_pre = {
                 SPIDERHOLE_SPITTER_CHANCE = 0.33,
             },
             --]]
-            many = {
+            often = {
                 SPIDERHOLE_SPITTER_CHANCE = 0.5,
             },
             always = {
@@ -952,7 +1080,7 @@ local applyoverrides_pre = {
             never = {
                 DROPPERWEB_ENABLED = false,
             },
-            few = {
+            rare = {
                 DROPPERWEB_RELEASE_TIME = TUNING.TOTAL_DAY_TIME,
                 DROPPERWEB_REGEN_TIME = TUNING.TOTAL_DAY_TIME/2,
                 DROPPERWEB_MIN_CHILDREN = 1,
@@ -967,7 +1095,7 @@ local applyoverrides_pre = {
                 DROPPERWEB_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 DROPPERWEB_RELEASE_TIME = TUNING.TOTAL_DAY_TIME/4,
                 DROPPERWEB_REGEN_TIME = TUNING.TOTAL_DAY_TIME/8,
                 DROPPERWEB_MIN_CHILDREN = 3,
@@ -988,6 +1116,7 @@ local applyoverrides_pre = {
             never = {
                 SQUID_TEST_RADIUS = 0,
                 SQUID_MAX_FISH = 0,
+                SQUID_MIN_COUNT = 0,
                 SQUID_MAX_NUMBERS = {
                     ["new"] = 0,
                     ["quarter"] = 0,
@@ -1003,9 +1132,10 @@ local applyoverrides_pre = {
                     ["full"] = 0,
                 },
             },
-            few = {
+            rare = {
                 SQUID_TEST_RADIUS = 120,
                 SQUID_MAX_FISH = 15,
+                SQUID_MIN_COUNT = 1,
                 SQUID_MAX_NUMBERS = {
                     ["new"] = 4,
                     ["quarter"] = 2,
@@ -1025,6 +1155,7 @@ local applyoverrides_pre = {
             default = {
                 SQUID_TEST_RADIUS = 80,
                 SQUID_MAX_FISH = 10,
+                SQUID_MIN_COUNT = 2,
                 SQUID_MAX_NUMBERS = {
                     ["new"] = 6,
                     ["quarter"] = 3,
@@ -1041,9 +1172,10 @@ local applyoverrides_pre = {
                 },
             },
             --]]
-            many = {
+            often = {
                 SQUID_TEST_RADIUS = 60,
                 SQUID_MAX_FISH = 8,
+                SQUID_MIN_COUNT = 3,
                 SQUID_MAX_NUMBERS = {
                     ["new"] = 8,
                     ["quarter"] = 5,
@@ -1062,12 +1194,13 @@ local applyoverrides_pre = {
             always = {
                 SQUID_TEST_RADIUS = 40,
                 SQUID_MAX_FISH = 10,
+                SQUID_MIN_COUNT = 3,
                 SQUID_MAX_NUMBERS = {
                     ["new"] = 12,
                     ["quarter"] = 6,
                     ["half"] = 6,
                     ["threequarter"] = 4,
-                    ["full"] = 2,
+                    ["full"] = 3,
                 },
                 SQUID_CHANCE = {
                     ["new"] = 0.95,
@@ -1086,7 +1219,7 @@ local applyoverrides_pre = {
             never = {
                 WASPHIVE_ENABLED = false,
             },
-            few = {
+            rare = {
                 WASPHIVE_RELEASE_TIME = 40,
                 WASPHIVE_REGEN_TIME = 40,
                 WASPHIVE_WASPS = 4,
@@ -1103,7 +1236,7 @@ local applyoverrides_pre = {
                 WASPHIVE_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 WASPHIVE_RELEASE_TIME = 10,
                 WASPHIVE_REGEN_TIME = 10,
                 WASPHIVE_WASPS = 7,
@@ -1127,7 +1260,7 @@ local applyoverrides_pre = {
                 MERMHOUSE_ENABLED = false,
                 MERMWATCHTOWER_ENABLED = false,
             },
-            few = {
+            rare = {
                 MERMHOUSE_REGEN_TIME = TUNING.TOTAL_DAY_TIME * 8,
                 MERMHOUSE_MERMS = 2,
 
@@ -1145,7 +1278,7 @@ local applyoverrides_pre = {
                 MERMWATCHTOWER_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 MERMHOUSE_REGEN_TIME = TUNING.TOTAL_DAY_TIME * 2,
                 MERMHOUSE_MERMS = 4,
 
@@ -1168,7 +1301,7 @@ local applyoverrides_pre = {
             never = {
                 WALRUS_REGEN_ENABLED = false,
             },
-            few = {
+            rare = {
                 WALRUS_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME*5,
             },
             --[[
@@ -1177,7 +1310,7 @@ local applyoverrides_pre = {
                 WALRUS_REGEN_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 WALRUS_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME*1.5,
             },
             always = {
@@ -1192,7 +1325,7 @@ local applyoverrides_pre = {
             never = {
                 COOKIECUTTER_SPAWNER_ENABLED = false,
             },
-            few = {
+            rare = {
                 COOKIECUTTER_SPAWNER_REGEN_TIME = 6*TUNING.SEG_TIME,
                 COOKIECUTTER_SPAWNER_MAX_CHILDREN = 3,
             },
@@ -1203,7 +1336,7 @@ local applyoverrides_pre = {
                 COOKIECUTTER_SPAWNER_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 COOKIECUTTER_SPAWNER_REGEN_TIME = 2*TUNING.SEG_TIME,
                 COOKIECUTTER_SPAWNER_MAX_CHILDREN = 12,
             },
@@ -1220,7 +1353,7 @@ local applyoverrides_pre = {
             never = {
                 PIRATE_RAIDS_ENABLED = false,
             },
-            few = {
+            rare = {
                 PIRATE_RAIDS_CHANCE_MODIFIER = 0.5,
             },
             --[[
@@ -1228,11 +1361,218 @@ local applyoverrides_pre = {
                 PIRATE_RAIDS_CHANCE_MODIFIER = 1.0,
             },
             --]]
-            many = {
+            often = {
                 PIRATE_RAIDS_CHANCE_MODIFIER = 2.0,
             },
             always = {
                 PIRATE_RAIDS_CHANCE_MODIFIER = 5.0,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    shadowthrall_parasites = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                SHADOWTHRALL_PARASITE_TIMEOUT = TUNING.TOTAL_DAY_TIME*1,
+                SHADOWTHRALL_PARASITE_WAVE_ENABLED = false,
+            },
+            rare = {
+                SHADOWTHRALL_PARASITE_TIMEOUT = TUNING.TOTAL_DAY_TIME*4,
+                SHADOWTHRALL_PARASITE_BLOBOVERRIDE = 0.1,
+                SHADOWTHRALL_PARASITE_WAVE_MIN = 3, -- these are number of floaters
+                SHADOWTHRALL_PARASITE_WAVE_VAR = 3,
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_MIN = 3,
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_VAR = 2,
+            },
+            --[[
+            default = {
+                SHADOWTHRALL_PARASITE_TIMEOUT = TUNING.TOTAL_DAY_TIME*5,
+                SHADOWTHRALL_PARASITE_BLOBOVERRIDE = 0.2,
+                SHADOWTHRALL_PARASITE_WAVE_MIN = 6, -- these are number of floaters
+                SHADOWTHRALL_PARASITE_WAVE_VAR = 6, --6 + 6 = 12
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_MIN = 5,
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_VAR = 3,
+                SHADOWTHRALL_PARASITE_WAVES_PER_RIFT = 1,
+                SHADOWTHRALL_PARASITE_WAVE_ENABLED = true,
+            },
+            --]]
+            often = {
+                SHADOWTHRALL_PARASITE_TIMEOUT = TUNING.TOTAL_DAY_TIME*6,
+                SHADOWTHRALL_PARASITE_BLOBOVERRIDE = 0.4,
+                SHADOWTHRALL_PARASITE_WAVE_MIN = 9, -- these are number of floaters
+                SHADOWTHRALL_PARASITE_WAVE_VAR = 9,
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_MIN = 8,
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_VAR = 5,
+                SHADOWTHRALL_PARASITE_WAVES_PER_RIFT = 2,
+            },
+            always = {
+                SHADOWTHRALL_PARASITE_TIMEOUT = TUNING.TOTAL_DAY_TIME*7,
+                SHADOWTHRALL_PARASITE_BLOBOVERRIDE = 0.6,
+                SHADOWTHRALL_PARASITE_WAVE_MIN = 12, -- these are number of floaters
+                SHADOWTHRALL_PARASITE_WAVE_VAR = 12,
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_MIN = 12,
+                SHADOWTHRALL_PARASITE_WAVE_CREATURE_VAR = 6,
+                SHADOWTHRALL_PARASITE_WAVES_PER_RIFT = 4,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    tallbirds_setting = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                TALLBIRDNEST_ENABLED = false,
+            },
+            rare = {
+		        TALLBIRD_LAY_EGG_TIME_MIN = 6 * TUNING.TOTAL_DAY_TIME,
+		        TALLBIRD_LAY_EGG_TIME_VAR = 4 * TUNING.TOTAL_DAY_TIME,
+                TALLBIRDNEST_REGEN_PERIOD = 10 * TUNING.TOTAL_DAY_TIME,
+            },
+            --[[
+            default = {
+		        TALLBIRD_LAY_EGG_TIME_MIN = 3 * TUNING.TOTAL_DAY_TIME,
+		        TALLBIRD_LAY_EGG_TIME_VAR = 2 * TUNING.TOTAL_DAY_TIME,
+                TALLBIRDNEST_REGEN_PERIOD = 5 * TUNING.TOTAL_DAY_TIME,
+                TALLBIRDNEST_SPAWN_PERIOD = 0,
+                TALLBIRDNEST_MAX_CHILDREN = 1,
+                TALLBIRDNEST_ENABLED = true,
+            },
+            --]]
+            often = {
+		        TALLBIRD_LAY_EGG_TIME_MIN = 2 * TUNING.TOTAL_DAY_TIME,
+		        TALLBIRD_LAY_EGG_TIME_VAR = 1 * TUNING.TOTAL_DAY_TIME,
+                TALLBIRDNEST_REGEN_PERIOD = 3 * TUNING.TOTAL_DAY_TIME,
+            },
+            always = {
+		        TALLBIRD_LAY_EGG_TIME_MIN = 1 * TUNING.TOTAL_DAY_TIME,
+		        TALLBIRD_LAY_EGG_TIME_VAR = 1 * TUNING.TOTAL_DAY_TIME,
+                TALLBIRDNEST_REGEN_PERIOD = 2 * TUNING.TOTAL_DAY_TIME,
+                TALLBIRDNEST_MAX_CHILDREN = 2,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    gelblobs = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                SPAWN_GELBLOBS = false,
+            },
+            rare = {
+                MIN_GELBLOBS_PER_SPAWNER = 3,
+                MAX_GELBLOBS_PER_SPAWNER = 5,
+                MAX_GELBLOBS_TOTAL_IN_WORLD = 75,
+                MIN_GELBLOB_DIST_FROM_EACHOTHER = 4,
+                COOLDOWN_GELBLOB_SPAWNER_TIME = 7.5 * TUNING.TOTAL_DAY_TIME,
+            },
+            --[[
+            default = {
+                SPAWN_GELBLOBS = true, -- For world settings.
+                MIN_GELBLOBS_PER_SPAWNER = 5,
+                MAX_GELBLOBS_PER_SPAWNER = 10,
+                MAX_GELBLOBS_TOTAL_IN_WORLD = 100,
+                MIN_GELBLOB_DIST_FROM_EACHOTHER = 3,
+                MAX_GELBLOB_DIST_FROM_SPAWNER = 12,
+                COOLDOWN_GELBLOB_SPAWNER_TIME = 5 * TUNING.TOTAL_DAY_TIME,
+            },
+            --]]
+            often = {
+                MIN_GELBLOBS_PER_SPAWNER = 8,
+                MAX_GELBLOBS_PER_SPAWNER = 15,
+                MAX_GELBLOBS_TOTAL_IN_WORLD = 125,
+                MIN_GELBLOB_DIST_FROM_EACHOTHER = 2,
+                MAX_GELBLOB_DIST_FROM_SPAWNER = 16,
+                COOLDOWN_GELBLOB_SPAWNER_TIME = 3.75 * TUNING.TOTAL_DAY_TIME,
+            },
+            always = {
+                MIN_GELBLOBS_PER_SPAWNER = 10,
+                MAX_GELBLOBS_PER_SPAWNER = 20,
+                MAX_GELBLOBS_TOTAL_IN_WORLD = 175,
+                MIN_GELBLOB_DIST_FROM_EACHOTHER = 1.75,
+                MAX_GELBLOB_DIST_FROM_SPAWNER = 20,
+                COOLDOWN_GELBLOB_SPAWNER_TIME = 2.5 * TUNING.TOTAL_DAY_TIME,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    ink_blights = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                FISSURE_SHADOWTHRALLS_ENABLED = false,
+            },
+            rare = {
+                FISSURE_COOLDOWN_DEFEATED_ANY_THRALLS = TUNING.TOTAL_DAY_TIME * 8,
+                FISSURE_DREADSTONE_COOLDOWN = TUNING.TOTAL_DAY_TIME * 2,
+            },
+            --[[
+            default = {
+                FISSURE_COOLDOWN_DEFEATED_ANY_THRALLS = TUNING.TOTAL_DAY_TIME * 3,
+                FISSURE_DREADSTONE_COOLDOWN = TUNING.TOTAL_DAY_TIME * 1,
+                FISSURE_SHADOWTHRALLS_ENABLED = true,
+            },
+            --]]
+            often = {
+                FISSURE_COOLDOWN_DEFEATED_ANY_THRALLS = TUNING.TOTAL_DAY_TIME * 1.5,
+                FISSURE_DREADSTONE_COOLDOWN = TUNING.TOTAL_DAY_TIME * 0.75,
+            },
+            always = {
+                FISSURE_COOLDOWN_DEFEATED_ANY_THRALLS = TUNING.TOTAL_DAY_TIME * 0.75,
+                FISSURE_DREADSTONE_COOLDOWN = TUNING.TOTAL_DAY_TIME * 0.5,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    lunarthrall_plants = function(difficulty)
+        -- Lunar Rift time depends on number of waves, so try to keep the wave periods and number of waves
+        -- so that it matches 8 - 12 days of max lunar rift
+        local tuning_vars =
+        {
+            never = {
+                LUNARTHRALL_PLANT_WAVES_ENABLED = false,
+            },
+            rare = {
+                -- 2 to 3 brightshade waves
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_BASE = 1,
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_VAR = 2,
+                LUNARTHRALL_PLANT_WAVES_PERIOD = 4 * TUNING.TOTAL_DAY_TIME,
+                LUNARTHRALL_PLANT_WAVES_SPAWN_RANDOMVAR = 12 * TUNING.SEG_TIME,
+            },
+            --[[
+            default = {
+                -- 4 to 6 brightshade waves
+                -- 8 to 12 days of max lunar rift
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_BASE = 3,
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_VAR = 3,
+                LUNARTHRALL_PLANT_WAVES_PERIOD = 2 * TUNING.TOTAL_DAY_TIME,
+                LUNARTHRALL_PLANT_WAVES_SPAWN_RANDOMVAR = 8 * TUNING.SEG_TIME,
+                LUNARTHRALL_PLANT_WAVES_PLANT_COUNT = 3,
+                LUNARTHRALL_PLANT_WAVES_ENABLED = true,
+                LUNARTHRALL_PLANT_WAVES_CANSPAWNTOOTHERPLANT = false,
+                LUNARTHRALL_PLANT_MIN_SPACE = 2.5,
+                LUNARTHRALL_PLANT_MAX_SPACE = 8,
+            },
+            --]]
+            often = {
+                -- 8 to 12 brightshade waves
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_BASE = 7,
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_VAR = 5,
+                LUNARTHRALL_PLANT_WAVES_PERIOD = 1 * TUNING.TOTAL_DAY_TIME,
+                LUNARTHRALL_PLANT_WAVES_SPAWN_RANDOMVAR = 6 * TUNING.SEG_TIME,
+                LUNARTHRALL_PLANT_MIN_SPACE = 2,
+                LUNARTHRALL_PLANT_MAX_SPACE = 10,
+            },
+            always = {
+                -- 8 to 12 brightshades waves (but more brightshades)
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_BASE = 7,
+                LUNARTHRALL_PLANT_WAVES_TO_RELEASE_VAR = 5,
+                LUNARTHRALL_PLANT_WAVES_PERIOD = 1 * TUNING.TOTAL_DAY_TIME,
+                LUNARTHRALL_PLANT_WAVES_SPAWN_RANDOMVAR = 4 * TUNING.SEG_TIME,
+                LUNARTHRALL_PLANT_WAVES_PLANT_COUNT = 6,
+                LUNARTHRALL_PLANT_WAVES_CANSPAWNTOOTHERPLANT = true,
+                LUNARTHRALL_PLANT_MIN_SPACE = 1,
+                LUNARTHRALL_PLANT_MAX_SPACE = 14,
             },
         }
         OverrideTuningVariables(tuning_vars[difficulty])
@@ -1424,7 +1764,7 @@ local applyoverrides_pre = {
                 BEEHIVE_ENABLED = false,
                 BEEBOX_ENABLED = false,
             },
-            few = {
+            rare = {
                 BEEHIVE_BEES = 3,
                 BEEHIVE_EMERGENCY_BEES = 4,
                 BEEHIVE_RELEASE_TIME = TUNING.DAY_TIME_DEFAULT/3,
@@ -1446,7 +1786,7 @@ local applyoverrides_pre = {
                 BEEBOX_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 BEEHIVE_BEES = 8,
                 BEEHIVE_EMERGENCY_BEES = 12,
                 BEEHIVE_RELEASE_TIME = TUNING.DAY_TIME_DEFAULT/9,
@@ -1473,7 +1813,7 @@ local applyoverrides_pre = {
             never = {
                 CATCOONDEN_ENABLED = false,
             },
-            few = {
+            rare = {
                 CATCOONDEN_REGEN_TIME = TUNING.SEG_TIME*8,
                 CATCOONDEN_MAXCHILDREN = 1,
             },
@@ -1484,7 +1824,7 @@ local applyoverrides_pre = {
                 CATCOONDEN_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 CATCOONDEN_REGEN_TIME = TUNING.SEG_TIME*2,
                 CATCOONDEN_MAXCHILDREN = 1,
             },
@@ -1501,7 +1841,7 @@ local applyoverrides_pre = {
             never = {
                 FROG_POND_ENABLED = false,
             },
-            few = {
+            rare = {
                 FROG_POND_REGEN_TIME = TUNING.DAY_TIME_DEFAULT/1,
                 FROG_POND_SPAWN_TIME = TUNING.DAY_TIME_DEFAULT/2,
                 FROG_POND_CHILDREN = {min = 2, max = 3},
@@ -1514,7 +1854,7 @@ local applyoverrides_pre = {
                 FROG_POND_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 FROG_POND_REGEN_TIME = TUNING.DAY_TIME_DEFAULT/4,
                 FROG_POND_SPAWN_TIME = TUNING.DAY_TIME_DEFAULT/8,
                 FROG_POND_CHILDREN = {min = 5, max = 7},
@@ -1534,7 +1874,7 @@ local applyoverrides_pre = {
                 GRASSGEKKO_MORPH_CHANCE = 0,
                 GRASSGEKKO_MORPH_ENABLED = false,
             },
-            few = {
+            rare = {
                 GRASSGEKKO_MORPH_DELAY = TUNING.TOTAL_DAY_TIME * 40,
                 GRASSGEKKO_MORPH_DELAY_VARIANCE = TUNING.TOTAL_DAY_TIME * 10,
                 GRASSGEKKO_MORPH_CHANCE = 0.5 / 100,
@@ -1547,7 +1887,7 @@ local applyoverrides_pre = {
                 GRASSGEKKO_MORPH_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 GRASSGEKKO_MORPH_DELAY = TUNING.TOTAL_DAY_TIME * 17.5,
                 GRASSGEKKO_MORPH_DELAY_VARIANCE = TUNING.TOTAL_DAY_TIME * 2.5,
                 GRASSGEKKO_MORPH_CHANCE = 2 / 100,
@@ -1566,7 +1906,7 @@ local applyoverrides_pre = {
             never = {
                 MOLE_ENABLED = false,
             },
-            few = {
+            rare = {
                 MOLE_RESPAWN_TIME = TUNING.DAY_TIME_DEFAULT*6*TUNING.MULTIPLAYER_WILDLIFE_RESPAWN_MODIFIER
             },
             --[[
@@ -1575,7 +1915,7 @@ local applyoverrides_pre = {
                 MOLE_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 MOLE_RESPAWN_TIME = TUNING.DAY_TIME_DEFAULT*2*TUNING.MULTIPLAYER_WILDLIFE_RESPAWN_MODIFIER
             },
             always = {
@@ -1590,7 +1930,7 @@ local applyoverrides_pre = {
             never = {
                 MOSQUITO_POND_ENABLED = false,
             },
-            few = {
+            rare = {
                 MOSQUITO_POND_REGEN_TIME = TUNING.DAY_TIME_DEFAULT/1,
                 MOSQUITO_POND_SPAWN_TIME = TUNING.DAY_TIME_DEFAULT/2,
                 MOSQUITO_POND_CHILDREN = {min = 2, max = 3},
@@ -1603,7 +1943,7 @@ local applyoverrides_pre = {
                 MOSQUITO_POND_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 MOSQUITO_POND_REGEN_TIME = TUNING.DAY_TIME_DEFAULT/4,
                 MOSQUITO_POND_SPAWN_TIME = TUNING.DAY_TIME_DEFAULT/8,
                 MOSQUITO_POND_CHILDREN = {min = 5, max = 7},
@@ -1622,7 +1962,7 @@ local applyoverrides_pre = {
             never = {
                 RABBIT_ENABLED = false,
             },
-            few = {
+            rare = {
                 RABBIT_RESPAWN_TIME = TUNING.DAY_TIME_DEFAULT*6*TUNING.MULTIPLAYER_WILDLIFE_RESPAWN_MODIFIER,
             },
             --[[
@@ -1631,7 +1971,7 @@ local applyoverrides_pre = {
                 RABBIT_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 RABBIT_RESPAWN_TIME = TUNING.DAY_TIME_DEFAULT*2*TUNING.MULTIPLAYER_WILDLIFE_RESPAWN_MODIFIER,
             },
             always = {
@@ -1646,7 +1986,7 @@ local applyoverrides_pre = {
             never = {
                 WOBSTER_DEN_ENABLED = false,
             },
-            few = {
+            rare = {
                 WOBSTER_DEN_REGEN_PERIOD = 6*TUNING.SEG_TIME,
                 WOBSTER_DEN_SPAWN_PERIOD = 8*TUNING.SEG_TIME,
             },
@@ -1658,7 +1998,7 @@ local applyoverrides_pre = {
                 WOBSTER_DEN_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 WOBSTER_DEN_REGEN_PERIOD = 1.5*TUNING.SEG_TIME,
                 WOBSTER_DEN_SPAWN_PERIOD = 2*TUNING.SEG_TIME,
                 WOBSTER_DEN_MAX_CHILDREN = 3,
@@ -1677,7 +2017,7 @@ local applyoverrides_pre = {
             never = {
                 PIGHOUSE_ENABLED = false,
             },
-            few = {
+            rare = {
                 PIGHOUSE_SPAWN_TIME = TUNING.TOTAL_DAY_TIME * 6,
             },
             --[[
@@ -1686,7 +2026,7 @@ local applyoverrides_pre = {
                 PIGHOUSE_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 PIGHOUSE_SPAWN_TIME = TUNING.TOTAL_DAY_TIME * 2,
             },
             always = {
@@ -1701,7 +2041,7 @@ local applyoverrides_pre = {
             never = {
                 SLURTLEHOLE_ENABLED = false,
             },
-            few = {
+            rare = {
                 SLURTLEHOLE_REGEN_PERIOD = TUNING.SEG_TIME*8,
                 SLURTLEHOLE_CHILDREN = {min = 1, max = 2},
             },
@@ -1712,7 +2052,7 @@ local applyoverrides_pre = {
                 SLURTLEHOLE_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 SLURTLEHOLE_REGEN_PERIOD = TUNING.SEG_TIME*2,
                 SLURTLEHOLE_CHILDREN = {min = 2, max = 4},
             },
@@ -1729,13 +2069,13 @@ local applyoverrides_pre = {
             never = {
                 SLURTLEHOLE_RARECHILD_CHANCE = 0.0,
             },
-            few = {
+            rare = {
                 SLURTLEHOLE_RARECHILD_CHANCE = 0.05,
             },
             default = {
                 SLURTLEHOLE_RARECHILD_CHANCE = 0.1,
             },
-            many = {
+            often = {
                 SLURTLEHOLE_RARECHILD_CHANCE = 0.25,
             },
             always = {
@@ -1750,7 +2090,7 @@ local applyoverrides_pre = {
             never = {
                 RABBITHOUSE_ENABLED = false,
             },
-            few = {
+            rare = {
                 RABBITHOUSE_SPAWN_TIME = TUNING.TOTAL_DAY_TIME * 2,
             },
             --[[
@@ -1759,7 +2099,7 @@ local applyoverrides_pre = {
                 RABBITHOUSE_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 RABBITHOUSE_SPAWN_TIME = TUNING.TOTAL_DAY_TIME * 0.75,
             },
             always = {
@@ -1774,7 +2114,7 @@ local applyoverrides_pre = {
             never = {
                 ROCKYHERD_SPAWNER_DENSITY = 0,
             },
-            few = {
+            rare = {
                 ROCKYHERD_SPAWNER_DENSITY = 3,
             },
             --[[
@@ -1782,7 +2122,7 @@ local applyoverrides_pre = {
                 ROCKYHERD_SPAWNER_DENSITY = 6,
             },
             --]]
-            many = {
+            often = {
                 ROCKYHERD_SPAWNER_DENSITY = 9,
             },
             always = {
@@ -1797,7 +2137,7 @@ local applyoverrides_pre = {
             never = {
                 MONKEYBARREL_ENABLED = false,
             },
-            few = {
+            rare = {
                 MONKEYBARREL_REGEN_PERIOD = TUNING.SEG_TIME*6,
                 MONKEYBARREL_SPAWN_PERIOD = TUNING.SEG_TIME*2,
                 MONKEYBARREL_CHILDREN = {min = 3, max = 4},
@@ -1810,7 +2150,7 @@ local applyoverrides_pre = {
                 MONKEYBARREL_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 MONKEYBARREL_REGEN_PERIOD = TUNING.SEG_TIME*2,
                 MONKEYBARREL_SPAWN_PERIOD = TUNING.SEG_TIME,
                 MONKEYBARREL_CHILDREN = {min = 4, max = 6},
@@ -1823,13 +2163,113 @@ local applyoverrides_pre = {
         }
         OverrideTuningVariables(tuning_vars[difficulty])
     end,
+    lightninggoat_setting = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                LIGHTNINGGOATHERD_MAX_SIZE = 4,
+                LIGHTNING_GOAT_ENABLED = false,
+            },
+            rare = {
+                LIGHTNINGGOATHERD_MAX_SIZE = 4,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*3,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*1,
+            },
+            --[[
+            default = {
+                LIGHTNINGGOATHERD_MAX_SIZE = 6,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*1.5,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*0.5,
+            },
+            --]]
+            often = {
+                LIGHTNINGGOATHERD_MAX_SIZE = 9,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*1,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*0.25,
+            },
+            always = {
+                LIGHTNINGGOATHERD_MAX_SIZE = 12,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*0.5,
+                LIGHTNING_GOAT_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*0.25,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    buzzard_setting = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                BUZZARDSPAWNER_ENABLED = false,
+            },
+            rare = {
+                BUZZARDSPAWNER_MAX_CHILDREN = {1, 1},
+                BUZZARD_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME*3,
+                BUZZARD_SPAWN_PERIOD = TUNING.SEG_TIME*1.5,
+                BUZZARD_SPAWN_VARIANCE = TUNING.SEG_TIME*0.5,
+            },
+            --[[
+            default = {
+                BUZZARDSPAWNER_MAX_CHILDREN = {1, 2},
+                BUZZARD_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME*3,
+                BUZZARD_SPAWN_PERIOD = TUNING.SEG_TIME*1.5,
+                BUZZARD_SPAWN_VARIANCE = TUNING.SEG_TIME*0.5,
+            },
+            --]]
+            often = {
+                BUZZARDSPAWNER_MAX_CHILDREN = {2, 4},
+                BUZZARD_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME*2,
+                BUZZARD_SPAWN_PERIOD = TUNING.SEG_TIME*1,
+                BUZZARD_SPAWN_VARIANCE = TUNING.SEG_TIME*0.25,
+            },
+            always = {
+                BUZZARDSPAWNER_MAX_CHILDREN = {4, 6},
+                BUZZARD_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME*1,
+                BUZZARD_SPAWN_PERIOD = TUNING.SEG_TIME*1,
+                BUZZARD_SPAWN_VARIANCE = TUNING.SEG_TIME*0.25,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    beefalo_setting = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                BEEFALO_MAX_SIZE = 8,
+                BEEFALO_MATING_SEASON_BABYDELAY = NEVER_TIME,
+                BEEFALO_MATING_SEASON_BABYDELAY_VARIANCE = NEVER_TIME,
+            },
+            rare = {
+                BEEFALO_MAX_SIZE = 8,
+                BEEFALO_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*4,
+                BEEFALO_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*1,
+            },
+            --[[
+            default = {
+                BEEFALO_MAX_SIZE = 12,
+                BEEFALO_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*1.5,
+                BEEFALO_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*0.5,
+            },
+            --]]
+            often = {
+                BEEFALO_MAX_SIZE = 16,
+                BEEFALO_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*1,
+                BEEFALO_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*0.25,
+            },
+            always = {
+                BEEFALO_MAX_SIZE = 20,
+                BEEFALO_MATING_SEASON_BABYDELAY = TUNING.TOTAL_DAY_TIME*0.5,
+                BEEFALO_MATING_SEASON_BABYDELAY_VARIANCE = TUNING.TOTAL_DAY_TIME*0.25,
+            },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
     dustmoths = function(difficulty)
         local tuning_vars =
         {
             never = {
                 DUSTMOTHDEN_ENABLED = false,
             },
-            few = {
+            rare = {
                 DUSTMOTHDEN_REGEN_TIME = TUNING.TOTAL_DAY_TIME * 15,
                 DUSTMOTHDEN_RELEASE_TIME = TUNING.SEG_TIME * 2,
                 DUSTMOTHDEN_MAX_CHILDREN = 1,
@@ -1842,7 +2282,7 @@ local applyoverrides_pre = {
                 DUSTMOTHDEN_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 DUSTMOTHDEN_REGEN_TIME = TUNING.TOTAL_DAY_TIME * 7.5,
                 DUSTMOTHDEN_RELEASE_TIME = TUNING.SEG_TIME * 0.75,
                 DUSTMOTHDEN_MAX_CHILDREN = 1,
@@ -1862,7 +2302,7 @@ local applyoverrides_pre = {
                 LIGHTFLIER_FLOWER_REGROW_TIME = NEVER_TIME,
                 LIGHTFLIER_FLOWER_PICKABLE = false,
             },
-            few = {
+            rare = {
                 LIGHTFLIER_FLOWER_REGROW_TIME = TUNING.TOTAL_DAY_TIME * 18,
             },
             --[[
@@ -1871,7 +2311,7 @@ local applyoverrides_pre = {
                 LIGHTFLIER_FLOWER_PICKABLE = true,
             },
             --]]
-            many = {
+            often = {
                 LIGHTFLIER_FLOWER_REGROW_TIME = TUNING.TOTAL_DAY_TIME * 8,
             },
             always = {
@@ -1887,7 +2327,7 @@ local applyoverrides_pre = {
                 GNARWAIL_SPAWN_CHANCE = 0,
                 GNARWAIL_TEST_RADIUS = 0,
             },
-            few = {
+            rare = {
                 GNARWAIL_SPAWN_CHANCE = 0.05,
                 GNARWAIL_TEST_RADIUS = 150,
             },
@@ -1897,7 +2337,7 @@ local applyoverrides_pre = {
                 GNARWAIL_TEST_RADIUS = 100,
             },
             --]]
-            many = {
+            often = {
                 GNARWAIL_SPAWN_CHANCE = 0.2,
                 GNARWAIL_TEST_RADIUS = 75,
             },
@@ -1912,9 +2352,10 @@ local applyoverrides_pre = {
         local tuning_vars =
         {
             never = {
+                -- we check against this specific value in sharkboi_arena_shadow_data.lua
                 SCHOOL_SPAWNER_FISH_OCEAN_PERCENT = 1.1,
             },
-            few = {
+            rare = {
                 SCHOOL_SPAWN_DELAY = {min=1*TUNING.SEG_TIME, max=4*TUNING.SEG_TIME},
                 SCHOOL_SPAWNER_FISH_CHECK_RADIUS = 60,
                 SCHOOL_SPAWNER_FISH_OCEAN_PERCENT = 0.25,
@@ -1932,7 +2373,7 @@ local applyoverrides_pre = {
                 SCHOOL_SPAWNER_BLOCKER_LIFETIME = TUNING.TOTAL_DAY_TIME,
             },
             --]]
-            many = {
+            often = {
                 SCHOOL_SPAWN_DELAY = {min=0.25*TUNING.SEG_TIME, max=1*TUNING.SEG_TIME},
                 SCHOOL_SPAWNER_FISH_CHECK_RADIUS = 20,
                 SCHOOL_SPAWNER_FISH_OCEAN_PERCENT = 0.05,
@@ -1957,7 +2398,7 @@ local applyoverrides_pre = {
             never = {
                 OTTERDEN_ENABLED = false,
             },
-            few = {
+            rare = {
                 OTTERDEN_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 10,
             },
             --[[
@@ -1966,12 +2407,26 @@ local applyoverrides_pre = {
                 OTTERDEN_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 OTTERDEN_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 3,
             },
             always = {
                 OTTERDEN_REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 1,
             },
+        }
+        OverrideTuningVariables(tuning_vars[difficulty])
+    end,
+    shadowthrall_centipede = function(difficulty)
+        local tuning_vars =
+        {
+            never = {
+                SHADOWTHRALL_CENTIPEDE_ENABLED = false,
+            },
+            --[[
+            default = {
+                SHADOWTHRALL_CENTIPEDE_ENABLED = true,
+            },
+            --]]
         }
         OverrideTuningVariables(tuning_vars[difficulty])
     end,
@@ -3071,7 +3526,7 @@ local applyoverrides_pre = {
                 SANITYMONSTERS_INDUCED_MAXPOP = 0,
                 SANITYMONSTERS_MAXPOP = {0, 0},
             },
-            few = {
+            rare = {
                 SANITYMONSTERS_INDUCED_MAXPOP = 3,
                 SANITYMONSTERS_INDUCED_CHANCES = {
                     inc = 0.35,
@@ -3174,7 +3629,7 @@ local applyoverrides_pre = {
             never = {
                 GESTALT_MIN_SANITY_TO_SPAWN = math.huge,
             },
-            few = {
+            rare = {
                 GESTALT_MIN_SANITY_TO_SPAWN = 0.5,
 
                 GESTALT_POPULATION_LEVEL =
@@ -3216,7 +3671,7 @@ local applyoverrides_pre = {
                 GESTALT_POP_CHANGE_VARIANCE = 2,
             },
             --]]
-            many = {
+            often = {
                 GESTALT_POPULATION_LEVEL =
                 {
                     {
@@ -3436,7 +3891,7 @@ local applyoverrides_pre = {
             never = {
                 MOONSPIDERDEN_ENABLED = false, -- This also disables the mutation
             },
-            few = {
+            rare = {
                 MOONSPIDERDEN_SPIDERS = {1, 2, 3},
                 MOONSPIDERDEN_SPIDER_REGENTIME = TUNING.SEG_TIME*4,
                 MOONSPIDERDEN_RELEASE_TIME = TUNING.SEG_TIME*6,
@@ -3454,7 +3909,7 @@ local applyoverrides_pre = {
                 MOONSPIDERDEN_ENABLED = true,
             },
             --]]
-            many = {
+            often = {
                 MOONSPIDERDEN_SPIDERS = {3, 4, 5},
                 MOONSPIDERDEN_SPIDER_REGENTIME = TUNING.SEG_TIME*1,
                 MOONSPIDERDEN_RELEASE_TIME = TUNING.SEG_TIME*1.5,
@@ -3811,34 +4266,34 @@ local function areaambientdefault(prefab)
     local world = TheWorld
     if prefab == "cave" then
         -- Clear out the above ground (forest) sounds
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.ROAD, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.ROCKY, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.DIRT, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.WOODFLOOR, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.SAVANNA, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.GRASS, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FOREST, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.CHECKER, override = "SINKHOLE" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.MARSH, override = "SINKHOLE" })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.ROAD, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.ROCKY, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.DIRT, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.WOODFLOOR, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.SAVANNA, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.GRASS, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FOREST, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.CHECKER, override = WORLD_TILES.SINKHOLE })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.MARSH, override = WORLD_TILES.SINKHOLE })
         world:PushEvent("overrideambientsound", { tile = WORLD_TILES.IMPASSABLE, override = "ABYSS" })
     else
         -- Clear out the cave sounds
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.CAVE, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FUNGUSRED, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FUNGUSGREEN, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FUNGUS, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.SINKHOLE, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.UNDERROCK, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.MUD, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.BRICK, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.BRICK_GLOW, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TILES, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TILES_GLOW, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TRIM, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TRIM_GLOW, override = "ROCKY" })
-		world:PushEvent("overrideambientsound", { tile = WORLD_TILES.ARCHIVE, override = "ROCKY" })
-		world:PushEvent("overrideambientsound", { tile = WORLD_TILES.VAULT_CLEAN, override = "ROCKY" })
-        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.VENT, override = "ROCKY" })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.CAVE, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FUNGUSRED, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FUNGUSGREEN, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.FUNGUS, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.SINKHOLE, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.UNDERROCK, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.MUD, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.BRICK, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.BRICK_GLOW, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TILES, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TILES_GLOW, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TRIM, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.TRIM_GLOW, override = WORLD_TILES.ROCKY })
+		world:PushEvent("overrideambientsound", { tile = WORLD_TILES.ARCHIVE, override = WORLD_TILES.ROCKY })
+		world:PushEvent("overrideambientsound", { tile = WORLD_TILES.VAULT_CLEAN, override = WORLD_TILES.ROCKY })
+        world:PushEvent("overrideambientsound", { tile = WORLD_TILES.VENT, override = WORLD_TILES.ROCKY })
     end
 end
 

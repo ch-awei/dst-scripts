@@ -65,6 +65,9 @@ local function CreateRotator()
 	looper.entity:SetParent(rotator.entity)
 	looper.Follower:FollowSymbol(rotator.GUID, "fx_missile_follow", 0, 0, 0, true)
 
+	rotator.scrapbook_inspectonseen = true
+	rotator.scrapbook_proxy = "wagboss_missile"
+
 	return rotator
 end
 
@@ -609,9 +612,7 @@ local function Detonate(inst)
 					v.components.locomotor == nil and
 					v:IsValid()
 				then
-					if v.components.mine then
-						v.components.mine:Deactivate()
-					end
+					DeactivateInventoryItemBeforeLaunch(v)
 					if not v.components.inventoryitem.nobounce then
 						TossLaunch(v, inst, 1.2, 0.1)
 					end
@@ -652,7 +653,7 @@ local function fn()
 	inst.circling:set(true)
 	inst.pending = true
 	inst:AddComponent("updatelooper")
-    
+
     inst.scrapbook_inspectonseen = true
 
 	inst.entity:SetPristine()
